@@ -1,0 +1,312 @@
+<?php
+
+use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\node\NodeInterface;
+use Drupal\webform\Entity\Webform;
+use Drupal\webform\WebformInterface;
+
+
+function publication_form_node_form_alter(array &$form, FormStateInterface $form_state, $form_id)
+{
+  $node = $form_state->getFormObject()->getEntity();
+
+  if (!$node instanceof NodeInterface || $node->bundle() !== 'event') {
+    return;
+  }
+  // Attach custom validation for the event form.
+  $form['#validate'][] = 'publication_event_node_validate';
+}
+/**
+ * Validation personnalisée pour les nodes "event".
+ */
+function publication_event_node_validate($form, FormStateInterface $form_state)
+{
+  $node = $form_state->getFormObject()->getEntity();
+  if (!$node instanceof NodeInterface || $node->bundle() !== 'event') {
+    return;
+  }
+
+  $registration_enabled = (bool) $form_state->getValue(['field_check_registration', 'value']);
+
+  if ($registration_enabled) {
+    $value = $form_state->getValue(['field_deadline', 0, 'value']);
+    $deadline_raw = strtotime($value) ?? NULL;
+    $now = time();
+    if ($deadline_raw <= $now) {
+      $form_state->setErrorByName('field_deadline', t('The deadline must be a future date.'));
+    }
+  }
+}
+/**
+ * Callback AJAX pour afficher/masquer les champs d'inscription.
+ */
+function publication_ajax_registration_callback(array &$form, FormStateInterface $form_state)
+{
+  return $form['group_registrations']['registration_fields'];
+}
+
+
+/**
+ * Implements hook_node_presave().
+ */
+function publication_node_presave(NodeInterface $node)
+{
+  if (!in_array($node->bundle(), ['event', 'formation'], TRUE)) {
+    return;
+  }
+
+  [$attached_webform, $auto_created] = _publication_get_attached_webform($node);
+
+  // ---------------- EVENT ----------------
+  if ($node->bundle() === 'event') {
+    $registration = (bool) ($node->get('field_check_registration')->value ?? FALSE);
+    $request = \Drupal::request()->request->all();
+
+    $use_webform = !empty($request['field_formulaire_d_inscription'] ?? NULL);
+    $use_link = !empty($node->get('field_registration_link')->uri);
+    $deadline = $node->get('field_deadline')->value;
+
+    // Case 1 : registration disabled
+    if (!$registration) {
+      _publication_delete_auto_webform($attached_webform, $auto_created);
+      $node->set('field_webform', []);
+      $node->set('field_deadline', []);
+      $node->set('field_registration_link', []);
+      return;
+    }
+
+    // Case 2 : internal webform
+    if ($use_webform) {
+      if (!$attached_webform) {
+        $webform = _publication_create_registration_webform(
+          'event',
+          $node->getTitle(),
+          ['event_registration'],
+          $deadline
+        );
+        $node->set('field_webform', ['target_id' => $webform->id()]);
+      } else {
+        _publication_sync_auto_webform($attached_webform, $auto_created, $node->getTitle(), $deadline);
+      }
+
+      $node->set('field_registration_link', []);
+      return;
+    }
+
+    // Case 3 : external link
+    if ($use_link) {
+      _publication_delete_auto_webform($attached_webform, $auto_created);
+      $node->set('field_webform', []);
+    }
+  }
+
+  // ---------------- FORMATION ----------------
+  if ($node->bundle() === 'formation') {
+    if (!$attached_webform) {
+      $webform = _publication_create_registration_webform(
+        'formation',
+        $node->getTitle(),
+        ['formation_registration']
+      );
+      $node->set('field_webform', ['target_id' => $webform->id()]);
+    } else {
+      _publication_sync_auto_webform($attached_webform, $auto_created, $node->getTitle());
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                HELPERS                                     */
+/* -------------------------------------------------------------------------- */
+
+function _publication_get_attached_webform(NodeInterface $node): array
+{
+  $ref = $node->get('field_webform')->getValue();
+  $id = $ref[0]['target_id'] ?? NULL;
+
+  if (!$id) {
+    return [NULL, FALSE];
+  }
+
+  $webform = Webform::load($id);
+  $auto = $webform && $webform->getThirdPartySetting('publication', 'auto');
+
+  return [$webform, $auto];
+}
+
+function _publication_create_registration_webform(
+  string $prefix,
+  string $title,
+  array $categories,
+  ?string $deadline = NULL
+): Webform {
+
+  $webform_id = $prefix . '_' . substr(md5(microtime(TRUE)), 0, 6);
+
+  $webform = Webform::create([
+    'id' => $webform_id,
+    'title' => $title,
+  ]);
+
+  $webform->set('elements', _publication_default_elements());
+  $webform->setStatus(WebformInterface::STATUS_SCHEDULED);
+
+  if ($deadline) {
+    $webform->set('open', date('Y-m-d\TH:i:s'));
+    $webform->set('close', $deadline);
+  }
+
+  $webform->setAccessRules([
+    'create' => ['roles' => ['authenticated']],
+  ]);
+
+  $webform->setThirdPartySetting('publication', 'auto', 1);
+  $webform->set('categories', $categories);
+  $webform->save();
+
+  return $webform;
+}
+
+function _publication_sync_auto_webform(
+  Webform $webform,
+  bool $auto_created,
+  string $title,
+  ?string $deadline = NULL
+): void {
+  if (!$auto_created) {
+    return;
+  }
+
+  if ($webform->get('title') !== $title) {
+    $webform->set('title', $title);
+  }
+
+  if ($deadline) {
+    $webform->set('close', $deadline);
+  }
+
+  $webform->save();
+}
+
+function _publication_delete_auto_webform(?Webform $webform, bool $auto_created): void
+{
+  if ($webform && $auto_created) {
+    $webform->delete();
+  }
+}
+
+function _publication_default_elements(): string
+{
+  return <<<YAML
+last_name:
+  '#type': textfield
+  '#title': 'Last name'
+  '#required': true
+  '#default_value': '[current-user:field_lastname]'
+first_name:
+  '#type': textfield
+  '#title': 'First name'
+  '#required': true
+  '#default_value': '[current-user:field_firstname]'
+email_address:
+  '#type': email
+  '#title': 'Email address'
+  '#required': true
+  '#unique': true
+  '#default_value': '[current-user:mail]'
+company:
+  '#type': entity_autocomplete
+  '#title': 'Company / Organization'
+  '#required': true
+  '#target_type': node
+  '#selection_handler': 'default:node'
+  '#selection_settings': 
+    target_bundles: 
+     member: member
+job_title_position:
+  '#type': textfield
+  '#title': 'Job title / Position'
+  '#placeholder': 'e.g. Project Manager'
+  '#default_value': '[current-user:field_jobtitle]'
+comments_or_questions:
+  '#type': textarea
+  '#title': 'Comments or questions'
+actions:
+  '#type': webform_actions
+  '#submit__label': 'Register'
+YAML;
+}
+
+/**
+ * Implémentation de hook_form_alter().
+ */
+function publication_form_alter(array &$form, FormStateInterface $form_state, $form_id)
+{
+  if (strpos($form_id, 'webform_submission_') === 0) {
+    if (isset($form['elements']['last_name'])) {
+      $form['elements']['last_name']['#title'] = t('Last name');
+      $form['elements']['last_name']['#placeholder'] = t('e.g. Marie');
+    }
+    if (isset($form['elements']['first_name'])) {
+      $form['elements']['first_name']['#title'] = t('First name');
+      $form['elements']['first_name']['#placeholder'] = t('e.g. Dupont');
+    }
+    if (isset($form['elements']['email_address'])) {
+      $form['elements']['email_address']['#title'] = t('Email address');
+    }
+    if (isset($form['elements']['company'])) {
+      $form['elements']['company']['#title'] = t('Company');
+    }
+    if (isset($form['elements']['job_title_position'])) {
+      $form['elements']['job_title_position']['#title'] = t('Job title / Position');
+      $form['elements']['job_title_position']['#placeholder'] = t('e.g. Project Manager');
+    }
+    if (isset($form['elements']['comments_or_questions'])) {
+      $form['elements']['comments_or_questions']['#title'] = t('Comments or questions');
+      $form['elements']['comments_or_questions']['#placeholder'] = t('Write your questions or comments here');
+    }
+    if (isset($form['elements']['actions'])) {
+      $form['elements']['actions']['#submit__label'] = t('Register');
+    }
+  }
+}
+
+
+/**
+ * Implements hook_entity_delete().
+ */
+function publication_entity_delete(\Drupal\Core\Entity\EntityInterface $entity)
+{
+  // On ne traite que les nodes.
+  if (!$entity instanceof NodeInterface) {
+    return;
+  }
+
+  // Seulement les events.
+  if ($entity->bundle() !== 'event' && $entity->bundle() !== 'formation') {
+    return;
+  }
+
+  // Webform référencé.
+  if (!$entity->hasField('field_webform') || $entity->get('field_webform')->isEmpty()) {
+    return;
+  }
+
+  $target_id = $entity->get('field_webform')->target_id;
+  if (!$target_id) {
+    return;
+  }
+
+  /** @var \Drupal\webform\WebformInterface $webform */
+  $webform = Webform::load($target_id);
+  if (!$webform) {
+    return;
+  }
+
+  // On supprime UNIQUEMENT les webforms auto-créés.
+  $auto_created = $webform->getThirdPartySetting('publication', 'auto');
+  if ($auto_created) {
+    $webform->delete();
+  }
+}

@@ -1,0 +1,8 @@
+name: 'Publication'
+type: module
+description: '&#039;@to do&#039;'
+package: Custom
+core_version_requirement: ^10 || ^11
+dependencies:
+  - webform:webform
+  - field_validation:field_validation

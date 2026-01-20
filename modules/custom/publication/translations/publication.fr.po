@@ -1,0 +1,114 @@
+msgid "Attention:"
+msgstr "Attention :"
+
+msgid "Registration is enabled for this event. You must provide:"
+msgstr "L'inscription est activée pour cet événement. Vous devez fournir :"
+
+msgid "A <strong>registration deadline</strong>"
+msgstr "Une <strong>date limite d'inscription</strong>"
+
+msgid "<strong>either</strong> an internal registration form or an external registration link."
+msgstr "<strong>soit</strong> un formulaire d'inscription interne ou un lien d'inscription externe."
+
+msgid "Create an internal registration form automatically"
+msgstr "Créer automatiquement un formulaire d'inscription interne"
+
+msgid "Choose either the internal form or the external registration link, not both."
+msgstr "Choisissez soit le formulaire interne soit le lien d'inscription externe, pas les deux."
+
+msgid "The internal form and registration link cannot be used at the same time."
+msgstr "Le formulaire interne et le lien d'inscription ne peuvent pas être utilisés en même temps."
+
+msgid "Please choose either the internal form or the registration link, but not both."
+msgstr "Veuillez choisir soit le formulaire interne soit le lien d'inscription, mais pas les deux."
+
+msgid "Please fill out an internal form or registration link (but not both)."
+msgstr "Veuillez remplir un formulaire interne ou un lien d'inscription (mais pas les deux)."
+
+msgid "One of the two fields is mandatory: internal form or registration link."
+msgstr "L'un des deux champs est obligatoire : formulaire interne ou lien d'inscription."
+
+msgid "Deadline is required when registration is enabled."
+msgstr "La date limite est requise lorsque l'inscription est activée."
+
+msgid "Deadline is required."
+msgstr "La date limite est requise."
+
+msgid "There are problems with the registration fields: @details"
+msgstr "Il y a des problèmes avec les champs d'inscription : @details"
+
+msgid "The end date must be after the start date."
+msgstr "La date de fin doit être postérieure à la date de début."
+
+msgid "An end date is required when a start date is provided."
+msgstr "Une date de fin est requise lorsqu'une date de début est renseignée."
+
+msgid "A start date is required when an end date is provided."
+msgstr "Une date de début est requise lorsqu'une date de fin est renseignée."
+
+msgid "Last name"
+msgstr "Nom"
+
+msgid "e.g. Marie"
+msgstr "ex. Marie"
+
+msgid "First name"
+msgstr "Prénom"
+
+msgid "e.g. Dupont"
+msgstr "ex. Dupont"
+
+msgid "Email address"
+msgstr "Adresse e-mail"
+
+msgid "Company / Organization"
+msgstr "Entreprise / Organisation"
+
+msgid "Job title / Position"
+msgstr "Titre du poste / Fonction"
+
+msgid "e.g. Project Manager"
+msgstr "ex. Chargé(e) de projet"
+
+msgid "Comments or questions"
+msgstr "Commentaires ou questions"
+
+msgid "Write your questions or comments here"
+msgstr "Écrivez vos questions ou remarques ici"
+
+msgid "Submit button(s)"
+msgstr "Bouton(s) de soumission"
+
+msgid "Register"
+msgstr "S'inscrire"
+
+# Labels des groupes
+msgid "Location"
+msgstr "Lieu"
+
+msgid "Organizer"
+msgstr "Organisateur"
+
+msgid "Programme"
+msgstr "Programme"
+
+msgid "Basic information"
+msgstr "Informations de base"
+
+msgid "Time data"
+msgstr "Dates et horaires"
+
+msgid "Additional image"
+msgstr "Image supplémentaire"
+
+msgid "Registration"
+msgstr "Inscription"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Cover image"
+msgstr "Image de couverture"
+
+msgid "Event Registrations"
+msgstr "Inscriptions aux événements"
