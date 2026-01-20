@@ -1,0 +1,460 @@
+<style>
+/* =========================================
+   STYLES PROFESSIONNELS POUR event-mode-full
+   ========================================= 
+
+   .event-mode-full {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    margin: 0 auto;
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+}
+
+.event-mode-full::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  z-index: 0;
+}
+
+.event-mode-full > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ========== IMAGE HERO ========== */
+.event-mode-full .field--name-field-teaser-media {
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.event-mode-full .field--name-field-teaser-media img {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  border-radius: 0;
+  transition: transform 0.6s ease;
+}
+
+.event-mode-full .field--name-field-teaser-media:hover img {
+  transform: scale(1.05);
+}
+
+/* ========== CONTENEUR PRINCIPAL ========== */
+.event-mode-full .fieldset {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  margin: 24px;
+  padding: 32px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+/* ========== INFORMATIONS DE BASE ========== */
+.event-mode-full .basic-information {
+    /* background: linear-gradient(135deg, var(--gin-color-primary) 0%, var(--gin-color-primary) 100%); */
+    color: white;
+    margin-top: 0;
+    position: relative;
+}
+
+.event-mode-full .basic-information::before {
+  content: '📅';
+  position: absolute;
+  top: -20px;
+  right: 32px;
+  font-size: 48px;
+  opacity: 0.6;
+}
+
+.event-mode-full .basic-information .field__label {
+  color: var(--gin-color-title);
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.event-mode-full .basic-information .field__item {
+  color: white;
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.event-mode-full .basic-information .field--name-field-type-of-event .field__item {
+  color: var(--gin-color-title);
+}
+
+.event-mode-full .basic-information .field--name-field-thematic .field__item {
+    background: var(--gin-color-primary-active);
+    padding: 12px 20px;
+    border-radius: 25px;
+    display: inline-block;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 14px;
+}
+
+.event-mode-full .basic-information .field--name-field-objectives .field__items {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.event-mode-full .basic-information .field--name-field-objectives .field__item {
+    background: var(--gin-color-primary);
+    padding: 16px 24px;
+    border-radius: 12px;
+    border-left: 4px solid rgba(255, 255, 255, 0.6);
+    position: relative;
+}
+
+.event-mode-full .basic-information .field--name-field-objectives .field__item::before {
+    content: '✓';
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: white;
+    color: var(--gin-color-primary-active);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex
+;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.event-mode-full .basic-information .text-formatted p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.95);
+  margin: 16px 0;
+}
+
+.event-mode-full .basic-information .field--name-body * {
+  color: black !important;
+}
+
+
+/* ========== SECTION HORAIRES ========== */
+.event-mode-full .time-section {
+  background: linear-gradient(135deg, var(--gin-color-primary) 0%, var(--gin-color-primary) 100%);
+  color: white;
+}
+
+.event-mode-full .time-section::before {
+  content: '🕒';
+  position: absolute;
+  top: -20px;
+  right: 32px;
+  font-size: 48px;
+  opacity: 0.6;
+}
+
+.event-mode-full .time-section .datetime {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 16px 24px;
+  border-radius: 12px;
+  display: inline-block;
+  font-weight: 600;
+  font-size: 18px;
+  margin: 8px 16px 8px 0;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.event-mode-full .location-Section .field__label {
+  color: var(--gin-color-title);
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  display: inline-block;
+  margin-right: 16px;
+}
+
+.event-mode-full .location-Section .field__item {
+    padding: 12px 20px;
+    border-radius: 12px;
+    display: inline-block;
+    font-weight: 500;
+    backdrop-filter: blur(10px);
+}
+
+.event-mode-full .location-Section .fieldset__wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ========== ORGANISATEURS ========== */
+.event-mode-full .organizer::before {
+  content: '👥';
+  position: absolute;
+  top: -20px;
+  right: 32px;
+  font-size: 48px;
+  opacity: 0.6;
+}
+
+.event-mode-full .organizer .field__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.event-mode-full .organizer .node {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.event-mode-full .organizer .node h2 a {
+  color: #333;
+  text-decoration: none;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.event-mode-full .organizer .field--name-field-logo img {
+  max-width: 120px;
+  height: 60px;
+  object-fit: contain;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+
+/* ========== INSCRIPTION ========== */
+
+.event-mode-full .registration::before {
+  content: '📝';
+  position: absolute;
+  top: -20px;
+  right: 32px;
+  font-size: 48px;
+  opacity: 0.6;
+}
+
+.event-mode-full .registration .field__label {
+  color: var(--gin-color-title);
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  display: inline-block;
+  margin-right: 16px;
+}
+
+.event-mode-full .registration .datetime {
+  background: var(--gin-color-primary-active);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 12px;
+  display: inline-block;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+}
+
+.event-mode-full .registration a {
+  background: white;
+  color: var(--gin-color-primary);
+  padding: 16px 32px;
+  border-radius: 50px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 18px;
+  display: inline-block;
+  margin-top: 16px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ========== GALERIE MÉDIA ========== */
+.event-mode-full .media.fieldset .field__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.event-mode-full .media.fieldset .media {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+
+.event-mode-full .media.fieldset .media img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+/* ========== COMMENTAIRES ========== */
+.event-mode-full .comment-wrapper {
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 20px;
+  margin: 24px;
+  padding: 32px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.event-mode-full .comment-wrapper h2 {
+  color: #333;
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 3px solid var(--gin-color-primary);
+}
+
+.event-mode-full .comment-form .form-item__label {
+  color: #555;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.event-mode-full .comment-form input[type="text"] {
+  width: 100%;
+  padding: 16px 20px;
+  border: 2px solid #e9ecef;
+  border-radius: 12px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.event-mode-full .comment-form input[type="text"]:focus {
+  border-color: #667eea;
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.event-mode-full .comment-form .button {
+  background: linear-gradient(135deg, var(--gin-color-primary) 0%, var(--gin-color-primary) 100%);
+  color: white;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-right: 12px;
+}
+
+.event-mode-full .comment-form .button:not(.button--primary) {
+  background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+}
+
+/* ========== ÉLÉMENTS CACHÉS/CONTEXTUELS ========== */
+.event-mode-full .contextual,
+.event-mode-full .visually-hidden {
+  display: none !important;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+  .event-mode-full {
+    border-radius: 16px;
+    margin: 16px;
+  }
+  
+  .event-mode-full .fieldset {
+    margin: 16px;
+    padding: 24px;
+  }
+  
+  .event-mode-full .field--name-field-teaser-media img {
+    height: 250px;
+  }
+  
+  .event-mode-full .organizer .field__items {
+    grid-template-columns: 1fr;
+  }
+  
+  .event-mode-full .media.fieldset .field__items {
+    grid-template-columns: 1fr;
+  }
+  
+  .event-mode-full .time-section .datetime {
+    display: block;
+    margin: 8px 0;
+  }
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.event-mode-full .fieldset {
+  animation: fadeInUp 0.8s ease;
+}
+
+.event-mode-full .fieldset:nth-child(even) {
+  animation-delay: 0.1s;
+}
+
+.event-mode-full .fieldset:nth-child(odd) {
+  animation-delay: 0.2s;
+}
+*/
+</style>
+<article{{ attributes.addClass(classes) }}>
+  {{ title_prefix }}
+  {% if label and not page %}
+  <h2{{ title_attributes }}>
+    <a href="{{ url }}" rel="bookmark">{{ label }}</a>
+  </h2>
+  {% endif %}
+  {{ title_suffix }}
+  {% if display_submitted %}
+  <footer class="node__meta">
+    {{ author_picture }}
+    <div{{ author_attributes.addClass('node__submitted') }}>
+      {% trans %}Submitted by {{ author_name }} on {{ date }}{% endtrans %}
+      {{ metadata }}
+    </div>
+  </footer>
+  {% endif %}
+  <div{{ content_attributes.addClass('node__content') }}>
+    {{ content }}
+  </div>
+</article>

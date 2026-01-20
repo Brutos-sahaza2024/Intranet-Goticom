@@ -1,0 +1,104 @@
+{#
+    /**
+     * @file
+     * Default theme implementation to display a view of unformatted rows.
+     *
+     * Available variables:
+     * - title: The title of this group of rows. May be empty.
+     * - rows: A list of the view's row items.
+     *   - attributes: The row's HTML attributes.
+     *   - content: The row's content.
+     * - view: The view object.
+     * - default_row_class: A flag indicating whether default classes should be
+     *   used on rows.
+     *
+     * @see template_preprocess_views_view_unformatted()
+     *
+     * @ingroup themeable
+     */
+    #}
+      
+    {% if title %}
+      <h3>{{ title }}</h3>
+    {% endif %}
+  
+  <div class="appel_d_offre">
+      <h3 class="appel_d_offre_titre"></h3>
+  </div>
+
+  {% if rows is not empty %}  
+
+    {% for row in rows[0]['#rows'] %}                  
+        {% set historique = row['#row']._entity %}
+        {% set appel_d_offre = historique.id_submission.entity.title.value  %}
+        {% set society_historique = historique.uid.entity.title.value %}
+        {% set logo = historique.uid.entity.field_logo.entity %} 
+    <div id="historique" class="card-category-1" data-id="{{historique.id.value}}">
+      <div class="basic-card basic-card-aqua item" data-title="{{appel_d_offre}}" data-id="{{historique.id.value}}" data-firstname="{{historique.firstname.value}}"  data-lastname="{{historique.lastname.value}}"  data-email="{{historique.email.value}}" data-document="{{historique.document.value}}" data-society="{{historique.society.value}}" data-commentaire="{{historique.commentaire.value}}" data-telephone="{{historique.telephone.value}}">
+        <div class="img_echanges">
+            {% if logo is not empty %}
+            <img class="class_img_echange" src="{{ file_url(logo.field_image.entity.fileuri) }}" alt="Logo de {{ society_historique }}" class="partner-img" />
+            {% endif %}
+        </div>
+
+        <div class="card-content">
+          <span class="society_historique">{{ society_historique }}</span><span> a déjà soumis à cet appel d'offre</span>
+          <br>
+          {% set timestamp = historique.created.value %}
+          <small class="timestamp"> le {{ timestamp | date("d/m/Y H:i:s") }}</small>
+        </div>
+
+      </div>
+    </div>
+    </div>
+       
+  {% endfor %}
+{% endif %}
+
+  <!-- Modal -->
+<div id="block-gin-custom-views-block-historique-d-appel-d-offre-block-1">
+  <div id="myModal" class="modal">
+  
+    <div class="modal-content">
+        <span id="closeModalBtn" class="close">&times;</span>
+        <div class="header title">
+          <h2 id="modal-title"></h2>   
+        </div>      
+      <div class="modal-contents">      
+        <div class="content-submission">
+          <div>
+            <label for="">Société : </label>
+            <h5 id="modal-societe"></h5>
+          </div>
+          <div>
+            <label for="">Nom : </label>
+            <h5 id="modal-firstname"></h5>
+          </div>
+          <div>
+            <label for="">Prénom : </label>
+            <h5 id="modal-lastname"></h5>
+          </div>
+          <div>
+            <label for="">Email : </label>
+            <h5 id="modal-email"></h5>
+          </div>
+          <div>
+            <label for="">Téléphone : </label>
+            <h5 id="modal-telephone"></h5>
+          </div>
+          <div>
+            <label for="">Commentaire : </label>
+            <h5 id="modal-commentaire"></h5>
+          </div>
+          <div id="modal-document">
+                 
+          </div>
+        </div>
+        
+        
+        <p id="modal-description"></p>
+      </div>
+      
+    </div>
+  </div> 
+</div>

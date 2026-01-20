@@ -1,0 +1,10 @@
+#gin_custom.libraries.yml
+global-styling:
+  css:
+    theme:
+      css/custom.css: {}  
+      css/membres.css: {}   
+      css/echanges-commerciaux.css: {}
+      css/user.css: {}
+      css/home.css: {}
+      css/historique-echanges-commerciaux.css: {}

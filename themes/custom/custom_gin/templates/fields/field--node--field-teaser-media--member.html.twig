@@ -1,0 +1,13 @@
+{#
+/**
+ * Template override for the 'field_logo' field on 'member' content type.
+ * Wraps the logo image in a link to the node page.
+ */
+#}
+
+{% for item in items %}
+  {% set id = element['#object'].nid.value %}
+  <a href="/intranet/node/{{ id }}">
+    {{ item.content }}
+  </a>
+{% endfor %}

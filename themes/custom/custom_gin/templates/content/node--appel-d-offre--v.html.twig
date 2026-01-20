@@ -1,0 +1,150 @@
+<style>
+/* ===========================
+Wrapper : ciblage unique
+=========================== */
+.appel-doffre-mode-v {
+display:    flex;
+flex-direction: column;
+gap: 1rem;
+align-items: start;
+background: #fff;
+padding: 1rem;
+border-radius: 12px;
+box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+border: 1px solid rgba(15, 23, 42, 0.05);
+max-width: 960px;
+margin: 1rem auto;
+}
+
+/* ===========================
+Image
+=========================== */
+.appel-doffre-mode-v .media__element {
+width: 120px;
+height: 120px;
+object-fit: cover;
+border-radius: 8px;
+display: block;
+box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+transition: opacity .3s ease, transform .3s ease;
+}
+
+.appel-doffre-mode-v .media__element.b-loaded {
+opacity: 1;
+transform: none;
+}
+
+/* ===========================
+Titre
+=========================== */
+.appel-doffre-mode-v h2 {
+margin: 0 0 .4rem 0;
+font-size: 1.15rem;
+line-height: 1.25;
+}
+
+.appel-doffre-mode-v h2 a {
+color: var(--gin-color-primary-rgb);
+font-weight: 600;
+text-decoration: none;
+}
+
+.appel-doffre-mode-v h2 a:hover,
+.appel-doffre-mode-v h2 a:focus-visible {
+text-decoration: underline;
+}
+
+/* ===========================
+Meta group (catégorie, ref, date)
+=========================== */
+.appel-doffre-mode-v h1 {
+margin: .5rem 0 0;
+display: flex;
+flex-direction: column;
+/* flex-wrap: wrap; */
+gap: .7rem;
+align-items: flex-start;
+font-size: .95rem;
+}
+
+/* Catégorie en badge */
+.appel-doffre-mode-v .field--name-field-categorie a {
+display: inline-block;
+background: rgba(37, 99, 235, 0.1);
+color: var(--gin-color-primary-rgb);
+padding: .3rem .7rem;
+border-radius: 999px;
+font-weight: 600;
+font-size: .85rem;
+text-decoration: none;
+}
+
+
+/* Référence et Date */
+.appel-doffre-mode-v .field--name-field-reference,
+.appel-doffre-mode-v .field--name-field-date-de-cloture {
+display: inline-flex;
+align-items: center;
+gap: .4rem;
+color: #6b7280;
+}
+
+/* Label (ex: "Reference") */
+.appel-doffre-mode-v .field__label {
+font-weight: 600;
+font-size: .85rem;
+color: #475569;
+}
+
+/* Date en surbrillance */
+.appel-doffre-mode-v .field--name-field-date-de-cloture .datetime {
+background: #f8fafc;
+padding: .25rem .5rem;
+border-radius: 6px;
+font-weight: 700;
+color: var(--gin-color-text);
+box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.04);
+}
+
+/* ===========================
+Responsive
+=========================== */
+@media (max-width: 640px) {
+.appel-doffre-mode-v {
+grid-template-columns: 1fr;
+gap: .8rem;
+padding: .9rem;
+}
+
+.appel-doffre-mode-v .media__element {
+width: 100%;
+height: 180px;
+border-radius: 10px;
+}
+}
+</style>
+<article{{ attributes.addClass(classes) }}>
+
+{{ title_prefix }}
+{% if label and not page %}
+<h2{{ title_attributes }}>
+<a href="{{ url }}" rel="bookmark">{{ label }}</a>
+</h2>
+{% endif %}
+{{ title_suffix }}
+
+{% if display_submitted %}
+<footer class="node__meta">
+{{ author_picture }}
+<div{{ author_attributes.addClass('node__submitted') }}>
+{% trans %}Submitted by {{ author_name }} on {{ date }}{% endtrans %}
+{{ metadata }}
+</div>
+</footer>
+{% endif %}
+
+<div{{ content_attributes.addClass('node__content') }}>
+{{ content }}
+</div>
+
+</article>

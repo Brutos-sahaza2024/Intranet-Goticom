@@ -1,0 +1,57 @@
+<div class="sondage-item">
+    {% set percentage =  row._webform_voter_percentage %}
+    {% set status =  row._webform_status %}
+
+  {# ───────────── Titre & Status ───────────── #}
+  <div class="sondage-header">
+    <h3 class="sondage-title">
+      {{ fields.title.content }}
+    </h3>
+    <span class="sondage-status">
+      {% if status == 1 %}
+        <span class="badge badge--open"></span>
+      {% else %}
+        <span class="badge badge--closed"></span>
+      {% endif %}
+    </span>
+  </div>
+
+  {# ───────────── Progress votants ───────────── #}
+  <div class="sondage-progress">
+    <div class="progress">
+      <div
+        class="progress-bar"
+        role="progressbar"
+        style="width: {{ percentage }}%;"
+        aria-valuenow="{{ percentage }}"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        {{ row._webform_voter_percentage }} %
+      </div>
+    </div>
+  </div>
+
+  {# ───────────── Date finale ───────────── #}
+  <div class="sondage-end-date">
+    <div>
+    <strong>Date de fin :</strong>
+    {{ fields.field_end_date.content }}
+    </div>
+
+  </div>
+
+  {# ───────────── Actions ───────────── #}
+  <div class="sondage-actions">
+    <span class="btn-participer">
+      {{ fields.view_node.content }}
+    </span>
+
+    {% if row._webform_stats_link %}
+      <span class="btn-stats">
+        {{ row._webform_stats_link }}
+      </span>
+    {% endif %}
+  </div>
+
+</div>

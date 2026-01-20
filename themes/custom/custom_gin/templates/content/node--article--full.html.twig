@@ -1,0 +1,246 @@
+{#
+/**
+ * @file
+ * Default theme implementation to display a node.
+ *
+ * Available variables:
+ * - node: The node entity with limited access to object properties and methods.
+ *   Only method names starting with "get", "has", or "is" and a few common
+ *   methods such as "id", "label", and "bundle" are available. For example:
+ *   - node.getCreatedTime() will return the node creation timestamp.
+ *   - node.hasField('field_example') returns TRUE if the node bundle includes
+ *     field_example. (This does not indicate the presence of a value in this
+ *     field.)
+ *   - node.isPublished() will return whether the node is published or not.
+ *   Calling other methods, such as node.delete(), will result in an exception.
+ *   See \Drupal\node\Entity\Node for a full list of public properties and
+ *   methods for the node object.
+ * - label: (optional) The title of the node.
+ * - content: All node items. Use {{ content }} to print them all,
+ *   or print a subset such as {{ content.field_example }}. Use
+ *   {{ content|without('field_example') }} to temporarily suppress the printing
+ *   of a given child element.
+ * - author_picture: The node author user entity, rendered using the "compact"
+ *   view mode.
+ * - metadata: Metadata for this node.
+ * - date: (optional) Themed creation date field.
+ * - author_name: (optional) Themed author name field.
+ * - url: Direct URL of the current node.
+ * - display_submitted: Whether submission information should be displayed.
+ * - attributes: HTML attributes for the containing element.
+ *   The attributes.class element may contain one or more of the following
+ *   classes:
+ *   - node: The current template type (also known as a "theming hook").
+ *   - node--type-[type]: The current node type. For example, if the node is an
+ *     "Article" it would result in "node--type-article". Note that the machine
+ *     name will often be in a short form of the human readable label.
+ *   - node--view-mode-[view_mode]: The View Mode of the node; for example, a
+ *     teaser would result in: "node--view-mode-teaser", and
+ *     full: "node--view-mode-full".
+ *   The following are controlled through the node publishing options.
+ *   - node--promoted: Appears on nodes promoted to the front page.
+ *   - node--sticky: Appears on nodes ordered above other non-sticky nodes in
+ *     teaser listings.
+ *   - node--unpublished: Appears on unpublished nodes visible only to site
+ *     admins.
+ * - title_attributes: Same as attributes, except applied to the main title
+ *   tag that appears in the template.
+ * - content_attributes: Same as attributes, except applied to the main
+ *   content tag that appears in the template.
+ * - author_attributes: Same as attributes, except applied to the author of
+ *   the node tag that appears in the template.
+ * - title_prefix: Additional output populated by modules, intended to be
+ *   displayed in front of the main title tag that appears in the template.
+ * - title_suffix: Additional output populated by modules, intended to be
+ *   displayed after the main title tag that appears in the template.
+ * - view_mode: View mode; for example, "teaser" or "full".
+ * - teaser: Flag for the teaser state. Will be true if view_mode is 'teaser'.
+ * - page: Flag for the full page state. Will be true if view_mode is 'full'.
+ *
+ * @see template_preprocess_node()
+ *
+ * @ingroup themeable
+ */
+#}
+<style>
+    /* ===============================
+       LAYOUT
+    ================================ */
+    .article {
+      background: #f9fafb;
+    }
+
+    /* ===============================
+       HEADER
+    ================================ */
+    .article__header h1 {
+      margin-bottom: 1rem;
+    }
+
+    .article__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid var(--gin-border-color-layer);
+    background: var(--gin-bg-item);
+    padding: 0.35rem 0.75rem;
+    border-radius: 5px;
+}
+    .article__badge .field--name-field-categorie, .article__dates, .article__content .article__place_name, .article__content .article__date {
+      display:flex
+    }
+
+    .article__dates {
+    display: flex;
+    margin: 1rem 0;
+    }
+
+    .article__dates > div {
+      min-width: 35%
+      
+    }
+
+    .article__dates .field {
+      display: inline-block;
+    }
+
+    .article__dates > div:last-child {
+       padding-left: 1rem;
+       border-left: 1px solid var(--gin-border-color-table-header)
+    }
+
+    .article__card > h3 {
+      border-bottom: 1px solid var(--gin-border-color-table-header);
+      padding-bottom: 1rem;
+    }
+
+    /* ===============================
+       CONTENT
+    ================================ */
+    .article__content h2 {
+      margin-top: 2rem;
+      margin-bottom: 1rem;
+    }
+    
+    .article__content .article__place_name, .article__content .article__date {
+      gap: 10px
+    }
+
+    .article__content .article__place_name {
+        padding-bottom: 15px;
+    }
+
+     .article__content .article__date {
+        padding-top: 15px;
+        border-top: 1px solid #c0b9b9
+     }
+
+    .article__place_name .field--name-field-address {
+      color: var(--gin-color-text-light);
+    }
+
+    .article__place_name .field--name-field-place-name {
+      font-weight: var(--gin-font-weight-bold);
+    }
+
+    /* ===============================
+       SIDEBAR
+    ================================ */
+    .article__sidebar, .article__content {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .article__sidebar .member-logo-wp {
+        width: 100px
+    }
+    .article__card {
+    background: #ffffff;
+    border: 1px solid #e6e8ec;
+    border-radius: 10px;
+    padding: 14px 16px;
+    }
+
+    .article__card h3 {
+      margin-bottom: 1rem;
+    }
+
+    .article__sidebar .field {
+      display: flex;
+    }
+
+    .article__sidebar .article_reference,
+    .article__sidebar .article__lieu,
+    .article__sidebar .article__date {
+      display: flex;
+      gap: 10px;
+    }
+
+    .article__info {
+      display: flex;
+      flex-direction: column;
+
+      gap: 10px;
+
+    }
+</style>
+
+<article{{ attributes.addClass('article') }}>
+  {{ title_prefix }}
+  {% if label and not page %}
+    <h2{{ title_attributes }}>
+      <a href="{{ url }}" rel="bookmark">{{ label }}</a>
+    </h2>
+  {% endif %}
+  {{ title_suffix }}
+
+  {% if display_submitted %}
+    <footer>
+      {{ author_picture }}
+      <div{{ author_attributes }}>
+        {% trans %}Submitted by {{ author_name }} on {{ date }}{% endtrans %}
+        {{ metadata }}
+      </div>
+    </footer>
+  {% endif %}
+
+  <div{{ content_attributes }}>
+    {# ================= MAIN CONTENT ================= #}
+    <div>
+      <header class="article__header">
+       {{ content.field_teaser_media }}
+        {#<div class="article__meta">
+          {% if content.field_etiquettes %}
+          <div class="article__badge">
+            <i class="bi bi-bookmark-check"></i>{{ content.field_etiquettes }}
+          </div>
+          {% endif %}
+        </div>
+        #}
+      </header>
+
+      <div class="article__content ">
+        <div class="article__card article__corps ">
+          {{ content.field_paragraphes }}
+        </div>
+
+        <div class="article__actions">
+          {{ content.like_and_dislike }}
+          {{ content.field_commentaires }}
+        </div>
+      </div>
+    </div>
+
+    {#
+    <aside class="article__sidebar">
+      {% if content.field_webform[0] %}
+      <div class="article__card article__form">
+          <h3>{{ "Inscription à l'événement" | t }}</h3>
+          {{ content.field_webform }}
+      </div>
+      {% endif %}
+    </aside>
+    #}
+  </div>
+</article>

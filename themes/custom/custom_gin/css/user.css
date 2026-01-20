@@ -1,0 +1,94 @@
+.user-profile-wrapper {    
+    margin: 2rem auto;
+    font-family: "Helvetica Neue", sans-serif;
+    padding: 2rem;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.05);
+  }
+  
+  .profile-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  
+  .profile-header h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .profile-header p {
+    font-size: 1rem;
+    color: #666;
+  }
+  
+  .profile-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2rem;
+    align-items: center;
+  }
+  
+  .profile-left,
+  .profile-right {
+    font-size: 0.95rem;
+    color: #444;
+  }
+  
+  .profile-left h2,
+  .profile-right h2 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+  
+  .profile-center {
+    display: flex;
+    justify-content: center;
+  }
+  
+  .profile-picture {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 6px rgba(0,0,0,0.1);
+  }
+  
+  .social-footer {
+    margin-top: 2rem;
+    text-align: center;
+  }
+  
+  .social-footer a {
+    display: inline-block;
+    margin: 0 10px;
+    font-size: 1.5rem;
+    color: white;
+    padding: 10px;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+    width: 40px;
+    height: 40px;
+    position: relative;
+  }
+  .social-footer a i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .social-footer a.facebook {
+    background-color: #3b5998;
+  }
+  
+  .social-footer a.instagram {
+    background-color: #e4405f;
+  }
+  
+  .social-footer a.linkedin {
+    background-color: #0077b5;
+  }
+  
+  .social-footer a:hover {
+    transform: scale(1.1);
+  }

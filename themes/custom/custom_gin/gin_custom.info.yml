@@ -1,0 +1,20 @@
+name: 'Gin Custom'
+type: theme
+description: 'Sous-thème basé sur Gin pour surcharges personnalisées'
+package: Custom
+core_version_requirement: ^10
+base theme: gin
+libraries:
+  - gin_custom/global-styling
+regions:
+  header: 'Header'
+  pre_content: 'Pre-content'
+  breadcrumb: Breadcrumb
+  highlighted: Highlighted
+  help: Help
+  content: Content
+  page_top: 'Page top'
+  page_bottom: 'Page bottom'
+  sidebar_first: 'First sidebar'
+regions_hidden:
+  - sidebar_first

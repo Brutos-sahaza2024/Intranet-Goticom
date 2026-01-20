@@ -1,0 +1,264 @@
+{#
+/**
+* @file
+* Default theme implementation to display a node.
+*
+* Available variables:
+* - node: The node entity with limited access to object properties and methods.
+* Only method names starting with "get", "has", or "is" and a few common
+* methods such as "id", "label", and "bundle" are available. For example:
+* - node.getCreatedTime() will return the node creation timestamp.
+* - node.hasField('field_example') returns TRUE if the node bundle includes
+* field_example. (This does not indicate the presence of a value in this
+* field.)
+* - node.isPublished() will return whether the node is published or not.
+* Calling other methods, such as node.delete(), will result in an exception.
+* See \Drupal\node\Entity\Node for a full list of public properties and
+* methods for the node object.
+* - label: (optional) The title of the node.
+* - content: All node items. Use {{ content }} to print them all,
+* or print a subset such as {{ content.field_example }}. Use
+* {{ content|without('field_example') }} to temporarily suppress the printing
+* of a given child element.
+* - author_picture: The node author user entity, rendered using the "compact"
+* view mode.
+* - metadata: Metadata for this node.
+* - date: (optional) Themed creation date field.
+* - author_name: (optional) Themed author name field.
+* - url: Direct URL of the current node.
+* - display_submitted: Whether submission information should be displayed.
+* - attributes: HTML attributes for the containing element.
+* The attributes.class element may contain one or more of the following
+* classes:
+* - node: The current template type (also known as a "theming hook").
+* - node--type-[type]: The current node type. For example, if the node is an
+* "Article" it would result in "node--type-article". Note that the machine
+* name will often be in a short form of the human readable label.
+* - node--view-mode-[view_mode]: The View Mode of the node; for example, a
+* teaser would result in: "node--view-mode-teaser", and
+* full: "node--view-mode-full".
+* The following are controlled through the node publishing options.
+* - node--promoted: Appears on nodes promoted to the front page.
+* - node--sticky: Appears on nodes ordered above other non-sticky nodes in
+* teaser listings.
+* - node--unpublished: Appears on unpublished nodes visible only to site
+* admins.
+* - title_attributes: Same as attributes, except applied to the main title
+* tag that appears in the template.
+* - content_attributes: Same as attributes, except applied to the main
+* content tag that appears in the template.
+* - author_attributes: Same as attributes, except applied to the author of
+* the node tag that appears in the template.
+* - title_prefix: Additional output populated by modules, intended to be
+* displayed in front of the main title tag that appears in the template.
+* - title_suffix: Additional output populated by modules, intended to be
+* displayed after the main title tag that appears in the template.
+* - view_mode: View mode; for example, "teaser" or "full".
+* - teaser: Flag for the teaser state. Will be true if view_mode is 'teaser'.
+* - page: Flag for the full page state. Will be true if view_mode is 'full'.
+*
+* @see template_preprocess_node()
+*
+* @ingroup themeable
+*/
+#}
+
+
+<article{{ attributes.addClass('appel-offre') }}>
+
+  <style>
+    /* ===============================
+       LAYOUT
+    ================================ */
+    .appel-offre {
+      background: #f9fafb;
+    }
+
+    .appel-offre__container {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+    }
+
+    /* ===============================
+       HEADER
+    ================================ */
+    .appel-offre__header h1 {
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: #111827;
+    }
+
+    /* ===============================
+       CONTENT
+    ================================ */
+    .appel-offre__content h2 {
+      margin-top: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    /* ===============================
+       FILES
+    ================================ */
+    .appel-offre__files {
+      margin-top: 2rem;
+    }
+
+    .appel-offre__file {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      background: #f9fafb;
+    }
+
+    .appel-offre__file a {
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    /* ===============================
+       SIDEBAR
+    ================================ */
+    .appel-offre__sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .appel-offre__card {
+    background: #ffffff;
+    border: 1px solid #e6e8ec;
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+    .appel-offre__card h3 {
+      border-bottom: 1px solid var(--gin-border-color-table-header);
+      padding-bottom: 1rem;
+    }
+
+    .appel-offre__sidebar .field {
+  display: flex;
+}
+
+.appel-offre__sidebar .appel-offre_reference, 
+.appel-offre__sidebar .appel-offre__lieu, 
+.appel-offre__sidebar .appel-offre__date 
+{
+  display: flex;
+  gap: 10px;
+}
+
+.appel-offre__info {
+  display: flex;
+  flex-direction: column;
+  
+  gap: 10px;
+  
+}
+
+    /* ===============================
+       FORM
+    ================================ */
+    .appel-offre__form input,
+    .appel-offre__form textarea {
+      width: 100%;
+      padding: 0.65rem;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      margin-bottom: 0.75rem;
+    }
+  </style>
+  <div class="appel-offre__container">
+    {# ================= MAIN CONTENT ================= #}
+    <div>
+      <header class="appel-offre__header">
+        <div class='appel-offre_info_membre'>
+          {% if content.field_membres[0] %}
+          <div class="appel-offre__membre">
+            {{ content.field_membres }}
+          </div>
+          {% endif %}
+        </div>
+      </header>
+
+      <div class="appel-offre__card appel-offre__content">
+        {{ content.body }}
+
+        {% if content.field_societe_restreinte[0] %}
+          <div class="appel-offre__societe_restreinte">
+            <i class="bi bi-building-check"></i>{{ content.field_societe_restreinte }}
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+
+    {# ================= SIDEBAR ================= #}
+    <aside class="appel-offre__sidebar">
+
+      <div class="appel-offre__card appel-offre__info">
+        <h3>{{ content.field_categorie }}</h3>
+        {% if content.field_mettre_a_jour[0] and content.field_mettre_a_jour[0]['#markup'] is same as(1) %}
+        <div class='appel-offre_mis_a_jour'>
+          {{ content.field_mettre_a_jour['#title'] }}
+        </div>
+        {% endif %}
+        <div class='appel-offre_reference'>
+          <i class="bi bi-bookmark-check"></i>{{ content.field_reference }}
+        </div>
+
+        {% if content.field_lieu[0] %}
+          <div class="appel-offre__lieu">
+            <i class="bi bi-geo-alt"></i>{{ content.field_lieu }}
+          </div>
+        {% endif %}
+
+        {% if content.field_start_date %}
+          <div class='appel-offre__date'>
+            <i class="bi bi-calendar"></i>{{ content.field_start_date }}
+          </div>
+        {% endif %}
+
+        {% if content.field_end_date %}
+          <div class='appel-offre__date'>
+            <i class="bi bi-calendar-check"></i>{{ content.field_end_date }}
+          </div>
+        {% endif %}
+      </div>
+
+      {% if content.field_termes_de_reference[0] or content.field_modele_de_cv[0] %}
+      <div class="appel-offre__card appel-offre__termes_de_reference">
+        <div class="appel-offre__files">
+          <h3>{{'Termes de Référence'|t}}</h3>
+          {% if content.field_termes_de_reference[0] %}
+          <div class="appel-offre__file">
+            {{ content.field_termes_de_reference }}
+          </div>
+          {% endif %}
+
+          {% if content.field_modele_de_cv[0] %}
+          <div class="appel-offre__file">
+            {{ content.field_modele_de_cv }}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if content.field_formulaire %}
+      <div class="appel-offre__card appel-offre__form">
+        <h3>{{ 'Formulaire de candidature' | t }}</h3>
+        {{ content.field_formulaire }}
+      </div>
+      {% endif %}
+
+    </aside>
+
+  </div>
+
+  </article>

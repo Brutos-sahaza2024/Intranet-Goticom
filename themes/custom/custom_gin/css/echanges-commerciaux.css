@@ -1,0 +1,106 @@
+.submission_echanges {
+    background-color: var(--color-blue-300);
+    border-radius: 4px;
+    padding: 13px;
+    text-align: center;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 30px;
+    margin: 2rem 0;
+  }
+
+  .service-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 30px 20px;
+    text-align: center;
+    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.07);
+    transition: all 0.3s ease-in-out;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 40px rgba(0, 0, 0, 0.1);
+  }
+
+  .service-icon {
+    width: 100px;
+    height: 100px;
+    background: #f3f3f3;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px auto;
+    overflow: hidden;
+  }
+
+  .service-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  .service-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #1a1a1a;
+  }
+
+  .service-description {
+    color: #666;
+    font-size: 0.95rem;
+    margin-bottom: 15px;
+  }
+
+  .offre-date-limite {
+    margin-top: 10px;
+    color: #c0392b;
+    font-weight: 600;
+  }
+
+  .service-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #0056a6;
+    color: #fff;
+    border-radius: 25px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+    margin-top: 15px;
+  }
+
+  .service-btn:hover {
+    background-color: #003f7d;
+  }
+
+  .submission_echanges_check .check{
+    background-color: var(--color-blue-070);
+    border-radius: 4px;
+    padding: 13px;
+    text-align: center;
+    color: var(--color-maximumred-active);
+  }
+  .submission_echanges_ancre {
+    color: var(--color-gray-025);
+    font-size: 23px;
+    font-style: normal;      
+    text-decoration: aliceblue;
+  }
+
+  .submission_echanges_ancre:hover {
+    color: var(--color--gray-95);
+    font-size: 23px;
+    font-style: normal;      
+    text-decoration: aliceblue;
+  }
+

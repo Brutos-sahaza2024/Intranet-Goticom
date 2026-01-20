@@ -1,0 +1,12 @@
+<?php
+
+ /**
+ * Implements hook_theme_suggestions_HOOK_alter().
+ */
+function gin_custom_theme_suggestions_user_alter(array &$suggestions, array $variables) {
+  $request = \Drupal::routeMatch()->getRouteObject();
+  $path_args = explode('/', $request->getPath());
+  if (\Drupal::currentUser()->isAuthenticated() && in_array('user', $path_args)) {
+    $suggestions[] = 'user__profile';
+  }
+}

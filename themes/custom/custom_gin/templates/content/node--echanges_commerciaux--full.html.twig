@@ -1,0 +1,78 @@
+<div class="member-container">    
+<div id="user">
+  {% set membres_id = members_id %}
+  {% set id_echanges_membres = id_members_echanges %}
+</div>
+
+{% if node.field_categories.value == "appel_d_offre" %}
+  <span id="appel_d_offre" data-echanges = 1 hidden></span>
+{% else %}
+<span id="actualite_goticom" data-actualite =0 hidden></span>
+{% endif %}  
+
+<div class="member-content"> 
+    {% set logo = node.field_m.entity.field_logo %}   
+    <div class="member-logo-circle">
+      {% if logo %}
+        <img src="{{ file_url(logo.entity.field_image.entity.fileuri) }}" alt="{{ logo.entity.field_media_image.alt }}">
+      {% else %}
+        <p>pas de logo</p>
+      {% endif %}
+    </div>
+    
+    <h2 class="member-title">{{ node.label }}</h2>   
+	{% if node.field_categories.value == "appel_d_offre" %}
+		<div class="reference">
+		  <span>Référence : {{ node.field_reference.value }}</span>            
+		</div>
+	{% endif %}
+
+    <div class="description">
+      {{ node.body.value | raw }}
+    </div>
+  
+    {% if node.field_fichier|length > 0 %}
+      <div class="pieces_jointes">
+        {% for file in node.field_fichier %}
+          <a href="{{ file_url(file.entity.uri.value) }}" target="_blank" title="Voir la pièce jointe">
+            <img src="{{ file_url(file.entity.uri.value) }}" alt="Pièce jointe">
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+	{% if node.field_categories.value == "appel_d_offre" %}
+		{% if node.field_date_de_cloture.value %}
+		<div class="date_cloture">
+		  <span>Date de clôture : {{ node.field_date_de_cloture.value|date("d/m/Y") }}</span>
+		</div>
+		{% endif %}
+	{% endif %}
+
+  </div>  
+  {% set members_id_node = node.field_m.target_id %} 
+
+  {% set membre = item.content['#row']._entity %}
+  
+  {% if node.field_categories.value == "appel_d_offre" %}
+  
+  {% if membres_id != id_echanges_membres %}     
+
+  {% if check %}
+  <div class="submission_echanges_check">
+    <span class="check">Vous avez déjà transmis votre candidature pour cet appel d'offres.</span>
+  </div>  
+  {% else %}
+  <div class="submission_echanges">
+    <a class="submission_echanges_ancre" href="/intranet/submissions/{{node.id}}">submission</a>
+  </div>
+  {% endif %}
+
+  {% endif %}
+  
+  {% else %}
+      {{ content.field_commentaires }}
+  {% endif %}
+  
+
+</div>

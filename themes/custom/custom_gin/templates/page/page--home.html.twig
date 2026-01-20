@@ -1,0 +1,54 @@
+<div class="gin-secondary-toolbar layout-container">
+  <div class="gin-breadcrumb-wrapper">
+  {% if route_name == 'entity.node.canonical' %}
+    <div class="region region-breadcrumb gin-region-breadcrumb">
+      <nav class="breadcrumb" role="navigation" aria-labelledby="system-breadcrumb">
+        <h2 id="system-breadcrumb" class="visually-hidden">{{ 'Fil d’Ariane'|t }}</h2>
+        <ol class="breadcrumb__list">
+          <li class="breadcrumb__item">
+            {% if entity_edit_url and entity_title %}
+              <a class="breadcrumb__link gin-back-to-admin" href="{{ entity_edit_url }}">{{ 'Modifier %title'|t({ '%title': entity_title }) }}</a>
+            {% else %}
+              <a class="breadcrumb__link gin-back-to-admin" href="{{ path('system.admin_content') }}">{{ 'Retour à l’administration'|t }}</a>
+            {% endif %}
+          </li>
+        </ol>
+      </nav>
+    </div>
+  {% else %}
+    {{ page.breadcrumb }}
+  {% endif %}
+  </div>
+  {{ page.gin_secondary_toolbar }}
+</div>
+
+<div class="page-accueil">
+  <section class="hero">
+    <div class="hero-content">
+      <h2>Bienvenue sur notre espace reservé</h1>
+      <p>Le lorem ipsum est, en imprimerie, une suite de mots sans signification utilisée à titre provisoire pour calibrer une mise en page, le texte définitif venant remplacer le faux-texte dès qu'il est prêt ou que la mise en page est achevée. Généralement, on utilise un texte en faux latin, le Lorem ipsum ou Lipsum.</p>
+      
+    </div>
+
+    <!-- Photos de profil flottantes -->
+    <div class="floating-element profile-pic profile-1"></div>
+    <div class="floating-element profile-pic profile-2"></div>
+    <div class="floating-element profile-pic profile-3"></div>
+    <div class="floating-element profile-pic profile-4"></div>
+    <div class="floating-element profile-pic profile-5"></div>
+    <div class="floating-element profile-pic profile-6"></div>
+    <div class="floating-element profile-pic profile-7"></div>
+
+    <!-- Bulles flottantes -->
+    <div class="floating-element profile-pic profile-8"></div>
+    <div class="floating-element profile-pic profile-9"></div>
+    <div class="floating-element profile-pic profile-10"></div>
+    <div class="floating-element profile-pic profile-11"></div>
+  </section>
+
+  <section class="membership-section">
+    <h2>Echanges commerciaux</h2>
+    <p>Le lorem ipsum est, en imprimerie, une suite de mots sans signification utilisée à titre provisoire pour calibrer une mise en page, le texte définitif venant remplacer le faux-texte dès qu'il est prêt ou que la mise en page est achevée. Généralement, on utilise un texte en faux latin, le Lorem ipsum ou Lipsum.</p>    
+  
+
+    {{page.content_after}}

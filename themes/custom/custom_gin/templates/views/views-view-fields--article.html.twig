@@ -1,0 +1,32 @@
+<article class="blog-item">
+<div class="blog-item__content">
+
+<div class="blog-item__meta">
+<span class="blog-item__category">
+{{ fields.field_etiquettes.content }}
+</span>
+<span class="blog-item__date">
+{{ fields.created.content }}
+</span>
+</div>
+
+<h3 class="blog-item__title">
+{{ fields.title.content }}
+</h3>
+
+<div class="blog-item__excerpt">
+{{ fields.field_resume.content }}
+</div>
+
+<div class="blog-item__footer">
+<span class="blog-item__likes">
+{{ fields.like_and_dislike.content }}
+</span>
+
+<span class="blog-item__comments">
+<i class="bi bi-chat-right-text-fill"></i>  {{ fields.comment_count.content }}
+</span>
+</div>
+
+</div>
+</article>

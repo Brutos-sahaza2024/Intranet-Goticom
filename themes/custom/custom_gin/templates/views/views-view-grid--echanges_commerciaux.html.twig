@@ -1,0 +1,41 @@
+{{ attach_library('olivero/layout-views-grid') }}
+
+<style>
+ 
+</style>
+
+<div class="services-grid">
+{% for row in items %}
+  {% for item in row.content %}    
+    {% set echanges_commerciaux = item.content['#row']._entity %}    
+    {% set logo = echanges_commerciaux.field_m.entity.field_logo %}
+    <div class="service-card">
+      <div>
+        <div class="service-icon">
+          {% if logo %}
+            <img src="{{ file_url(logo.entity.field_image.entity.fileuri) }}" alt="{{ logo.entity.field_media_image.alt }}">
+          {% else %}
+            <span>Pas de logo</span>
+          {% endif %}
+        </div>
+        <div class="service-title">
+          {{ echanges_commerciaux.field_titre.value }}
+        </div>
+        <div class="service-description">
+          {{ echanges_commerciaux.body.value|striptags[:150] ~ '...' }}
+        </div>
+        {% if echanges_commerciaux.field_categories.value == "appel_d_offre" and echanges_commerciaux.field_date_de_cloture %}
+          <div class="offre-date-limite">
+            Date limite : {{ echanges_commerciaux.field_date_de_cloture.value | date("d/m/Y") }}
+          </div>
+        {% endif %}
+      </div>
+	  {% if echanges_commerciaux.field_categories.value == "appel_d_offre" %}
+		<a href="/intranet/node/{{ echanges_commerciaux.id }}" class="service-btn">Voir l'offre</a>
+	    {% else %}
+        <a href="/intranet/node/{{ echanges_commerciaux.id }}" class="service-btn">Détails</a>
+    {% endif %}
+    </div>
+  {% endfor %}
+{% endfor %}
+</div>
