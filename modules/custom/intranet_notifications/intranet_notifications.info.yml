@@ -1,0 +1,7 @@
+name: 'Intranet Notifications'
+type: module
+description: 'Ce module permet d’envoyer et de gérer des notifications en temps réel aux collaborateurs via l’intranet de l’organisation.'
+package: Custom
+dependencies:
+  - notification_system:notification_system
+core_version_requirement: ^10 || ^11
