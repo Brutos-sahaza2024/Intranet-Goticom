@@ -1,0 +1,7 @@
+name: User Toolbar Avatar
+type: module
+description: Adds the logged-in user picture to the admin toolbar.
+core_version_requirement: ^10
+package: Custom
+dependencies:
+  - user

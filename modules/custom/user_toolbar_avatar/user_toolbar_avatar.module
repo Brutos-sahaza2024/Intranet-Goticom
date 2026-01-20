@@ -1,0 +1,109 @@
+<?php
+
+use Drupal\user\Entity\User;
+use Drupal\file\Entity\File;
+
+/**
+ * Implements hook_preprocess_HOOK() for navigation.
+ */
+function user_toolbar_avatar_preprocess_navigation(&$variables) {
+  $current_user = \Drupal::currentUser();
+  $user_picture_url = '';
+
+  // Si utilisateur connecté
+  if ($current_user->isAuthenticated()) {
+    $account = User::load($current_user->id());
+
+    if ($account && !$account->get('user_picture')->isEmpty()) {
+      $file = $account->get('user_picture')->entity;
+      if ($file) {
+        $file_url_generator = \Drupal::service('file_url_generator');
+        $user_picture_url = $file_url_generator->generateAbsoluteString($file->getFileUri());
+      }
+    }
+  }
+
+  // Si pas d'avatar, récupérer le fichier par défaut configuré pour le champ user_picture
+  if (!$user_picture_url) {
+    /*$field_definitions = \Drupal::entityTypeManager()
+      ->getStorage('field_config')
+      ->loadByProperties([
+        'entity_type' => 'user',
+        'field_name' => 'user_picture',
+      ]);
+    $field = reset($field_definitions);
+    if ($field) {
+      $default_image = $field->getSetting('default_image');
+      if (!empty($default_image['target_id'])) {
+        $file = File::load($default_image['target_id']);
+        if ($file) {
+          $file_url_generator = \Drupal::service('file_url_generator');
+          $user_picture_url = $file_url_generator->generateAbsoluteString($file->getFileUri());
+        }
+      }
+    }*/
+    $user_picture_url = '/sites/default/files/default-profile.webp';
+  }
+
+  // Injecter la variable CSS pour le toolbar
+  /*if ($user_picture_url) {
+    $variables['attributes']['style'] = " --user-picture: url('{$user_picture_url}');";
+    $variables['attributes']['class'][] = 'has-user-picture';
+  }*/
+    // Ajouter CSS dynamique
+  if ($user_picture_url) {
+      $js = "
+        (function () {
+          function removeIconText() {
+            document
+              .querySelectorAll('.toolbar-button[data-icon-text]')
+              .forEach(function (el) {
+                el.removeAttribute('data-icon-text');
+              });
+          }
+
+          // Au chargement
+          document.addEventListener('DOMContentLoaded', removeIconText);
+
+          // Après mutations (AJAX / Gin)
+          const observer = new MutationObserver(removeIconText);
+          observer.observe(document.body, {
+            childList: true,
+            subtree: true
+          });
+        })();
+      ";
+
+      $variables['#attached']['html_head'][] = [
+        [
+          '#tag' => 'script',
+          '#value' => $js,
+        ],
+        'user_toolbar_remove_icon_text',
+      ];  
+
+    $css = "
+      .toolbar-button--icon--user::before {
+        background-image: url('{$user_picture_url}') !important;
+        background-size: cover !important;
+        border-radius: 100%;
+        width: 50px !important;
+        height: 50px !important;
+      }
+      .toolbar-button--icon--user::before {
+          --icon: none !important;
+      }
+    ";
+    $variables['#attached']['html_head'][] = [
+      [
+        '#tag' => 'style',
+        '#value' => $css,
+      ],
+      'user_toolbar_avatar_css',
+    ];
+  }
+
+  if (isset($variables['attributes']['data-icon-text'])) {
+    unset($variables['attributes']['data-icon-text']);
+  }
+}
