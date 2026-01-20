@@ -1,0 +1,47 @@
+<?php
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\node\NodeInterface;
+use Drupal\Core\Datetime\DrupalDateTime;
+
+/**
+ * @file
+ * Primary module hooks for validation start and end date module.
+ */
+function validation_start_and_end_date_form_node_form_alter(array &$form, FormStateInterface $form_state, $form_id)
+{
+  $node = $form_state->getFormObject()->getEntity();
+
+  if (!$node instanceof NodeInterface) {
+    return;
+  }
+  // Attach custom validation for the event form.
+  $form['#validate'][] = 'validation_start_and_end_date_node_validate';
+}
+/**
+ * Validation personnalisée pour les nodes "event".
+ */
+function validation_start_and_end_date_node_validate($form, FormStateInterface $form_state)
+{
+  $node = $form_state->getFormObject()->getEntity();
+
+  if (!$node instanceof NodeInterface) {
+    return;
+  }
+
+  $start_raw = $form_state->getValue(['field_start_date', 0, 'value']);
+  $end_raw = $form_state->getValue(['field_end_date', 0, 'value']);
+  if (!$start_raw instanceof DrupalDateTime &&  !$end_raw instanceof DrupalDateTime) {
+    return;
+  }
+  $start_date = $start_raw ? strtotime($start_raw) : NULL;
+  $end_date = $end_raw ? strtotime($end_raw) : NULL;
+
+  if ($start_date && $end_date && $start_date > $end_date) {
+    $form_state->setErrorByName('field_end_date', t('The end date must be after the start date.'));
+  } elseif ($start_date && !$end_date) {
+    $form_state->setErrorByName('field_end_date', t('An end date is required when a start date is provided.'));
+  } elseif (!$start_date && $end_date) {
+    $form_state->setErrorByName('field_start_date', t('A start date is required when an end date is provided.'));
+  }
+}

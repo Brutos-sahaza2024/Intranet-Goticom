@@ -1,0 +1,7 @@
+name: 'validation start and end date'
+type: module
+description: '@todo'
+package: Custom
+core_version_requirement: ^10 || ^11
+dependencies:
+  - drupal:node
