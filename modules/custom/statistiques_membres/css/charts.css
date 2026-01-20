@@ -1,0 +1,79 @@
+/* Conteneur global */
+.stm-container {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Grid responsive: 3 colonnes sur large écrans, 1 colonne sur mobile */
+.stm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+/* Card */
+.stm-card {
+  background: #ffffff;
+  /*box-shadow: 0 6px 18px rgba(33,33,33,0.06);
+  border: 1px solid rgba(0,0,0,0.04);*/
+  display: flex;
+  flex-direction: column;
+  min-height: 240px;
+}
+
+/* Card header */
+.stm-card-header {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stm-card-header .stm-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(52,152,219,0.08);
+  color: #2980b9;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 16px;
+  box-shadow: inset 0 -1px 0 rgba(0,0,0,0.02);
+}
+
+.stm-card-header h3 {
+  margin: 0;
+}
+
+/* Card body: canvas should expand */
+.stm-card-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  position: relative;
+}
+
+/* Make canvas fill card body while keeping padding */
+.stm-card-body canvas {
+  width: 100% !important;
+  max-height: 300px !important;
+  display: block;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .stm-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .stm-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,36 @@
+<?php
+
+/**
+ * @file
+ * Fichier principal du module Statistiques Membres.
+ */
+
+/**
+ * Implémente hook_help().
+ */
+function statistiques_membres_help($route_name, $route_match) {
+  switch ($route_name) {
+    case 'help.page.statistiques_membres':
+      return t('User Statistics');
+  }
+}
+
+/**
+ * Implémente hook_theme() pour déclarer le template Twig du block.
+ */
+function statistiques_membres_theme($existing, $type, $theme, $path) {
+  return [
+    'stats_dashboard' => [
+      'variables' => [
+        'active' => 0,
+        'inactive' => 0,
+        'total' => 0,
+        'months' => [],
+        'monthly_counts' => [],
+        'hist' => ['labels' => [], 'data' => []],
+      ],
+      'template' => 'stats-dashboard', // fichier Twig : stats-dashboard.html.twig
+      'path' => $path . '/templates',
+    ],
+  ];
+}

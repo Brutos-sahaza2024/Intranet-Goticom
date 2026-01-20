@@ -1,0 +1,8 @@
+name: 'Statistiques Utilisateurs'
+type: module
+description: 'Bloc tableau de bord affichant camembert, évolution et histogramme des membres.'
+package: Custom
+core_version_requirement: ^10
+version: '1.0.0'
+dependencies:
+  - user

@@ -1,0 +1,12 @@
+charts:
+  version: 1.x
+  css:
+    theme:
+      css/charts.css: {}
+  js:
+    https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js: { type: external, minified: true }
+    js/charts.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
