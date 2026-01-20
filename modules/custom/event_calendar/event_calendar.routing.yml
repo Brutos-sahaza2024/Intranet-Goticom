@@ -1,0 +1,14 @@
+event_calendar.display:
+  path: '/event-calendar'
+  defaults:
+    _controller: '\Drupal\event_calendar\Controller\EventCalendarController::display'
+    _title: 'Event Calendar'
+  requirements:
+   _user_is_logged_in: TRUE
+
+event_calendar.events_json:
+  path: '/event-calendar/events/json'
+  defaults:
+    _controller: '\Drupal\event_calendar\Controller\EventCalendarController::getEvents'
+  requirements:
+    _user_is_logged_in: TRUE

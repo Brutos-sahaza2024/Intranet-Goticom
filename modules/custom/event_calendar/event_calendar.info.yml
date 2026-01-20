@@ -1,0 +1,5 @@
+name: 'Event calendar'
+type: module
+description: '@todo'
+package: Custom
+core_version_requirement: ^10 || ^11
