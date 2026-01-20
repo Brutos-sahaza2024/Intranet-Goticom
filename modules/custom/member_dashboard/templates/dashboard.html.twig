@@ -1,0 +1,380 @@
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f8f9fb;
+    }
+
+    .dashboard-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 20px;
+    }
+
+    .card {
+        background: linear-gradient(to bottom right, #ffffff, #f1f3f8);
+        border: 1px solid #e1e5ee;
+        border-radius: 12px;
+        width: 30%;
+        min-width: 260px;
+        padding: 24px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+        text-align: center;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        margin-bottom: 20px;
+    }
+
+    .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-title {
+        font-size: 1.3em;
+        font-weight: 600;
+        color: #365f8c;
+        margin-bottom: 12px;
+    }
+
+    .card-value {
+        font-size: 2.5em;
+        font-weight: bold;
+        color: #1a1a1a;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .card {
+            width: 45%;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .card {
+            width: 100%;
+        }
+    }
+
+    .charts-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 20px;
+        padding: 0 20px;
+    }
+
+    .chart-card {
+        background: white;
+        border-radius: 10px;
+        width: 30%;
+        padding: 16px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .chart-title {
+        font-size: 1.1em;
+        font-weight: 600;
+        color: #365f8c;
+        margin-bottom: 10px;
+    }
+
+    .table-container {
+        background-color: white;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        margin: 30px 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95em;
+    }
+
+    th, td {
+        padding: 14px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+
+    th {
+        background-color: #f4f6f9;
+        font-weight: 600;
+    }
+
+    .badge {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85em;
+        display: inline-block;
+    }
+
+    .bg-success {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .bg-warning {
+        background-color: #ffc107;
+        color: #212529;
+    }
+
+    a {
+        color: #007bff;
+        text-decoration: none;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .card, .chart-card {
+            width: 100%;
+        }
+
+        .charts-container {
+            flex-direction: column;
+        }
+    }
+</style>
+
+{{ attach_library('member_dashboard/fontawesome') }}
+
+<main>
+    <div class="dashboard-container">
+        <div class="card">
+            <h3 class="card-title"><i class="fas fa-users"></i> Total des Membres</h3>
+            <p class="card-value">{{ total }}</p>
+        </div>
+        <div class="card">
+            <h3 class="card-title"><i class="fas fa-user-check"></i> Membres Actifs</h3>
+            <p class="card-value">{{ actifs }}</p>
+        </div>
+        <div class="card">
+            <h3 class="card-title"><i class="fas fa-user-clock"></i> En Attente</h3>
+            <p class="card-value">{{ inactifs }}</p>
+        </div>
+        <div class="card">
+            <h3 class="card-title"><i class="fas fa-calendar-plus"></i> Mois le plus actif</h3>
+            <p class="card-value">
+                {% if top_month %}
+                {{ top_month|date("F Y") }}<br>
+                <small>{{ top_month_count }} inscriptions</small>
+                {% else %}
+                <em>Aucune donnée</em>
+                {% endif %}
+            </p>
+            </div>
+
+            <div class="card">
+            <h3 class="card-title"><i class="fas fa-bolt"></i> Jour de pic</h3>
+            <p class="card-value">
+                {% if top_day %}
+                {{ top_day|date("d/m/Y") }}<br>
+                <small>{{ top_day_count }} inscriptions</small>
+                {% else %}
+                <em>Aucune donnée</em>
+                {% endif %}
+            </p>
+            </div>
+
+    </div>
+
+    <div class="charts-container">
+        <div class="chart-card">
+            <h3 class="chart-title"><i class="fas fa-chart-pie"></i> Répartition des Statuts</h3>
+            <canvas id="statusChart" height="300"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3 class="chart-title"><i class="fas fa-chart-line"></i> Évolution du Nombre de Membres</h3>
+            <canvas id="evolutionChart" height="300"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3 class="chart-title"><i class="fas fa-chart-bar"></i> Histogramme des Inscriptions</h3>
+            <canvas id="barChart" height="300"></canvas>
+        </div>
+
+       {# <div class="chart-card">
+            <h3 class="chart-title"><i class="fas fa-chart-area"></i> Taux de Croissance Mensuel</h3>
+            <canvas id="growthChart" height="300"></canvas>
+        </div> #}
+    </div>
+
+    <div class="table-container">
+        <h3><i class="fas fa-user-plus"></i> Derniers Membres Inscrits</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for membre in latest_members %}
+                    <tr>
+                        <td>#{{ membre.id }}</td>
+                        <td><a href="/intranet/node/{{ membre.id }}"><i class="fas fa-user"></i> {{ membre.name }}</a></td>
+                        <td>{{ membre.email }}</td>
+                        <td><i class="fas fa-calendar-alt"></i> {{ membre.date }}</td>
+                        {% if membre.status == 1 %}
+                            <td><span class="badge bg-success"><i class="fas fa-check-circle"></i> Actif</span></td>
+                        {% else %}
+                            <td><span class="badge bg-warning"><i class="fas fa-hourglass-half"></i> En attente</span></td>
+                        {% endif %}
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5">Aucun membre trouvé.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const statusChart = new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Actifs', 'En attente'],
+            datasets: [{
+                label: 'Statuts',
+                data: [{{ actifs }}, {{ inactifs }}],
+                backgroundColor: ['#28a745', '#ffc107'],
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            const value = ctx.raw;
+                            const percent = ((value / {{ total }}) * 100).toFixed(1);
+                            return `${ctx.label}: ${value} (${percent}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    const evolutionData = {{ evolution_data | json_encode | raw }};
+    const months = Object.keys(evolutionData).sort();
+    const values = months.map(m => evolutionData[m]);
+
+    new Chart(document.getElementById('evolutionChart'), {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Membres par mois',
+                data: values,
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.2)',
+                tension: 0.3,
+                fill: true,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: true, position: 'top' }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Inscriptions',
+                data: values,
+                backgroundColor: '#17a2b8',
+                borderColor: '#138496',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            return `${ctx.dataset.label}: ${ctx.raw}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+    const growthData = {{ growth_rates | json_encode | raw }};
+    const growthMonths = Object.keys(growthData).sort();
+    const growthValues = growthMonths.map(m => growthData[m]);
+
+    new Chart(document.getElementById('growthChart'), {
+        type: 'line',
+        data: {
+            labels: growthMonths,
+            datasets: [{
+                label: 'Croissance (%)',
+                data: growthValues,
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40,167,69,0.1)',
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            return `${ctx.dataset.label}: ${ctx.raw}%`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>

@@ -1,0 +1,182 @@
+<?php
+
+/**
+ * @file
+ * Member Reference Editor Access module.
+ *
+ * Provides edit access to users linked to a "membre" content type via a reference field.
+ */
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\node\NodeInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\node\Entity\Node;
+
+/**
+ * Implements hook_node_access().
+ *
+ * Grants edit access to users referenced in member content.
+ */
+function member_reference_editor_access_node_access(NodeInterface $node, $op, AccountInterface $account) {
+  if ($node->getType() !== 'member' || $op !== 'update') {
+    return AccessResult::neutral();
+  }
+
+  if ($account->hasPermission('bypass node access') || $account->hasPermission('administer nodes')) {
+    return AccessResult::neutral();
+  }
+
+  if (in_array('manager', $account->getRoles()) && $node->hasField('field_representants')) {
+    $referenced_users = [];
+    
+    foreach ($node->get('field_representants') as $item) {
+      if ($item->target_id) {
+        $referenced_users[] = $item->target_id;
+      }
+    }
+    
+    if (in_array($account->id(), $referenced_users)) {
+      return AccessResult::allowed()
+        ->addCacheableDependency($node)
+        ->cachePerUser();
+    }
+  }
+
+  return AccessResult::neutral();
+}
+
+/**
+ * Implements hook_entity_operation_alter().
+ *
+ * Shows edit operation to referenced users for member content.
+ */
+function member_reference_editor_access_entity_operation_alter(array &$operations, EntityInterface $entity, $account = NULL) {
+  if (!$account instanceof AccountInterface) {
+    $account = \Drupal::currentUser();
+  }
+
+  if ($entity->getEntityTypeId() !== 'node' || $entity->bundle() !== 'member') {
+    return;
+  }
+
+  if (!in_array('manager', $account->getRoles())) {
+    return;
+  }
+  
+  if (!$entity->hasField('field_representants') || $entity->get('field_representants')->isEmpty()) {
+    return;
+  }
+  
+  $is_referenced = FALSE;
+  foreach ($entity->get('field_representants') as $item) {
+    if ($item->target_id == $account->id()) {
+      $is_referenced = TRUE;
+      break;
+    }
+  }
+  
+  if ($is_referenced) {
+    if (!isset($operations['edit'])) {
+      $operations['edit'] = [
+        'title' => t('Edit'),
+        'weight' => 10,
+        'url' => $entity->toUrl('edit-form'),
+      ];
+    }
+  }
+}
+
+/**
+ * Implements hook_form_alter().
+ * 
+ * Hides the representant field for users with management role.
+ */
+function member_reference_editor_access_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  // Check if this is a node edit form for 'membre' content type
+  if (strpos($form_id, 'node_member_edit_form') !== FALSE || strpos($form_id, 'node_member_form') !== FALSE) {
+    $current_user = \Drupal::currentUser();
+    
+    // Check if the current user has the 'management' role but not admin permissions
+    if (in_array('manager', $current_user->getRoles()) && 
+        !$current_user->hasPermission('bypass node access') && 
+        !$current_user->hasPermission('administer nodes')) {
+      
+      // Hide the representant field
+      if (isset($form['field_representants'])) {
+        $form['field_representants']['#access'] = FALSE;
+      }
+	  if (isset($form['status'])) {
+		  $form['status']['#access'] = FALSE;
+		}
+
+	  $demandeur_fields = [
+		  'field_nom_du_demandeur',
+		  'field_prenom_du_demandeur',
+		  'field_fonction_du_demandeur',
+		  'field_email_du_demandeur',
+		];
+
+		foreach ($demandeur_fields as $field) {
+		  if (isset($form[$field])) {
+			$form[$field]['#access'] = FALSE;
+		  }
+		}
+    }
+  }
+}
+
+
+/**
+ * Implements hook_form_FORM_ID_alter() for node member form.
+ */
+/**
+ * Form alter du formulaire node 'member'.
+ */
+function member_reference_editor_access_form_node_member_form_alter(array &$form, FormStateInterface $form_state, $form_id) {
+  // Ajoute la fonction de validation personnalisée.
+  $form['#validate'][] = 'member_reference_editor_access_member_form_validate';
+}
+
+function member_reference_editor_access_form_node_member_edit_form_alter(array &$form, FormStateInterface $form_state, $form_id) {
+  // Ajoute la fonction de validation personnalisée.
+  $form['#validate'][] = 'member_reference_editor_access_member_form_validate';
+}
+
+/**
+ * Validation : un utilisateur ne peut être représentant que dans un seul node 'member'.
+ */
+function member_reference_editor_access_member_form_validate(array &$form, FormStateInterface $form_state) {
+  \Drupal::logger('member_reference')->notice('VALIDATE TRIGGERED');
+
+  $representants = $form_state->getValue('field_representants');
+
+  $current_node = $form_state->getFormObject()->getEntity();
+  $current_nid = !$current_node->isNew() ? $current_node->id() : NULL;
+
+  if (!empty($representants)) {
+    foreach ($representants as $rep) {
+      if (!empty($rep['target_id'])) {
+        $user_id = $rep['target_id'];
+
+        // Requête pour vérifier si ce user est déjà lié ailleurs.
+        $query = \Drupal::entityTypeManager()->getStorage('node')->getQuery();
+        $query->accessCheck(FALSE);
+        $query->condition('type', 'member');
+        $query->condition('field_representants.target_id', $user_id);
+
+        if (!empty($current_nid)) {
+          $query->condition('nid', $current_nid, '<>');
+        }
+
+        $results = $query->execute();
+
+        if (!empty($results)) {
+          $form_state->setErrorByName('field_representants', t("L’utilisateur ID @uid est déjà représentant d’un autre membre.", ['@uid' => $user_id]));
+          break;
+        }
+      }
+    }
+  }
+}

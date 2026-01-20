@@ -1,0 +1,5 @@
+name: Membres Random
+type: module
+description: Ajoute un tri aléatoire à la vue field_membres.
+core_version_requirement: ^10 || ^9
+package: Custom

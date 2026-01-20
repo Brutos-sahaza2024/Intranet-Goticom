@@ -1,0 +1,94 @@
+<?php
+use Drupal\menu_link_content\Entity\MenuLinkContent;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\user\Entity\Role;
+/**
+ * Implements hook_theme().
+ */
+function member_dashboard_theme($existing, $type, $theme, $path) {
+  return [
+    'member_dashboard' => [
+      'variables' => [
+        'total' => 0,
+        'actifs' => 0,
+        'inactifs' => 0,
+        'evolution_data' => [],
+        'growth_rates' => [],
+        'latest_members' => [],
+        'top_month' => NULL,
+        'top_month_count' => 0,
+        'top_day' => NULL,
+        'top_day_count' => 0,
+      ],
+      'template' => 'dashboard',
+    ],
+  ];
+}
+
+
+/**
+ * Implements hook_page_attachments().
+ * Attache Font Awesome à toutes les pages.
+ */
+function member_dashboard_page_attachments(array &$attachments) {
+  $attachments['#attached']['library'][] = 'member_dashboard/fontawesome';
+}
+
+/**
+ * Implements hook_install().
+ */
+function member_dashboard_install() {
+
+  $roles = ['administrator', 'staff'];
+  foreach ($roles as $rid) {
+    if ($role = Role::load($rid)) {
+      $role->grantPermission('access member dashboard')->save();
+    }
+  }
+  $existing = \Drupal::entityTypeManager()
+    ->getStorage('menu_link_content')
+    ->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('title', 'Tableau de bord')
+    ->condition('menu_name', 'main')
+    ->execute();
+
+  if (empty($existing)) {
+    MenuLinkContent::create([
+      'title' => 'Tableau de bord',
+      'link' => ['uri' => 'internal:/admin/membres/dashboard'],
+      'menu_name' => 'main',
+      'weight' => 0,
+      'enabled' => TRUE,
+    ])->save();
+  }
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function member_dashboard_uninstall() {
+
+  $ids = \Drupal::entityTypeManager()
+    ->getStorage('menu_link_content')
+    ->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('title', 'Tableau de bord')
+    ->condition('menu_name', 'main')
+    ->execute();
+
+  if (!empty($ids)) {
+    $entities = MenuLinkContent::loadMultiple($ids);
+    foreach ($entities as $entity) {
+      $entity->delete();
+    }
+  }
+
+  $roles = ['administrator', 'staff'];
+  foreach ($roles as $rid) {
+    if ($role = \Drupal\user\Entity\Role::load($rid)) {
+      $role->revokePermission('access member dashboard')->save();
+    }
+  }
+}
+

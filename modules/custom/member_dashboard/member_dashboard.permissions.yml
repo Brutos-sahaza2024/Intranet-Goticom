@@ -1,0 +1,3 @@
+access member dashboard:
+  title: 'Accéder au tableau de bord des membres'
+  description: 'Visible uniquement pour les rôles administrateur et staff'

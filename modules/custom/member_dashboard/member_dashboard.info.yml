@@ -1,0 +1,7 @@
+name: 'Member Dashboard'
+type: module
+description: 'Dashboard custom pour les membres.'
+core_version_requirement: ^10
+package: Custom
+dependencies:
+  - node

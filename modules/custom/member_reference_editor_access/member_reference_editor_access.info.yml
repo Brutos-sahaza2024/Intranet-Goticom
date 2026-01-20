@@ -1,0 +1,8 @@
+name: 'Member Reference Editor Access'
+type: module
+description: 'Accorde aux utilisateurs référencés comme représentants dans un contenu de type "membre" le droit de modifier ce contenu.'
+package: Custom
+core_version_requirement: ^10 || ^11
+dependencies:
+  - drupal:node
+  - drupal:user

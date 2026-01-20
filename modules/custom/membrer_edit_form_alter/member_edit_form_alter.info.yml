@@ -1,0 +1,8 @@
+name: 'Member edit form alter'
+type: module
+description: 'Seulement l"administrateur pour le champs representants.'
+package: Custom
+core_version_requirement: ^10 || ^11
+dependencies:
+  - drupal:node
+  - drupal:user

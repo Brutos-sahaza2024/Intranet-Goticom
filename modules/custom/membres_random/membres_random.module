@@ -1,0 +1,23 @@
+<?php
+
+/**
+ * Implémentation de hook_views_query_alter().
+ */
+function membres_random_views_query_alter(\Drupal\views\ViewExecutable $view, \Drupal\views\Plugin\views\query\QueryPluginBase $query) {
+  // Vérifie la vue et le display.
+  if ($view->id() === 'accueil_membre') {
+    // Supprimer tout tri existant.
+    $query->orderby = [];
+
+    // Ajouter un tri aléatoire (MySQL).
+    $query->addOrderBy(NULL, 'RAND()', 'random');
+
+    // Pour PostgreSQL, utiliser RANDOM() à la place.
+    // $query->addOrderBy(NULL, 'RANDOM()', 'random');
+  }
+  if (isset($view->element['#cache'])) {
+      $view->element['#cache']['max-age'] = 0;
+    }
+}
+
+

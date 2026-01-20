@@ -1,0 +1,7 @@
+member_dashboard.dashboard:
+  path: '/admin/membres/dashboard'
+  defaults:
+    _controller: '\Drupal\member_dashboard\Controller\DashboardController::dashboard'
+    _title: 'Tableau de bord des membres'
+  requirements:
+    _permission: 'access member dashboard'
