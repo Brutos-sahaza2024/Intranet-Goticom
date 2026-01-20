@@ -1,0 +1,224 @@
+<?php
+
+/**
+ * @file
+ * Installation file for appel_offre module.
+ */
+
+use Drupal\node\Entity\Node;
+
+/**
+ * Implements hook_install().
+ */
+function appel_doffre_install() {
+  // Données initiales avec corps structurés.
+  $data = [
+    [
+      "title" => "Fourniture de Matériel Informatique",
+      "body" => "Le Ministère de l'Éducation Nationale lance un appel d'offres ouvert pour la fourniture de matériel informatique destiné à équiper les écoles publiques.
+
+Objet de l'appel d'offres :
+La présente consultation a pour objet la fourniture, la livraison, l'installation et la mise en service du matériel suivant :
+* 200 ordinateurs portables HP ou équivalent,
+* 50 imprimantes multifonctions laser couleur,
+* 10 serveurs rack Dell PowerEdge ou équivalent,
+* Équipements réseau (switches, routeurs, câblage).
+
+Conditions de participation :
+* Être une entreprise légalement constituée, disposant d'un registre de commerce et d'un numéro d'identification fiscale valide.
+* Avoir réalisé au moins trois prestations similaires au cours des cinq dernières années.
+* Disposer d'une capacité financière suffisante pour exécuter le marché (chiffre d'affaires minimum de 500 millions Ar).
+* Présenter une caution de soumission de 2% du montant de l'offre.
+
+Retrait du dossier :
+Le dossier d'appel d'offres peut être retiré auprès du Service de Passation des Marchés du Ministère de l'Éducation, sis à Anosy - Antananarivo, à partir du 15 septembre 2025.
+
+Dépôt des offres :
+Les offres rédigées en langue française et malgache doivent être déposées sous pli fermé au plus tard le 15 octobre 2025 à 10h00, à l'adresse suivante : Ministère de l'Éducation Nationale, Bureau des Marchés Publics, Anosy - Antananarivo.
+
+Ouverture des plis :
+L'ouverture des plis aura lieu en séance publique le 15 octobre 2025 à 14h00 dans la salle de conférence du Ministère. Les soumissionnaires ou leurs représentants sont invités à y assister.",
+      "field_reference" => "AOO/2025/001",
+      "field_date_de_cloture" => "2025-10-15",
+    ],
+    [
+      "title" => "Réhabilitation d'un Bâtiment Administratif",
+      "body" => "La Commune Urbaine d'Antananarivo lance un appel d'offres restreint pour la réhabilitation de son bâtiment administratif central.
+
+Objet de l'appel d'offres :
+La présente consultation concerne les travaux de réhabilitation comprenant :
+* Rénovation de la toiture et de la charpente,
+* Réfection complète de l'installation électrique,
+* Modernisation du système de plomberie et sanitaires,
+* Peinture intérieure et extérieure,
+* Aménagement paysager des espaces verts.
+
+Conditions de participation :
+* Seules les entreprises présélectionnées suite à l'appel à candidatures AC/2025/003 peuvent soumissionner.
+* Disposer d'une qualification BTP de catégorie B minimum.
+* Avoir exécuté au moins deux projets de réhabilitation de bâtiments publics d'une valeur supérieure à 800 millions Ar.
+* Présenter une attestation d'assurance responsabilité civile et décennale valide.
+
+Visite des lieux :
+Une visite obligatoire des lieux aura lieu le 25 octobre 2025 à 9h00. Rendez-vous à l'accueil de la Commune Urbaine d'Antananarivo.
+
+Retrait du dossier :
+Le dossier d'appel d'offres sera remis uniquement aux entreprises présélectionnées à partir du 20 octobre 2025 au Service Technique de la CUA.
+
+Dépôt des offres :
+Les offres doivent être déposées sous pli fermé au plus tard le 1er novembre 2025 à 15h00 au Bureau des Marchés de la CUA, Analakely - Antananarivo.
+
+Ouverture des plis :
+L'ouverture des plis se déroulera le 2 novembre 2025 à 9h00 en salle de conseil de la CUA. Présence recommandée des soumissionnaires.",
+      "field_reference" => "AOR/2025/004",
+      "field_date_de_cloture" => "2025-11-01",
+    ],
+    [
+      "title" => "Étude de Faisabilité Énergétique",
+      "body" => "L'Agence Nationale de l'Énergie recherche des cabinets de conseil spécialisés pour réaliser une étude de faisabilité sur l'utilisation de l'énergie solaire dans les zones rurales.
+
+Objet de la consultation :
+Cette manifestation d'intérêt vise à :
+* Identifier les cabinets qualifiés pour les études énergétiques,
+* Constituer une liste restreinte de prestataires pour consultations futures,
+* Évaluer les capacités techniques et références des consultants.
+
+Prestations attendues :
+* Étude de potentiel solaire dans 22 régions de Madagascar,
+* Analyse socio-économique des bénéficiaires,
+* Évaluation environnementale des sites d'implantation,
+* Élaboration d'un business plan détaillé,
+* Formation des techniciens locaux.
+
+Conditions de participation :
+* Être un bureau d'études agréé avec au moins 5 ans d'expérience,
+* Avoir réalisé au moins trois études similaires en Afrique,
+* Disposer d'une équipe pluridisciplinaire (ingénieurs, économistes, sociologues),
+* Maîtriser les logiciels de simulation énergétique (PVSyst, Homer, etc.).
+
+Dossiers à fournir :
+* Note de présentation de la société,
+* CV détaillés des experts clés,
+* Références de projets similaires,
+* Attestations et agréments professionnels.
+
+Dépôt des candidatures :
+Les dossiers de candidature doivent être transmis au plus tard le 30 septembre 2025 à 16h00 à l'Agence Nationale de l'Énergie, Cite des 67ha - Antananarivo.
+
+Évaluation :
+L'évaluation des candidatures se basera sur l'expérience (40%), les qualifications de l'équipe (35%) et les références techniques (25%).",
+      "field_reference" => "AMI/2025/002",
+      "field_date_de_cloture" => "2025-09-30",
+    ],
+    [
+      "title" => "Fourniture de Mobilier de Bureau",
+      "body" => "L'Université d'Antananarivo lance une consultation ouverte pour la fourniture de mobilier de bureau destiné à équiper ses nouvelles installations.
+
+Objet de la consultation :
+La fourniture, la livraison et l'installation du mobilier suivant :
+* 150 bureaux individuels avec retours,
+* 200 chaises de bureau ergonomiques,
+* 80 armoires métalliques à 4 battants,
+* 50 bibliothèques modulaires,
+* 30 tables de réunion pour 8 personnes,
+* Accessoires divers (corbeilles, porte-manteaux).
+
+Spécifications techniques :
+* Mobilier conforme aux normes ISO 9001,
+* Matériaux écologiques et durables,
+* Finition mélaminé haute résistance,
+* Garantie minimum de 3 ans pièces et main d'œuvre.
+
+Conditions de participation :
+* Être un fournisseur agréé de mobilier de bureau,
+* Disposer d'un showroom ou d'un catalogue détaillé,
+* Avoir une expérience d'au moins 2 ans dans la fourniture institutionnelle,
+* Présenter des échantillons sur demande.
+
+Constitution du dossier :
+* Devis détaillé avec prix unitaires et totaux,
+* Délais de livraison et d'installation,
+* Conditions de garantie et service après-vente,
+* Catalogue ou photos des produits proposés.
+
+Retrait du cahier des charges :
+Disponible gratuitement au Service de Gestion du Patrimoine de l'Université, Campus d'Ankatso, à partir du 10 septembre 2025.
+
+Dépôt des offres :
+Les offres doivent parvenir sous pli fermé au plus tard le 25 septembre 2025 à 12h00 au Secrétariat Général de l'Université d'Antananarivo.
+
+Ouverture des plis :
+Séance publique d'ouverture le 25 septembre 2025 à 14h30 en salle de conseil de l'Université.",
+      "field_reference" => "ACO/2025/005",
+      "field_date_de_cloture" => "2025-09-25",
+    ],
+    [
+      "title" => "Fourniture et Installation d'Équipements Solaires",
+      "body" => "Le Ministère de l'Énergie et des Hydrocarbures, dans le cadre du projet financé par la Banque Mondiale, lance un appel d'offres international pour la fourniture et l'installation d'équipements solaires photovoltaïques.
+
+Objet du marché :
+Fourniture, installation, mise en service et maintenance de :
+* 500 kits solaires individuels de 100W,
+* 50 mini-réseaux solaires de 10 kW chacun,
+* 20 stations de pompage solaire,
+* 100 lampadaires solaires autonomes,
+* Équipements de stockage (batteries lithium),
+* Système de monitoring et télésurveillance.
+
+Zones d'intervention :
+* Région Atsimo-Andrefana : 8 communes,
+* Région Androy : 6 communes,
+* Région Anosy : 4 communes,
+* Région Ihorombe : 3 communes.
+
+Conditions d'éligibilité :
+* Entreprises nationales et internationales,
+* Chiffre d'affaires minimum de 2 milliards Ar sur les 3 dernières années,
+* Expérience confirmée dans l'installation solaire (minimum 5 MW installés),
+* Certifications ISO 9001, ISO 14001 et IEC 62446,
+* Garantie bancaire de bonne exécution de 10%.
+
+Procédure :
+* Soumission en deux enveloppes séparées : technique et financière,
+* Évaluation technique préalable (note éliminatoire de 70/100),
+* Ouverture des offres financières pour les candidats qualifiés techniquement.
+
+Critères d'évaluation technique (100 points) :
+* Expérience et références (30 points),
+* Qualifications de l'équipe (25 points),
+* Approche méthodologique (25 points),
+* Planning d'exécution (20 points).
+
+Langues :
+Les offres peuvent être rédigées en français, anglais ou malgache.
+
+Retrait du dossier :
+Le dossier d'appel d'offres est disponible à partir du 1er octobre 2025 au Ministère de l'Énergie, Ampandrianomby - Antananarivo, moyennant 100 000 Ar non remboursables.
+
+Dépôt des offres :
+Date limite : 10 décembre 2025 à 15h00
+Lieu : Bureau des Marchés Publics du Ministère de l'Énergie
+
+Ouverture des plis :
+Séance publique le 11 décembre 2025 à 9h00 en salle de conférence du Ministère. La présence des soumissionnaires est vivement recommandée.",
+      "field_reference" => "AOI/2025/007",
+      "field_date_de_cloture" => "2025-12-10",
+    ],
+  ];
+
+  foreach ($data as $item) {
+    $node = Node::create([
+      'type' => 'appel_d_offre',
+      'title' => $item['title'],
+      'body' => [
+        'value' => $item['body'],
+        'format' => 'restricted_html',
+      ],
+      'field_reference' => $item['field_reference'],
+      'field_membres' => rand(7,16),
+      'field_date_de_cloture' => $item['field_date_de_cloture'],
+      'status' => 1,
+    ]);
+    $node->save();
+  }
+}

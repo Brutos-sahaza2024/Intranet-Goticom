@@ -1,0 +1,153 @@
+<?php
+
+declare(strict_types=1);
+
+use Drupal\webform\Entity\Webform;
+use Drupal\webform\WebformInterface;
+
+/**
+ * hook presave node
+ */
+function appel_doffre_node_presave(Drupal\node\NodeInterface $node)
+{
+  if ($node->getType() === 'appel_d_offre') {
+    // créer une relation avec webform
+    if ($node->isNew()) {
+      $webform_id = 'appel_d_offre_' . substr(md5(microtime()), 0, 6);
+      $webform = Webform::create([
+        'id' => $webform_id,
+        'title' => $node->getTitle(),
+      ]);
+      //elements du formulaire yml
+      $elements = <<<YAML
+name:
+  '#type': textfield
+  '#title': Name
+  '#placeholder': 'e.g. John Doe'
+  '#required': true
+phone_number:
+  '#type': tel
+  '#title': 'Phone Number'
+  '#international': true
+  '#international_initial_country': MG
+email:
+  '#type': email
+  '#title': Courriel
+  '#placeholder': jhon.doe@gmail.com
+  '#required': true
+  '#unique': true
+company_name:
+  '#type': entity_autocomplete
+  '#title': 'Company Name'
+  '#required': true
+  '#target_type': node
+  '#selection_handler': 'default:node'
+  '#selection_settings':
+    target_bundles:
+      member: member
+    sort:
+      field: title
+      direction: ASC
+document:
+  '#type': webform_document_file
+  '#title': Document
+question_or_comment:
+  '#type': textarea
+  '#title': 'Question or Comment'
+  '#required': true
+actions:
+  '#type': webform_actions
+  '#title': 'Send'
+  '#submit__label': 'Send'
+YAML;
+
+      $webform->setAccessRules([
+        'create' => [
+          'roles' => ['authenticated'],
+          'users' => [],
+          'permissions' => [],
+        ],
+        'view_any' => [
+          'roles' => [],
+          'users' => [],
+          'permissions' => [],
+        ],
+        'update_any' => [
+          'roles' => [],
+          'users' => [],
+          'permissions' => [],
+        ],
+        'delete_any' => [
+          'roles' => [],
+          'users' => [],
+          'permissions' => [],
+        ],
+        'purge_any' => [
+          'roles' => [],
+          'users' => [],
+          'permissions' => [],
+        ],
+        'view_own' => [
+          'roles' => [],
+          'users' => [],
+          'permissions' => [],
+        ],
+        'update_own' => [
+          'roles' => [],
+          'users' => [],
+          'permissions' => [],
+        ],
+        'delete_own' => [
+          'roles' => [],
+          'users' => [],
+          'permissions' => [],
+        ],
+        'administer' => [
+          'roles' => [],
+          'users' => [],
+          'permissions' => [],
+        ],
+        'configuration' => [
+          'roles' => [],
+          'users' => [],
+          'permissions' => [],
+        ],
+      ]);
+      $webform->set('elements', $elements);
+      $webform->set('categories', ['appel_d_offre']);
+      $webform->setStatus(WebformInterface::STATUS_OPEN);
+
+      $webform->save();
+      $node->set('field_formulaire', ['target_id' => $webform_id]);
+    }
+  }
+}
+
+/**
+ * Supprime le Webform lié lorsqu'un node est supprimé.
+ */
+function appel_doffre_entity_delete(\Drupal\Core\Entity\EntityInterface $entity) {
+
+  // On ne traite que les nodes
+  if (!$entity instanceof NodeInterface) {
+    return;
+  }
+
+  // On ne traite que le type appel_d_offre
+  if ($entity->getType() !== 'appel_d_offre') {
+    return;
+  }
+
+  // Récupération du webform lié dans field_formulaire
+  $webform_id = $entity->get('field_formulaire')->target_id;
+
+  if (!empty($webform_id)) {
+
+    $webform = Webform::load($webform_id);
+
+    if ($webform) {
+      // Suppression du webform
+      $webform->delete();
+    }
+  }
+}
