@@ -1,0 +1,35 @@
+custom_member_api.member_create:
+  path: '/api/member/create'
+  defaults:
+    _controller: '\Drupal\custom_member_api\Controller\MemberApiController::create'
+    _format: 'json'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'  # Public
+
+custom_member_api.member_list:
+  path: '/api/member/list'
+  defaults:
+    _controller: '\Drupal\custom_member_api\Controller\MemberApiController::list'
+    _format: 'json'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'  # Public
+custom_member_api.adhesion_accept:
+  path: '/adhesion/{node}/accept'
+  defaults:
+    _controller: '\Drupal\custom_member_api\Controller\MemberApiController::accept'
+    _title: 'Adhésion acceptée'
+  requirements:
+    _permission: 'access content'
+    node: \d+
+
+custom_member_api.adhesion_refuse:
+  path: '/adhesion/{node}/refuse'
+  defaults:
+    _controller: '\Drupal\custom_member_api\Controller\MemberApiController::refuse'
+    _title: 'Adhésion refusée'
+  requirements:
+    _permission: 'access content'
+    node: \d+
+

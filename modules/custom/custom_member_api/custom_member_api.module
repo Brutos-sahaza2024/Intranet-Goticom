@@ -1,0 +1,82 @@
+<?php
+
+use Drupal\node\Entity\Node;
+use Drupal\Core\Mail\MailManagerInterface;
+use Drupal\Component\Utility\SafeMarkup;
+use Drupal\Core\Render\Markup;
+use Drupal\node\NodeInterface;
+use Drupal\user\Entity\User;
+/**
+ * Implémente hook_webform_submission_insert().
+ */
+function custom_member_api_webform_submission_insert(\Drupal\webform\WebformSubmissionInterface $submission) {
+  
+  if ($submission->getWebform()->id() === 'inscription') {
+    
+    $data = $submission->getData();
+
+    // Crée un nouveau node de type membre
+    $node = Node::create([
+      'type' => 'member',
+      'title' => $data['entreprise'],
+      'field_channel' => 9,
+      'field_email' => $data['email'],
+      'field_adresse' => $data['adresse'],
+	  'field_telephone' => $data['telephone'],
+	  'field_site_web' => $data['site_web'],
+	  'body' => $data['a_propos_de_l_entreprise'],
+	  'field_prenom_du_demandeur' => $data['prenom'],
+	  'field_nom_du_demandeur' => $data['nom'],
+	  'field_email_du_demandeur' => $data['email_perso'],
+	  'field_fonction_du_demandeur' => $data['fonction'],
+      'status' => 0,
+    ]);
+
+    $node->save();
+	$entreprise = $data['entreprise'];
+	$mailManager = \Drupal::service('plugin.manager.mail');
+        $module = 'custom_member_api';
+        $key = 'new_account_created';
+        $to = 'rivo.rakotomananarivo@sahaza-group.com';
+        $params['subject'] = 'Nouvelle demande d"inscription de {$entreprise}';
+        $params['message'] = "
+							  <html>
+							  <body>
+								Bonjour Admin,<br><br>
+								Une nouvelle demande de {$entreprise} sur la plateforme.<br><br>
+								Merci.
+							  </body>
+							  </html>
+							";
+
+        $langcode = \Drupal::currentUser()->getPreferredLangcode();
+        $send = true;
+
+        $mailManager->mail($module, $key, $to, $langcode, $params, NULL, $send);
+	
+  }
+}
+function custom_member_api_mail($key, &$message, $params) {
+  switch ($key) {
+    case 'new_account_created':
+      $message['subject'] = $params['subject'];
+      $message['body'][] = $params['message'];
+      $message['headers']['Content-Type'] = 'text/html; charset=UTF-8';
+      break;
+  }
+}
+/**
+ * Implémentation de hook_entity_delete().
+ */
+function custom_member_api_entity_delete(\Drupal\Core\Entity\EntityInterface $entity) {
+  
+  if ($entity instanceof NodeInterface && $entity->bundle() === 'member') {
+    if (!$entity->get('field_representants')->isEmpty()) {
+      foreach ($entity->get('field_representants')->referencedEntities() as $user) {
+        if ($user instanceof User) {
+          $user->delete();
+        }
+      }
+    }
+  }
+}
