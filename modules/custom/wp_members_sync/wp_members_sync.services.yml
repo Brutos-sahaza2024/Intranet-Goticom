@@ -1,0 +1,23 @@
+services:
+  logger.channel.wp_members_sync:
+    class: Drupal\Core\Logger\LoggerChannel
+    factory: ['@logger.factory', 'get']
+    arguments: ['wp_members_sync']
+
+  wp_members_sync.service:
+    class: Drupal\wp_members_sync\Service\WpSyncService
+    arguments:
+      - '@http_client'
+      - '@entity_type.manager'
+      - '@logger.channel.wp_members_sync'
+
+  custom_taxonomy_sync.wordpress_sync:
+    class: Drupal\wp_members_sync\Service\WordPressTaxonomySync
+    arguments:
+      - '@entity_type.manager'
+      - '@http_client'
+      - '@logger.channel.custom_taxonomy_sync'
+
+  logger.channel.custom_taxonomy_sync:
+    parent: logger.channel_base
+    arguments: ['custom_taxonomy_sync']

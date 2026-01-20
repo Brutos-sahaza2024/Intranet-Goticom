@@ -1,0 +1,15 @@
+wp_members_sync.sync_page:
+  path: '/admin/wp-sync/run'
+  defaults:
+    _form: '\Drupal\wp_members_sync\Form\WpSyncForm'
+    _title: 'Synchronisation WordPress'
+  requirements:
+    _permission: 'administer site configuration'
+
+wp_taxonomy_sync.sync_form:
+  path: '/admin/config/content/taxonomy-sync'
+  defaults:
+    _form: '\Drupal\wp_members_sync\Form\TaxonomySyncForm'
+    _title: 'Synchronisation Taxonomies WordPress'
+  requirements:
+    _permission: 'administer taxonomy'

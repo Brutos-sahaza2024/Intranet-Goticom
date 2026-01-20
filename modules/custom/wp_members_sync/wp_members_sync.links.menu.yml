@@ -1,0 +1,13 @@
+wp_members_sync.admin:
+  title: 'Synchronisation membres WP'
+  description: 'Synchronisation des membres WordPress'
+  parent: system.admin_config_search
+  route_name: wp_members_sync.sync_page
+  weight: 100
+
+wp_taxonomy_sync.admin:
+  title: 'Synchronisation taxonomy WP'
+  description: 'Synchronisation des taxonomies WordPress'
+  parent: system.admin_config_search
+  route_name: wp_taxonomy_sync.sync_form
+  weight: 101
