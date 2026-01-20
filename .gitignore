@@ -28,3 +28,5 @@ sites/*.dd
 /.env
 /.editorconfig
 /.gitattributes
+
+vendor/
