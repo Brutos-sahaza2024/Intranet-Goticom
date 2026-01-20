@@ -1,0 +1,5 @@
+name: 'submitted comment'
+type: module
+description: 'Provides a default display for submitted comments.'
+package: Custom
+core_version_requirement: ^10 || ^11

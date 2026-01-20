@@ -1,0 +1,19 @@
+<?php
+
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+
+function submitted_comment_preprocess_comment(&$variables) {
+  if (empty($variables['submitted']) || !$variables['submitted'] instanceof TranslatableMarkup) {
+    return;
+  }
+
+  $submitted = $variables['submitted'];
+
+  $variables['submitted'] = new TranslatableMarkup(
+    '<div class="submitted">@username</div><div class="datetime">@datetime</div>',
+    [
+      '@username' => $submitted->getArguments()['@username'] ?? '',
+      '@datetime' => $submitted->getArguments()['@datetime'] ?? '',
+    ]
+  );
+}
