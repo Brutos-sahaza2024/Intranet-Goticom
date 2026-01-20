@@ -1,0 +1,5 @@
+name: Custom Theme Assets
+type: module
+description: Global JS/CSS overrides for Gin and front theme
+core_version_requirement: ^10
+package: Custom

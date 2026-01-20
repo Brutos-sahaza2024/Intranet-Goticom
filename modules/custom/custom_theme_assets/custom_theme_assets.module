@@ -1,0 +1,11 @@
+<?php
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_page_attachments().
+ */
+function custom_theme_assets_page_attachments(array &$attachments) {
+  // JS GLOBAL (partout)
+  $attachments['#attached']['library'][] = 'custom_theme_assets/global';
+}

@@ -1,0 +1,6 @@
+global:
+  js:
+    js/global.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
