@@ -1,0 +1,331 @@
+<?php
+
+use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\node\Entity\Node;
+use Drupal\webform\Entity\Webform;
+use Drupal\Core\Entity\EntityInterface;
+use Symfony\Component\Validator\Constraints\Length;
+use Drupal\Core\Link;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+use Drupal\views\ViewExecutable;
+
+/**
+ * Implémente hook_form_FORM_ID_alter() pour le formulaire d'ajout de Webform.
+ */
+function webform_survey_sync_form_webform_add_form_alter(&$form, FormStateInterface $form_state, $form_id)
+{
+  // Vérifie si le paramètre "webform" existe dans l'URL.
+  $request = \Drupal::request();
+  $param = $request->query->get('category');
+
+  // Si le paramètre = "survey", on pré-remplit la catégorie du webform.
+  if ($param === 'survey') {
+    // Si le champ "category" existe dans le formulaire, on le remplit.
+    if (isset($form['categories'])) {
+      $form['categories']['#default_value'] = ['survey'];
+    }
+
+    // On ajoute un petit message d'info pour l'utilisateur.
+    \Drupal::messenger()->addMessage(t('This webform will be created as a Survey.'));
+  }
+}
+
+/**
+ * Implémente hook_entity_update().
+ */
+function webform_survey_sync_entity_update(EntityInterface $entity)
+{
+  if ($entity->getEntityTypeId() !== 'webform') {
+    return;
+  }
+
+  /** @var \Drupal\webform\Entity\Webform $webform */
+  $webform = $entity;
+
+  static $processing = [];
+  $webform_id = $webform->id();
+
+  if (isset($processing[$webform_id])) {
+    return;
+  }
+  $processing[$webform_id] = TRUE;
+
+  try {
+    $categories = $webform->get('categories') ?: [];
+    if (!in_array('survey', $categories, TRUE) || count($categories) > 1) {
+      _webform_survey_sync_maybe_unlink_node($webform);
+      return;
+    }
+
+    // ----------- DATES DU WEBFORM ----------- //
+    $start_date_value = $webform->get('open');
+    $end_date_value = $webform->get('close');
+
+    // Convertit en DrupalDateTime si possible
+    $start_date = $start_date_value ? new DrupalDateTime($start_date_value) : new DrupalDateTime();
+    $end_date   = $end_date_value   ? new DrupalDateTime($end_date_value)   : (new DrupalDateTime())->modify('+30 days');
+
+    // On cherche le node lié
+    $node = _webform_survey_sync_get_linked_node($webform_id);
+    $is_new_node = !$node;
+
+    // ----------- NEW NODE → default values ----------- //
+    if ($is_new_node) {
+      $node = Node::create([
+        'type' => 'webform',
+        'title' => $webform->label(),
+        'body' => [
+          'value' => $webform->getDescription() ?: '',
+          'format' => 'basic_html',
+        ],
+        'webform' => ['target_id' => $webform_id],
+        'status' => 1,
+      ]);
+    }
+
+    // ----------- Mise à jour du node ----------- //
+    $node->setTitle($webform->label());
+    $node->set('body', [
+      'value' => $webform->getDescription() ?: '',
+      'format' => 'basic_html',
+    ]);
+    // Status
+    $webform_status = $webform->get('status') ?? 'open';
+        $webform->setSetting('limit_user', 1);
+    $webform->setAccessRules([
+      'create' => ['roles' => ['authenticated']],
+    ]);
+    $node_status = in_array($webform_status, ['open', 'scheduled'], TRUE) ? 1 : 0;
+    $node->set('status', $node_status);
+
+    // ----------- APPLY DATE FIELDS (NO DUPLICATION) ----------- //
+    _webform_survey_sync_update_date_field($node, 'field_start_date', $start_date);
+    _webform_survey_sync_update_date_field($node, 'field_end_date',   $end_date);
+    
+    $webform->save();
+    $node->save();
+
+  } catch (\Exception $e) {
+    \Drupal::logger('webform_survey_sync')->error(
+      'Erreur lors de la synchronisation du webform %id : @message',
+      ['%id' => $webform_id, '@message' => $e->getMessage()]
+    );
+  } finally {
+    unset($processing[$webform_id]);
+  }
+}
+
+
+
+/**
+ * Implements hook_entity_delete().
+ */
+function webform_survey_sync_entity_delete(EntityInterface $entity)
+{
+  // Vérifie le type d'entité.
+  if ($entity->getEntityTypeId() !== 'webform') {
+    return;
+  }
+
+  /** @var \Drupal\webform\Entity\Webform $webform */
+  $webform = $entity;
+
+  // Récupère les catégories de manière plus simple et sûre.
+  $categories = $webform->get('categories') ?: [];
+
+  // Ne traite que les webforms de type "survey".
+  if (!in_array('survey', $categories, TRUE)) {
+    return;
+  }
+
+  // Cherche le node lié.
+  $node = _webform_survey_sync_get_linked_node($webform->id());
+
+  if (!$node) {
+    return;
+  }
+
+  try {
+    $nid = $node->id();
+    $node->delete();
+
+    \Drupal::logger('webform_survey_sync')->notice(
+      'Node @nid supprimé suite à la suppression du webform survey %webform_id.',
+      [
+        '@nid' => $nid,
+        '%webform_id' => $webform->id(),
+      ]
+    );
+  } catch (\Exception $e) {
+    \Drupal::logger('webform_survey_sync')->error(
+      'Erreur lors de la suppression du node lié au webform %webform_id : @message',
+      [
+        '%webform_id' => $webform->id(),
+        '@message' => $e->getMessage(),
+      ]
+    );
+  }
+}
+
+/**
+ * Récupère le node lié à un webform donné (si existant).
+ */
+function _webform_survey_sync_get_linked_node($webform_id)
+{
+  $nids = \Drupal::entityQuery('node')
+    ->accessCheck(true)
+    ->condition('type', 'webform')
+    ->condition('webform.target_id', $webform_id)
+    ->execute();
+
+  if (!empty($nids)) {
+    $nid = reset($nids);
+    return Node::load($nid);
+  }
+
+  return NULL;
+}
+
+/**
+ * Supprime ou délie un node si la catégorie n'est plus "survey".
+ */
+function _webform_survey_sync_maybe_unlink_node(Webform $webform)
+{
+  $node = _webform_survey_sync_get_linked_node($webform->id());
+  if ($node) {
+    try {
+      $nid = $node->id();
+      // Ici, au choix : soit on supprime le node, soit on le délie.
+      // Exemple : on le délie sans suppression.
+      $node->set('webform', NULL);
+      $node->save();
+
+      \Drupal::logger('webform_survey_sync')->notice(
+        'Node @nid délié car le webform %id n\'est plus une survey.',
+        ['@nid' => $nid, '%id' => $webform->id()]
+      );
+    } catch (\Exception $e) {
+      \Drupal::logger('webform_survey_sync')->error(
+        'Erreur lors du déliage du node pour le webform %id : @message',
+        ['%id' => $webform->id(), '@message' => $e->getMessage()]
+      );
+    }
+  }
+}
+
+/**
+ * Met à jour un champ de date sur un nœud.
+ *
+ * @param \Drupal\node\Entity\Node $node
+ *   Le nœud à mettre à jour.
+ * @param string $field_name
+ *   Le nom du champ de date.
+ * @param string|null $timestamp
+ *   Le timestamp à définir, ou NULL.
+ */
+function _webform_survey_sync_update_date_field(Node $node, string $field_name, ?DrupalDateTime $date) {
+  if (!$node->hasField($field_name)) {
+    return;
+  }
+
+  $formatted_date = $date ? $date->format('Y-m-d\TH:i:s') : NULL;
+
+  $node->set($field_name, $formatted_date);
+}
+
+/**
+ * Implements hook_views_pre_render().
+ */
+function webform_survey_sync_views_pre_render(ViewExecutable $view)
+{
+  if ($view->id() !== 'sondage') {
+    return;
+  }
+
+  $current_user = \Drupal::currentUser();
+  $connection = \Drupal::database();
+
+  $webform_ids = [];
+  $node_owners = [];
+
+  foreach ($view->result as $row) {
+    if (!empty($row->_entity) && $row->_entity instanceof NodeInterface) {
+      $node = $row->_entity;
+
+      if ($node->hasField('webform') && !$node->get('webform')->isEmpty()) {
+        $webform_ids[$node->id()] = $node->get('webform')->target_id;
+        $node_owners[$node->id()] = $node->getOwnerId();
+      }
+    }
+  }
+
+  if (empty($webform_ids)) {
+    return;
+  }
+
+  $submission_query = $connection->select('webform_submission', 'ws');
+  $submission_query->addExpression('COUNT(ws.sid)', 'submission_count');
+  $submission_query->addField('ws', 'webform_id');
+  $submission_query->condition('ws.webform_id', array_values($webform_ids), 'IN');
+  $submission_query->groupBy('ws.webform_id');
+
+  $submission_counts = $submission_query->execute()->fetchAllKeyed();
+
+  $voters_query = $connection->select('webform_submission', 'ws');
+  $voters_query->addExpression('COUNT(DISTINCT ws.uid)', 'voter_count');
+  $voters_query->addField('ws', 'webform_id');
+  $voters_query->condition('ws.webform_id', array_values($webform_ids), 'IN');
+  $voters_query->condition('ws.uid', 0, '>');
+  $voters_query->groupBy('ws.webform_id');
+
+  $voter_counts = $voters_query->execute()->fetchAllKeyed();
+
+  $total_users = (int) $connection
+    ->select('users_field_data', 'u')
+    ->condition('u.status', 1)
+    ->countQuery()
+    ->execute()
+    ->fetchField();
+
+  foreach ($view->result as &$row) {
+    if (empty($row->_entity)) {
+      continue;
+    }
+
+    $node = $row->_entity;
+    $node_id = $node->id();
+
+    $webform_id = $webform_ids[$node_id] ?? NULL;
+
+    $submission_count = $webform_id ? ($submission_counts[$webform_id] ?? 0) : 0;
+    $voter_count = $webform_id ? ($voter_counts[$webform_id] ?? 0) : 0;
+
+    $percentage = 0;
+    if ($total_users > 0) {
+      $percentage = round(($voter_count / $total_users) * 100, 2);
+    }
+
+    $row->_webform_submission_count = $submission_count;
+    $row->_webform_voter_count = $voter_count;
+    $row->_webform_voter_percentage = $percentage;
+    // obtenir le statut du webform
+    $row->_webform_status = $node->isPublished() ? 1 : 0;
+
+    $row->_webform_stats_link = NULL;
+
+    if (
+      isset($node_owners[$node_id]) &&
+      (int) $node_owners[$node_id] === (int) $current_user->id() || $current_user->hasPermission('administer')
+    ) {
+      $url = Url::fromRoute('entity.webform.results_submissions', [
+        'webform' => $webform_id,
+      ]);
+      $row->_webform_stats_link = Link::fromTextAndUrl(
+        t('Statistiques'),
+        $url
+      )->toRenderable();
+    }
+  }
+}

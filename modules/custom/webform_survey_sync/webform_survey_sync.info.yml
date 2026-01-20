@@ -1,0 +1,7 @@
+name: 'Webform Survey Sync'
+type: module
+description: 'Crée et synchronise automatiquement un contenu de type "webform" avec les webforms de catégorie "survey".'
+package: Custom
+core_version_requirement: ^10 || ^11
+dependencies:
+  - webform:webform
