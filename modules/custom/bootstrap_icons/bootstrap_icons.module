@@ -1,0 +1,10 @@
+<?php
+
+/**
+ * @file
+ * Injecte Bootstrap Icons dans le thème Gin.
+ */
+
+function bootstrap_icons_preprocess_html(&$variables) {
+    $variables['#attached']['library'][] = 'bootstrap_icons/bootstrap_icons'; 
+}
