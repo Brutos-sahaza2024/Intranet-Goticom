@@ -1,0 +1,15 @@
+name: VG Wort
+description: 'Adds VG Wort integration using publisher defined keys'
+type: module
+package: Content
+core_version_requirement: ^9 || ^10
+configure: vgwort.settings
+php: 8.1
+dependencies:
+  - advancedqueue:advancedqueue
+  - drupal:node
+
+# Information added by Drupal.org packaging script on 2025-03-04
+version: '2.1.0'
+project: 'vgwort'
+datestamp: 1741104952

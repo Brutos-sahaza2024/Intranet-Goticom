@@ -1,0 +1,159 @@
+<article class="user-profile-wrapper">
+  <div class="profile-header">
+    <h1>Profil</h1>
+    {% if user.field_societe.value is not empty %}
+      <p>Bonjour, je représente la société <strong>{{ user.field_societe.value }}</strong></p>
+    {% endif %}
+  </div>
+
+  <div class="profile-container">
+    <div class="profile-left">
+      <h2>Sur moi</h2>
+      {% if user.field_sur_moi.value is not empty %}
+        <p>{{ user.field_sur_moi.value|raw }}</p>
+      {% endif %}
+    </div>
+
+    <div class="profile-center">
+      {% if user.user_picture.entity is not empty %}
+        {% if user.user_picture.entity.fileuri %}
+        <img 
+          class="profile-picture"
+          src="{{ file_url(user.user_picture.entity.fileuri) }}" 
+          alt="Photo de {{ user.name.value }}"
+        >
+        {% else %}
+        <img 
+          class="profile-picture"
+          src="{{ file_url('https://png.pngtree.com/png-vector/20220817/ourmid/pngtree-man-avatar-with-circle-frame-vector-ilustration-png-image_6110328.png') }}" 
+          alt="Photo de {{ user.name.value }}"
+        >
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="profile-right">
+      <h2>Des détails</h2>
+
+      {% if user.field_firstname.value is not empty or user.field_lastname.value is not empty %}
+        <p><i class="fas fa-user"></i> <strong>Nom :</strong> {{ user.field_firstname.value }} {{ user.field_lastname.value }}</p>
+      {% endif %}
+
+      {% if user.field_email.value is not empty %}
+        <p><i class="fas fa-envelope"></i> <strong>Email :</strong> {{ user.field_email.value }}</p>
+      {% endif %}
+
+      {% if user.field_jobtitle.value is not empty %}
+        <p><i class="fas fa-briefcase"></i> <strong>Poste :</strong> {{ user.field_jobtitle.value }}</p>
+      {% endif %}
+
+      {% if user.field_emplacement.value is not empty %}
+        <p><i class="fas fa-map-marker-alt"></i> <strong>Emplacement :</strong> {{ user.field_emplacement.value }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="social-footer">
+    
+      <a href="{{ user.field_facebook.uri }}" class="social-icon facebook"><i class="fab fa-facebook-f"></i></a>
+    
+    
+      <a href="{{ user.field_instagram.uri }}" class="social-icon instagram"><i class="fab fa-instagram"></i></a>
+    
+    
+      <a href="{{ user.field_linkedin.uri }}" class="social-icon linkedin"><i class="fab fa-linkedin-in"></i></a>
+   
+  </div>
+</article>
+
+
+<style>
+.user-profile-wrapper {
+  max-width: 1000px;
+  margin: 2rem auto;
+  font-family: "Helvetica Neue", sans-serif;
+  padding: 2rem;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 0 12px rgba(0,0,0,0.05);
+}
+
+.profile-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.profile-header h1 {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.profile-header p {
+  font-size: 1rem;
+  color: #666;
+}
+
+.profile-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.profile-left,
+.profile-right {
+  font-size: 0.95rem;
+  color: #444;
+}
+
+.profile-left h2,
+.profile-right h2 {
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+}
+
+.profile-center {
+  display: flex;
+  justify-content: center;
+}
+
+.profile-picture {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 6px rgba(0,0,0,0.1);
+}
+
+.social-footer {
+  margin-top: 2rem;
+  text-align: center;
+}
+
+.social-footer a {
+  display: inline-block;
+  margin: 0 10px;
+  font-size: 1.5rem;
+  color: white;
+  padding: 10px;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.social-footer a.facebook {
+  background-color: #3b5998;
+}
+
+.social-footer a.instagram {
+  background-color: #e4405f;
+}
+
+.social-footer a.linkedin {
+  background-color: #0077b5;
+}
+
+.social-footer a:hover {
+  transform: scale(1.1);
+}
+
+</style>

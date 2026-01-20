@@ -1,0 +1,156 @@
+{%
+  set classes = [
+    'views-table',
+    'cols-' ~ header|length,
+    responsive ? 'responsive-enabled',
+    sticky ? 'sticky-header',
+  ]
+%}
+
+<style>
+  table.views-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 14px;
+    margin: 1em 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  table.views-table thead {
+    background-color: #f7f7f7;
+    text-align: left;
+  }
+
+  table.views-table th,
+  table.views-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  table.views-table th {
+    font-weight: 600;
+    background-color: #f1f1f1;
+  }
+
+  table.views-table tbody tr:hover {
+    background-color: #f9f9f9;
+  }
+
+  table.views-table caption {
+    caption-side: top;
+    font-size: 1.2em;
+    font-weight: bold;
+    padding: 0.5em;
+    text-align: left;
+  }
+
+  @media screen and (max-width: 768px) {
+    table.views-table thead {
+      display: none;
+    }
+
+    table.views-table, 
+    table.views-table tbody, 
+    table.views-table tr, 
+    table.views-table td {
+      display: block;
+      width: 100%;
+    }
+
+    table.views-table tr {
+      margin-bottom: 1rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 0.5rem;
+    }
+
+    table.views-table td {
+      padding: 8px 12px;
+      text-align: right;
+      position: relative;
+    }
+
+    table.views-table td::before {
+      content: attr(data-label);
+      position: absolute;
+      left: 12px;
+      top: 8px;
+      font-weight: bold;
+      text-align: left;
+    }
+  }
+  .views-field-view-node a {
+    display: inline-block;
+    padding: 8px 14px;
+    background-color:var(--color--primary-50);
+    color: white;
+    font-size: 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background-color 0.2s ease-in-out;
+  }
+
+  .views-field-view-node a:hover {
+    background-color:var(--color--primary-50)
+  }
+</style>
+
+<table{{ attributes.addClass(classes) }}>
+  {% if caption_needed %}
+    <caption>
+    {% if caption %}
+      {{ caption }}
+    {% else %}
+      {{ title }}
+    {% endif %}
+    {% if (summary_element is not empty) %}
+      {{ summary_element }}
+    {% endif %}
+    </caption>
+  {% endif %}
+  {% if header %}
+    <thead>
+        <tr>
+            <th scope="col" class="views-field views-field-entreprise">Entreprise</th>
+            <th scope="col" class="views-field views-field-email">Email</th>
+            <th scope="col" class="views-field views-field-site-web">Site web</th>
+            <th scope="col" class="views-field views-field-date-demande">Date de la demande</th>
+            <th scope="col" class="views-field views-field-details">Détails</th>
+        </tr>
+    </thead>
+  {% endif %}
+  <tbody>
+    {% for row in rows %}
+      <tr{{ row.attributes }}>
+        {% for key, column in row.columns %}
+          {% if column.default_classes %}
+            {%
+              set column_classes = [
+                'views-field'
+              ]
+            %}
+            {% for field in column.fields %}
+              {% set column_classes = column_classes|merge(['views-field-' ~ field]) %}
+            {% endfor %}
+          {% endif %}
+          <td{{ column.attributes.addClass(column_classes).setAttribute('data-label', header[key].content|striptags) }}>
+            {%- if column.wrapper_element -%}
+              <{{ column.wrapper_element }}>
+              {% for content in column.content %}
+                {{ content.separator }}{{ content.field_output }}
+              {% endfor %}
+              </{{ column.wrapper_element }}>
+            {%- else -%}
+              {% for content in column.content %}
+                {{- content.separator }}{{ content.field_output -}}
+              {% endfor %}
+            {%- endif %}
+          </td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>

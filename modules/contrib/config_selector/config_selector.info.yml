@@ -1,0 +1,9 @@
+name: 'Configuration Selector'
+type: module
+description: 'A utility module that enables different versions of optional configuration to be selected on module install.'
+core_version_requirement: ^9.3 || ^10
+
+# Information added by Drupal.org packaging script on 2024-05-15
+version: '8.x-2.4'
+project: 'config_selector'
+datestamp: 1715786487

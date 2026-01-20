@@ -1,0 +1,11 @@
+name: Conditional Fields
+type: module
+description: Define dependencies between fields based on their states and values.
+core_version_requirement: ^9 || ^10 || ^11
+configure: conditional_fields
+package: Fields
+dependencies:
+  - drupal:field
+
+test_dependencies:
+  - paragraphs:paragraphs

@@ -1,0 +1,25 @@
+webform.settings.third_party.webform_analysis:
+  type: mapping
+  label: 'Webform Analysis Settings'
+  mapping:
+    chart_type:
+      type: string
+      label: 'Chart Type'
+      nullable: true
+    components:
+      type: sequence
+      label: 'Components'
+      sequence:
+        type: string
+        label: 'Component'
+    start_date:
+      type: integer
+      label: 'Analysis Start Date'
+      nullable: true
+    end_date:
+      type: integer
+      label: 'Analysis End Date'
+      nullable: true
+    in_draft:
+      type: boolean
+      label: 'Include Draft Submissions'

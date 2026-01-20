@@ -1,0 +1,25 @@
+{
+    "name": "drupal/notification_system",
+    "description": "Base module to manage notifications",
+    "type": "drupal-module",
+    "keywords": ["Drupal", "Notifications"],
+    "homepage": "http://drupal.org/project/notification_system",
+    "license": "GPL-2.0+",
+    "minimum-stability": "dev",
+    "authors": [
+        {
+            "name": "Max Bachhuber (bahuma20)",
+            "homepage": "https://www.drupal.org/u/bahuma20",
+            "role": "Maintainer"
+        }
+    ],
+    "support": {
+        "issues": "https://www.drupal.org/project/issues/notification_system",
+        "source": "http://git.drupalcode.org/project/notification_system"
+    },
+    "require": {
+        "ext-json": "*",
+        "ext-openssl": "*",
+        "html2text/html2text": "^4.0.1"
+    }
+}

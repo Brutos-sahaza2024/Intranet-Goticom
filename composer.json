@@ -1,0 +1,113 @@
+{
+    "name": "thunder/thunder-project",
+    "description": "Project template for Thunder projects with composer",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "Daniel Bosen",
+            "email": "daniel.bosen@burda.com"
+        },
+        {
+            "name": "Christian Fritsch",
+            "email": "christian.fritsch@burda.com"
+        },
+        {
+            "name": "Alex Pott",
+            "email": "alex.a.pott@gmail.com"
+        },
+        {
+            "name": "Volker Killesreiter",
+            "email": "volker.killesreiter@burda.com"
+        }
+    ],
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://packages.drupal.org/8"
+        },
+        {
+            "type": "composer",
+            "url": "https://asset-packagist.org"
+        }
+    ],
+    "require": {
+        "composer/installers": "^1.2",
+        "drupal/cache_control_override": "^2.0",
+        "drupal/chartjs_api": "^2.0",
+        "drupal/charts": "^5.1",
+        "drupal/conditional_fields": "^4.0@alpha",
+        "drupal/core-composer-scaffold": "^11.1",
+        "drupal/core-project-message": "^11.1",
+        "drupal/core-recommended": "^10.4",
+        "drupal/date_filter": "^1.0",
+        "drupal/devel": "^5.4",
+        "drupal/field_validation": "^1.1",
+        "drupal/file_url": "^2.0@alpha",
+        "drupal/gin_login": "^2.1",
+        "drupal/like_and_dislike": "^2.0",
+        "drupal/paragraphs_entity_embed": "^3.0",
+        "drupal/simple_message": "^2.0",
+        "drupal/simple_time_field": "^1.2",
+        "drupal/toolbar_menu": "^3.1",
+        "drupal/tracer": "*",
+        "drupal/views_show_more": "^2.0",
+        "drupal/votingapi": "^3.0@beta",
+        "drupal/webform": "^6.2",
+        "drupal/webform_analysis": "^1.2",
+        "drupal/webprofiler": "*",
+        "drush/drush": "*",
+        "oomphinc/composer-installers-extender": "^2.0",
+        "pusher/pusher-php-server": "^7.2",
+        "thunder/thunder-distribution": "^7.0@STABLE",
+        "vlucas/phpdotenv": "^2.4"
+    },
+    "require-dev": {
+        "drupal/core-dev": "^10.0||^11.0"
+    },
+    "conflict": {
+        "drupal/drupal": "*"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "files": ["load.environment.php"]
+    },
+    "extra": {
+        "composer-exit-on-patch-failure": true,
+        "installer-types": ["bower-asset", "npm-asset"],
+        "installer-paths": {
+            "core": ["type:drupal-core"],
+            "libraries/{$name}": [
+                "type:drupal-library",
+                "type:bower-asset",
+                "type:npm-asset"
+            ],
+            "modules/contrib/{$name}": ["type:drupal-module"],
+            "profiles/contrib/{$name}": ["type:drupal-profile"],
+            "themes/contrib/{$name}": ["type:drupal-theme"],
+            "drush/contrib/{$name}": ["type:drupal-drush"]
+        },
+        "enable-patching": true,
+        "drupal-scaffold": {
+            "locations": {
+                "web-root": "."
+            }
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "process-timeout": 2000,
+        "allow-plugins": {
+            "composer/installers": true,
+            "cweagans/composer-patches": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "drupal/core-composer-scaffold": true,
+            "drupal/core-project-message": true,
+            "oomphinc/composer-installers-extender": true,
+            "php-http/discovery": true,
+            "phpstan/extension-installer": true,
+            "tbachert/spi": true
+        }
+    }
+}

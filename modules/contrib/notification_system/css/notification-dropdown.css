@@ -1,0 +1,42 @@
+.notification-dropdown {
+  position: relative;
+}
+
+.notification-dropdown > div:first-child,
+.notification-dropdown 
+ {
+  display: inline-block;
+}
+
+.notification-dropdown__content
+ {
+    opacity: 0;
+    visibility: hidden;
+    background-color: #fff;
+    box-shadow: 0 0 5px rgba(0, 0, 0, .24);
+    padding: 1em;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 499;
+    min-width: 250px;
+    max-width: 600px;
+    max-height: 500px;
+}
+
+.notification-dropdown__content.is-hidden {
+  display: none;
+}
+
+.notification-dropdown__trigger:hover .notification-dropdown__content {
+  opacity: 1;
+  visibility: visible;
+}
+
+.notification-block__empty {
+  display: none;
+}
+
+.notification-dropdown__content.is-empty .notification-block__empty {
+  display: block;
+}

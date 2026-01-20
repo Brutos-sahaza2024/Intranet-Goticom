@@ -1,0 +1,51 @@
+parameters:
+	ignoreErrors:
+		-
+			message: """
+				#^Call to deprecated method renderPlain\\(\\) of interface Drupal\\\\Core\\\\Render\\\\RendererInterface\\:
+				in drupal\\:10\\.3\\.0 and is removed from drupal\\:12\\.0\\.0\\. Use
+				  \\\\Drupal\\\\Core\\\\Render\\\\RendererInterface\\:\\:renderInIsolation\\(\\) instead\\.$#
+			"""
+			count: 1
+			path: src/Controller/MessageTextView.php
+
+		-
+			message: """
+				#^Call to deprecated method renderPlain\\(\\) of interface Drupal\\\\Core\\\\Render\\\\RendererInterface\\:
+				in drupal\\:10\\.3\\.0 and is removed from drupal\\:12\\.0\\.0\\. Use
+				  \\\\Drupal\\\\Core\\\\Render\\\\RendererInterface\\:\\:renderInIsolation\\(\\) instead\\.$#
+			"""
+			count: 1
+			path: src/EntityInfo.php
+
+		-
+			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
+			count: 1
+			path: src/EntityQueuer.php
+
+		-
+			message: """
+				#^Call to deprecated method renderPlain\\(\\) of interface Drupal\\\\Core\\\\Render\\\\RendererInterface\\:
+				in drupal\\:10\\.3\\.0 and is removed from drupal\\:12\\.0\\.0\\. Use
+				  \\\\Drupal\\\\Core\\\\Render\\\\RendererInterface\\:\\:renderInIsolation\\(\\) instead\\.$#
+			"""
+			count: 1
+			path: src/MessageGenerator.php
+
+		-
+			message: """
+				#^Call to deprecated method renderPlain\\(\\) of interface Drupal\\\\Core\\\\Render\\\\RendererInterface\\:
+				in drupal\\:10\\.3\\.0 and is removed from drupal\\:12\\.0\\.0\\. Use
+				  \\\\Drupal\\\\Core\\\\Render\\\\RendererInterface\\:\\:renderInIsolation\\(\\) instead\\.$#
+			"""
+			count: 1
+			path: src/Plugin/GraphQL/DataProducer/VgWort.php
+
+		-
+			message: """
+				#^Usage of deprecated trait Drupal\\\\Tests\\\\field\\\\Traits\\\\EntityReferenceTestTrait in class Drupal\\\\Tests\\\\vgwort\\\\Functional\\\\VGWortTest\\:
+				in drupal\\:10\\.2\\.0 and is removed from drupal\\:11\\.0\\.0\\. Use
+				   \\\\Drupal\\\\Tests\\\\field\\\\Traits\\\\EntityReferenceFieldCreationTrait instead\\.$#
+			"""
+			count: 1
+			path: tests/src/Functional/VGWortTest.php

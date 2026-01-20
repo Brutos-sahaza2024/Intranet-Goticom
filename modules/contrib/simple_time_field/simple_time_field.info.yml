@@ -1,0 +1,10 @@
+name: 'Simple Time field'
+type: module
+description: 'Provides the field widget for the time field'
+package: 'Simple Time field'
+core_version_requirement: ^8.9 || ^9 || ^10 || ^11
+
+# Information added by Drupal.org packaging script on 2025-01-28
+version: '1.2.1'
+project: 'simple_time_field'
+datestamp: 1738080457

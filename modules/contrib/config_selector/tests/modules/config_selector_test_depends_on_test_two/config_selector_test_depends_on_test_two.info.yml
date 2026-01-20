@@ -1,0 +1,10 @@
+name: 'Provides config that depends on Test two'
+type: module
+package: Testing
+dependencies:
+  - config_selector:config_selector_test_two
+
+# Information added by Drupal.org packaging script on 2024-05-15
+version: '8.x-2.4'
+project: 'config_selector'
+datestamp: 1715786487

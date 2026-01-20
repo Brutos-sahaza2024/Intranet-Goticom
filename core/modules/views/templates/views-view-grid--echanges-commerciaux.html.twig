@@ -1,0 +1,171 @@
+<style>
+  .team-style-one-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    justify-content: center;
+  }
+
+  .team-style-one-item {
+    width: 300px;
+    background: #fff;
+    border-radius: 0px;
+    overflow: hidden;
+    position: relative;
+    /*text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);*/
+    transition: transform 0.3s ease;
+  }
+
+  .team-style-one-item .thumb {
+    position: relative;
+  }
+
+  .team-style-one-item img {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    display: block;
+    border-radius: 10px;
+  }
+
+  .social-overlay {
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 2;
+  }
+
+  .social-overlay a {
+    background: #fff;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 14px;
+  }
+
+  .social-overlay a.facebook { background: #3b5998; }
+  .social-overlay a.instagram { background: #e4405f; }
+  .social-overlay a.linkedin { background: #0077b5; }
+
+  .icon-button {
+    position: relative;
+    bottom: 0px;
+    left: 43%;
+    transform: translateX(-50%);
+    background: #1e2a39;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    color: white;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    transition: background 0.3s ease;
+  }
+
+  .team-style-one-item:hover .social-overlay {
+    opacity: 1;
+  }
+
+  .info {
+    padding: 20px 15px 30px;
+  }
+
+  .info span {
+    display: block;
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 5px;
+  }
+
+  .info h4 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .info h4 a {
+    color: #222;
+    text-decoration: none;
+  }
+
+  @media (max-width: 992px) {
+    .team-style-one-item {
+      width: 45%;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .team-style-one-item {
+      width: 100%;
+    }
+  }
+  .icon-plus{
+    position: absolute;
+    bottom: -30px;
+    left: 85%;
+    transform: translateX(-50%);
+    background: #fff;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    color: white;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); */
+    transition: background 0.3s ease;
+  }
+  a {
+    color: #fff;
+    text-decoration : none;
+  }
+</style>
+
+<div class="team-style-one-items">
+  {% for row in items %}
+    {% for item in row.content %}
+      {% set user = item.content['#row']._entity %}
+      <div class="team-style-one-item">
+        <div class="thumb">
+          {% if user.user_picture.entity is not empty %}
+            <img src="{{ file_url(user.user_picture.entity.fileuri) }}" alt="Photo de {{ user.name.value }}">
+          {% endif %}
+          <div class="social-overlay">
+            
+              <a href="{{ user.field_linkedin.uri }}" class="linkedin"><i class="fab fa-linkedin-in"></i></a>
+            
+            
+              <a href="{{ user.field_instagram.uri }}" class="instagram"><i class="fab fa-instagram"></i></a>
+           
+            
+              <a href="{{ user.field_facebook.uri }}" class="facebook"><i class="fab fa-facebook-f"></i></a>
+            
+          </div>
+          <div class="icon-plus">
+            <div class="icon-button"><a href="/intranet/user/{{ user.uid.value }}"><i class="fas fa-plus"></i></a></div>
+          </div>
+        </div>
+        <div class="info">
+          <span>{{ user.field_jobtitle.value }}</span>
+          <h4><a href="/intranet/user/{{ user.uid.value }}">{{ user.field_firstname.value }} {{ user.field_lastname.value }}</a></h4>
+        </div>
+      </div>
+    {% endfor %}
+  {% endfor %}
+</div>

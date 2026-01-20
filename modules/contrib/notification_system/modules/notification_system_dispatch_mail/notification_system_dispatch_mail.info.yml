@@ -1,0 +1,14 @@
+name: Notification System Dispatch Mail
+type: module
+description: Send notifications via mail.
+package: Notification System
+core_version_requirement: ^9 || ^10
+dependencies:
+  - notification_system:notification_system
+  - notification_system_dispatch:notification_system_dispatch
+configure: notification_system_dispatch_mail.settings
+
+# Information added by Drupal.org packaging script on 2024-10-11
+version: '1.0.1'
+project: 'notification_system'
+datestamp: 1728660518

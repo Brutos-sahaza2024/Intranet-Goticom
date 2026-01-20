@@ -1,0 +1,13 @@
+name: Xymatic
+description: 'Xymatic video integration.'
+type: module
+package: Media
+core_version_requirement: ^10 || ^11
+configure: xymatic.settings
+dependencies:
+  - drupal:media
+
+# Information added by Drupal.org packaging script on 2024-06-17
+version: '1.0.0-beta6'
+project: 'xymatic'
+datestamp: 1718630213

@@ -1,0 +1,13 @@
+services:
+  privatemsg.common:
+    class: Drupal\privatemsg\PrivateMsgService
+    arguments: ['@entity_type.manager', '@current_user', '@database', '@datetime.time', '@config.factory']
+    autowire: true
+  Drupal\privatemsg\PrivateMsgService: '@privatemsg.common'
+
+  privatemsg.autocomplete_matcher:
+    class: Drupal\privatemsg\Plugin\EntityReferenceSelection\PrivatemsgAutocompleteMatcher
+    public: false
+    arguments: ['@plugin.manager.entity_reference_selection', '@entity_type.manager', '@current_user', '@config.factory', '@privatemsg.common', '@user.data']
+    decorates: entity.autocomplete_matcher
+    decoration_priority: 1

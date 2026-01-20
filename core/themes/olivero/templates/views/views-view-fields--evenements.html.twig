@@ -1,0 +1,51 @@
+{{ attach_library('olivero/event_cards') }}
+
+<div class="event-card horizontal">
+  {% if fields.field_teaser_media.content %}
+    <div class="event-card-image">
+      {{ fields.field_teaser_media.content }}
+    </div>
+  {% endif %}
+
+  <div class="event-card-content">
+    {% if fields.field_type_of_event.content %}
+      <span class="event-badge">{{ fields.field_type_of_event.content }}</span>
+    {% endif %}
+
+    {% if fields.title.content %}
+      <h3 class="event-card-title">
+        {{ fields.title.content }}
+      </h3>
+    {% endif %}
+
+    {% if fields.field_start_date.content or fields.field_end_date.content %}
+      <p class="event-card-dates">
+        <i class="fa-solid fa-calendar-days"></i>
+        {{ fields.field_start_date.content }}
+        {% if fields.field_end_date.content %}
+          — {{ fields.field_end_date.content }}
+        {% endif %}
+      </p>
+    {% endif %}
+
+    {% if fields.field_place_name.content or fields.field_address.content %}
+      <p class="event-card-location">
+        <i class="fa-solid fa-location-dot"></i>
+        {{ fields.field_place_name.content }}<br>
+        {{ fields.field_address.content }}
+      </p>
+    {% endif %}
+  </div>
+
+  <div class="event-cta">
+    {% if fields.like_and_dislike.content %}
+      <p class="event-card-feedback">
+        {{ fields.like_and_dislike.content }}
+      </p>
+    {% endif %}
+
+    {% if fields.nothing.content %}
+      <p>{{ fields.nothing.content }}</p>
+    {% endif %}
+  </div>
+</div>

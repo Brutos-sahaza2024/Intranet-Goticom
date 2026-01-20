@@ -1,0 +1,5 @@
+show_status: true
+message_date_format: "Y-m-d h-i-s"
+thread_messages_count: 20
+messages_count: 10
+message_character_limit: 250

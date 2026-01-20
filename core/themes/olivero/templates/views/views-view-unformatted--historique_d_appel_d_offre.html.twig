@@ -1,0 +1,62 @@
+{#
+    /**
+     * @file
+     * Default theme implementation to display a view of unformatted rows.
+     *
+     * Available variables:
+     * - title: The title of this group of rows. May be empty.
+     * - rows: A list of the view's row items.
+     *   - attributes: The row's HTML attributes.
+     *   - content: The row's content.
+     * - view: The view object.
+     * - default_row_class: A flag indicating whether default classes should be
+     *   used on rows.
+     *
+     * @see template_preprocess_views_view_unformatted()
+     *
+     * @ingroup themeable
+     */
+    #}
+    <style type="text/css">
+     
+    </style>
+     
+    {% if title %}
+      <h3>{{ title }}</h3>
+    {% endif %}
+
+    {% if rows is not empty %}
+
+    {% for row in rows %}
+        
+        {% set historique = row.content['#submission'] %}
+        {% set society_historique = historique.uid.entity.title.value %}
+        {% set logo = historique.uid.entity.field_logo.entity %}
+        
+    <div class="card-category-1">
+      <div class="basic-card basic-card-aqua">
+        <div class="img_echanges">
+            {% if logo is not empty %}
+            <img class="class_img_echange" src="{{ file_url(logo.field_image.entity.fileuri) }}" alt="Logo de {{ society_historique }}" class="partner-img" />
+            {% endif %}
+        </div>
+        <div class="card-content">
+          <span class="society_historique">{{ society_historique }}</span><span> a déjà soumis à cet appel d'offre</span>
+          <br>
+          {% set timestamp = historique.created.value %}
+          <small class="timestamp"> le {{ timestamp | date("d/m/Y H:i:s") }}</small>
+        </div>
+
+      </div>
+    </div>
+    </div>
+  {% endfor %}
+
+  {% else %}
+    <div class="nothing_historic">
+        <span class="span_nothing_historic">Aucun historique disponible</span>
+    </div>
+  {% endif %}
+
+
+    

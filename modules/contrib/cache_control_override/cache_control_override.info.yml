@@ -1,0 +1,6 @@
+name: Cache Control Override
+type: module
+description: Override page Cache-Control header based on bubbled cacheability metadata.
+core_version_requirement: '>=10.2'
+php: 8.1
+package: Performance and scalability

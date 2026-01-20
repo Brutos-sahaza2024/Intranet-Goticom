@@ -1,0 +1,9 @@
+name: 'VG Wort test'
+type: module
+description: 'Support module for VG Wort testing.'
+package: Testing
+
+# Information added by Drupal.org packaging script on 2025-03-04
+version: '2.1.0'
+project: 'vgwort'
+datestamp: 1741104952

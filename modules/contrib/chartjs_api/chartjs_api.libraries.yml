@@ -1,0 +1,15 @@
+# Chart.js library.
+chartjs:
+  js:
+    https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js: { type: external, minified: true }
+    js/chartjs.js: {}
+  dependencies:
+    - core/drupal
+    - core/jquery
+
+# Chart js custom plugins.
+chartjs_plugins:
+  js:
+    js/chartjs_plugins.js: {}
+  dependencies:
+    - chartjs_api/chartjs

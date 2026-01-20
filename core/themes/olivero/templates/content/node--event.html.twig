@@ -1,0 +1,108 @@
+{{ attach_library('olivero/single-event') }}
+
+<article class="event-article">
+  <header>
+    {{ title_prefix }}
+    {% if label and not page %}
+    <h2 class="node__title">
+      <a href="{{ url }}" rel="bookmark">{{ label }}</a>
+    </h2>
+    {% endif %}
+    {{ title_suffix }}
+
+    {% if display_submitted %}
+    <div class="node__meta">
+      {% if author_picture %}
+      <div class="node__author-image">
+        {{ author_picture }}
+      </div>
+      {% endif %}
+      <span class="node__author">
+        <i class="fas fa-user"></i> {{ 'By'|t }} {% apply spaceless %}{{ author_name }}{% endapply %}, {{ date }}
+      </span>
+      {{ metadata }}
+    </div>
+    {% endif %}
+  </header>
+
+  <div class="node__content">
+
+    {# Media Section #}
+    {% if content.field_teaser_media or content.field_image_additional %}
+    <section class="media-info">
+      <div class="field">{{ content.field_teaser_media }}</div>
+      <div class="field">{{ content.field_image_additional }}</div>
+    </section>
+    {% endif %}
+
+    {% if content.field_type_of_event|length > 10 or content.field_thematic|length > 10 or
+    content.field_objectives|length > 10 or content.field_description|length > 10 %}
+    <section class="event-section basic-info">
+      <h3><i class="fas fa-info-circle"></i> Basic Information</h3>
+      <div class="field">{{ content.field_type_of_event }}</div>
+      <div class="field">{{ content.field_thematic }}</div>
+      <div class="field">{{ content.field_objectives }}</div>
+      <div class="field">{{ content.field_description }}</div>
+    </section>
+    {% endif %}
+
+    <div class="inline-sections">
+      {# Time & Dates Section #}
+      {% if content.field_start_date or content.field_end_date %}
+      <section class="event-section time-info">
+        <h3><i class="fas fa-clock"></i> Time & Dates</h3>
+        <div class="field">{{ content.field_start_date }}</div>
+        <div class="field">{{ content.field_end_date }}</div>
+      </section>
+      {% endif %}
+
+      {# Location Section #}
+      {% if content.field_place_name or content.field_address %}
+      <section class="event-section location-info">
+        <h3><i class="fas fa-map-marker-alt"></i> Location</h3>
+        <div class="field">{{ content.field_place_name }}</div>
+        <div class="field">{{ content.field_address }}</div>
+      </section>
+      {% endif %}
+    </div>
+
+    {# --- Programme --- #}
+    {% if content.field_session|length > 10 %}
+    <section class="event-section programme-info">
+      <h3><i class="fas fa-calendar-alt"></i> Programme</h3>
+      <div class="field">{{ content.field_session }}</div>
+    </section>
+    {% endif %}
+
+    {# Organiser Section #}
+    {% if content.field_member|length > 10 %}
+    <section class="event-section organiser-info">
+      <h3><i class="fas fa-users"></i> Organiser</h3>
+      <div class="field">{{ content.field_member }}</div>
+    </section>
+    {% endif %}
+
+    {% if content.field_check_registration|length > 10 %}
+    <section class="event-section registration-info">
+      <h3><i class="fas fa-user-edit"></i> Registration</h3>
+      <div class="field">{{ content.field_number_of_places }}</div>
+      <div class="field">{{ content.field_deadline }}</div>
+      <div class="field">{{ content.field_registration_link }}</div>
+    </section>
+    {% endif %}
+  </div>
+
+  {# Feedback Section #}
+  {% if content.like_and_dislike %}
+  <section class="event-section feedback-info">
+    {{ content.like_and_dislike }}
+  </section>
+  {% endif %}
+
+  {# Comments Section #}
+  {% if content.field_comment %}
+  <div id="comments" class="comments">
+    {{ content.field_comment }}
+  </div>
+  {% endif %}
+</article>

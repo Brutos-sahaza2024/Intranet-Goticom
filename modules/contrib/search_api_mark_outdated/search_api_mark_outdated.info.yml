@@ -1,0 +1,12 @@
+name: Search API Mark Outdated
+type: module
+description: Visually mark outdated content on search_api views.
+package: search_api
+core_version_requirement: ^9 || ^10 || ^11
+dependencies:
+  - search_api:search_api
+
+# Information added by Drupal.org packaging script on 2024-06-19
+version: '1.0.0'
+project: 'search_api_mark_outdated'
+datestamp: 1718808861

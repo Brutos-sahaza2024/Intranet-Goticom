@@ -1,0 +1,13 @@
+simple_message:
+  version: VERSION
+  css:
+    theme:
+      assets/css/simple_message.css: { }
+  js:
+    assets/js/simple_message.js: { }
+  dependencies:
+    - core/jquery
+    - core/drupalSettings
+    - core/jquery.once
+    - core/drupal.ajax
+

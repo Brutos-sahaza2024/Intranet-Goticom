@@ -1,0 +1,54 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the webform_statistics module.
+ */
+
+use Symfony\Component\Yaml\Yaml;
+
+/**
+ * Implements hook_install().
+ */
+function webform_statistics_install() {
+  webform_statistics_update_view();
+  \Drupal::messenger()->addStatus(t('Webform Statistics module has been installed. Navigate to "Admin > Structure > Webforms > Submissions > Statistics" to view webform statistics.'));
+}
+
+/**
+ * Implements hook_update_N().
+ */
+function webform_statistics_update_view() {
+  $config_name = 'views.view.webform_statistics';
+  $config_module_path = \Drupal::service('extension.path.resolver')->getPath('module', 'webform_statistics') . '/config/install/' . $config_name . '.yml';
+
+  $config_module = Yaml::parse(file_get_contents($config_module_path));
+  $config_installed = \Drupal::configFactory()->getEditable($config_name);
+  $uuid = $config_installed->get('uuid');
+  $config_installed->setData($config_module)->save();
+  // Ensure uuid is not lost.
+  $config_installed->set('uuid', $uuid);
+  $config_installed->save();
+}
+
+/**
+ * Force install of dependencies.
+ */
+function webform_statistics_update_10003() {
+  \Drupal::service('module_installer')->install(['charts', 'charts_highcharts']);
+}
+
+/**
+ * Update the webform statistics view to the latest version.
+ */
+function webform_statistics_update_10005() {
+  webform_statistics_update_view();
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function webform_statistics_uninstall() {
+  \Drupal::configFactory()->getEditable('views.view.webform_statistics')->delete();
+  \Drupal::messenger()->addStatus(t('Webform Statistics module has been uninstalled. All webform statistics data has been removed.'));
+}

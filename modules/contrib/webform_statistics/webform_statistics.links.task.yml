@@ -1,0 +1,20 @@
+view.webform_statistics.statistics_page:
+  title: 'Statistics'
+  route_name: view.webform_statistics.statistics_general
+  parent_id: entity.webform_submission.collection
+  weight: 20
+view.webform_statistics.statistics_page_by_day:
+  title: 'Statistics by day'
+  route_name: view.webform_statistics.statistics_by_day
+  parent_id: entity.webform_submission.collection
+  weight: 25
+view.webform_statistics.statistics_page_by_week:
+  title: 'Statistics by week'
+  route_name: view.webform_statistics.statistics_by_week
+  parent_id: entity.webform_submission.collection
+  weight: 30
+view.webform_statistics.statistics_page_by_month:
+  title: 'Statistics by month'
+  route_name: view.webform_statistics.statistics_by_month
+  parent_id: entity.webform_submission.collection
+  weight: 35

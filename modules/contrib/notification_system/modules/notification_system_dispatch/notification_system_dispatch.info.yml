@@ -1,0 +1,13 @@
+name: Notification System Dispatch
+type: module
+description: Send notifications out of Drupal
+package: Notification System
+core_version_requirement: ^9 || ^10
+dependencies:
+  - notification_system:notification_system
+configure: notification_system_dispatch.settings
+
+# Information added by Drupal.org packaging script on 2024-10-11
+version: '1.0.1'
+project: 'notification_system'
+datestamp: 1728660518

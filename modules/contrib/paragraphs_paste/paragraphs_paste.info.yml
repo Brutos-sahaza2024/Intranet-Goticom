@@ -1,0 +1,12 @@
+name: 'Paragraphs Paste'
+type: module
+description: 'Creates paragraphs from pasted content.'
+package: Paragraphs
+core_version_requirement: ^9 || ^10 || ^11
+dependencies:
+  - paragraphs:paragraphs
+
+# Information added by Drupal.org packaging script on 2025-02-06
+version: '2.0.0-beta8'
+project: 'paragraphs_paste'
+datestamp: 1738858631

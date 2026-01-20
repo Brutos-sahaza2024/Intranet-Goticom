@@ -1,0 +1,5 @@
+entity.simple_message.add_form:
+  route_name: entity.simple_message.add_form
+  title: 'Add Message'
+  appears_on:
+    - entity.simple_message.collection
