@@ -1,5 +1,0 @@
-config_selector.admin:
-  version: VERSION
-  css:
-    theme:
-      css/config_selector.admin.css: {}

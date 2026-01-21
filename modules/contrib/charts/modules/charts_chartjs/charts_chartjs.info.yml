@@ -1,7 +1,0 @@
-name: 'Chart.js Charts'
-type: module
-description: 'Charts module integration with Chart.js.'
-package: Charts
-core_version_requirement: ^10.3 || ^11
-dependencies:
-  - 'charts:charts'

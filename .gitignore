@@ -1,4 +1,24 @@
 # Ignore Drupal's file directory
+core/
+libraries/
+modules/contrib/
+profiles/
+themes/contrib/
+.csslintrc
+.eslintignore
+.editorconfig
+.eslintrc.json
+.gitattributes
+.ht.router.php
+.htaccess
+autoload.php
+composer.lock
+exemple.gitignore
+index.php
+INSTALL.txt
+robots.txt
+update.php
+web.config
 sites/default/files
 private/*
 tmp/*
@@ -14,6 +34,11 @@ sites/*/settings.local.php
 sites/*/settings.devdesktop.php
 sites/*/settings.php
 sites/*/services*.yml
+sites/example*.php
+sites/*/default*.yml
+sites/*/default*.php
+sites/development.services.yml
+sites/*/README.txt
 
 # Ignore paths that contain user-generated content.
 sites/*/files
