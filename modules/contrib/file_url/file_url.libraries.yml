@@ -1,7 +1,0 @@
-remote_url:
-  version: VERSION
-  js:
-    js/remote_url.js: {}
-  dependencies:
-    - core/drupal
-    - core/once

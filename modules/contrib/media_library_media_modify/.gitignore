@@ -1,7 +1,0 @@
-/.idea
-/vendor
-/node_modules
-.DS_Store
-phpunit.xml
-.phpunit.result.cache
-package-lock.json

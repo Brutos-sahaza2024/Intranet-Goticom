@@ -1,3 +1,0 @@
-extend type Query {
-  breadcrumb(path: String!): [Link]
-}

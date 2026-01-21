@@ -1,9 +1,9 @@
 # Ignore Drupal's file directory
-core/*
-libraries/*
-modules/contrib/*
-profiles/*
-themes/contrib/*
+core/
+libraries/
+modules/contrib/
+profiles/
+themes/contrib/
 .csslintrc
 .eslintignore
 .editorconfig
@@ -34,6 +34,11 @@ sites/*/settings.local.php
 sites/*/settings.devdesktop.php
 sites/*/settings.php
 sites/*/services*.yml
+sites/example*.php
+sites/*/default*.yml
+sites/*/default*.php
+sites/development.services.yml
+sites/*/README.txt
 
 # Ignore paths that contain user-generated content.
 sites/*/files
