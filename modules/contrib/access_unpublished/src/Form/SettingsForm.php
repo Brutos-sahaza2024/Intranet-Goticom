@@ -4,7 +4,6 @@ namespace Drupal\access_unpublished\Form;
 
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\options\Plugin\Field\FieldType\ListItemBase;
 
 /**
  * Configure access unpublished settings for this site.
@@ -50,6 +49,22 @@ class SettingsForm extends ConfigFormBase {
       '#default_value' => $config->get('duration'),
     ];
 
+    $form['label'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Default token label'),
+      '#description' => $this->t('The default label to use when generating access tokens.'),
+      '#default_value' => $config->get('label'),
+      '#size' => 60,
+      '#maxlength' => 128,
+    ];
+
+    $form['cleanup_tokens_on_publish'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Cleanup tokens on publish'),
+      '#description' => $this->t('Tokens are cleared when content is published'),
+      '#default_value' => $config->get('cleanup_tokens_on_publish'),
+    ];
+
     $form['cleanup_expired_tokens'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Cleanup expired tokens'),
@@ -76,7 +91,7 @@ class SettingsForm extends ConfigFormBase {
       '#title' => $this->t('Modify HTTP Headers on unpublished page.'),
       '#default_value' => $this->prepareHeadersDisplay(),
       '#description' => $this->t("Enter one header per line, in the format key|label."),
-      '#element_validate' => [[ListItemBase::class, 'validateAllowedValues']],
+      '#element_validate' => [[static::class, 'validateHttpHeaders']],
       '#field_has_data' => FALSE,
     ];
 
@@ -91,7 +106,9 @@ class SettingsForm extends ConfigFormBase {
 
     $this->config('access_unpublished.settings')
       ->set('hash_key', $form_state->getValue('hash_key'))
+      ->set('label', $form_state->getValue('label'))
       ->set('duration', $form_state->getValue('duration'))
+      ->set('cleanup_tokens_on_publish', $form_state->getValue('cleanup_tokens_on_publish'))
       ->set('cleanup_expired_tokens', $form_state->getValue('cleanup_expired_tokens'))
       ->set('cleanup_expired_tokens_period', $form_state->getValue('cleanup_expired_tokens_period'))
       ->set('modify_http_headers', $form_state->getValue('modify_http_headers'))
@@ -112,6 +129,81 @@ class SettingsForm extends ConfigFormBase {
   }
 
   /**
+   * Element validation callback for the modify_http_headers field.
+   *
+   * @param array $element
+   *   An associative array containing the properties and children of the
+   *   generic form element.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The current state of the form for the form this element belongs to.
+   *
+   * @see \Drupal\Core\Render\Element\FormElement::processPattern()
+   */
+  public static function validateHttpHeaders($element, FormStateInterface $form_state) {
+    $values = [];
+
+    $value = $element['#value'];
+
+    $lines = explode("\n", $value);
+    $errors = [];
+
+    foreach ($lines as $line_number => $line) {
+      $line = trim($line);
+
+      // Skip empty lines.
+      if ($line === '') {
+        continue;
+      }
+
+      // Check if line contains the pipe separator.
+      if (strpos($line, '|') === FALSE) {
+        $errors[] = t('Line @line: Missing pipe separator (|). Format should be "Header-Name|value".', [
+          '@line' => $line_number + 1,
+        ]);
+        continue;
+      }
+
+      // Split by pipe.
+      $parts = explode('|', $line, 2);
+      $header_name = trim($parts[0]);
+      $header_value = isset($parts[1]) ? trim($parts[1]) : '';
+
+      // Validate header name (RFC 7230)
+      if (empty($header_name)) {
+        $errors[] = t('Line @line: Header name cannot be empty.', [
+          '@line' => $line_number + 1,
+        ]);
+      }
+      elseif (!preg_match('/^[a-zA-Z0-9!#$%&\'*+.^_`|~-]+$/', $header_name)) {
+        $errors[] = t('Line @line: Invalid header name "@name". Header names can only contain letters, numbers, and certain special characters.', [
+          '@line' => $line_number + 1,
+          '@name' => $header_name,
+        ]);
+      }
+
+      // Validate header value (check for control characters except tab)
+      if (preg_match('/[\x00-\x08\x0A-\x1F\x7F]/', $header_value)) {
+        $errors[] = t('Line @line: Header value contains invalid control characters.', [
+          '@line' => $line_number + 1,
+        ]);
+      }
+
+      $values[$header_name] = $header_value;
+    }
+
+    // Set form error if any validation errors found.
+    if (!empty($errors)) {
+      $form_state->setError($element, [
+        '#theme' => 'item_list',
+        '#items' => $errors,
+        '#title' => t('HTTP Headers validation errors:'),
+      ]);
+    }
+
+    $form_state->setValueForElement($element, $values);
+  }
+
+  /**
    * Format array to display on settings form.
    *
    * @return string
@@ -122,8 +214,10 @@ class SettingsForm extends ConfigFormBase {
       ->get('modify_http_headers');
 
     $lines = [];
-    foreach ($headers as $key => $value) {
-      $lines[] = "$key|$value";
+    if (!empty($headers) && is_array($headers)) {
+      foreach ($headers as $key => $value) {
+        $lines[] = "$key|$value";
+      }
     }
     return implode("\n", $lines);
   }

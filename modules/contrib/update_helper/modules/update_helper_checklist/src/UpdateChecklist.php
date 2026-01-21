@@ -187,10 +187,10 @@ class UpdateChecklist {
   }
 
   /**
-   * Checks an array of bulletpoints on a checklist.
+   * Checks an array of bullet points on a checklist.
    *
    * @param array $update_ids
-   *   Array of the bulletpoints.
+   *   Array of the bullet points.
    */
   protected function checkListPoints(array $update_ids) {
     $current_progress = $this->checkListStateStorage->setChecklistId('update_helper_checklist')->getSavedProgress();
@@ -215,7 +215,7 @@ class UpdateChecklist {
   }
 
   /**
-   * Checks all the bulletpoints on a checklist.
+   * Checks all the bullet points on a checklist.
    *
    * @param bool $status
    *   Checkboxes enabled or disabled.

@@ -30,7 +30,7 @@ class AccessTokenManager {
   /**
    * The moderation information service.
    *
-   * @var \Drupal\content_moderation\ModerationInformationInterface
+   * @var \Drupal\content_moderation\ModerationInformationInterface|null
    */
   protected $moderationInfo;
 
@@ -44,7 +44,7 @@ class AccessTokenManager {
    * @param \Drupal\content_moderation\ModerationInformationInterface|null $moderationInformation
    *   The moderation information service.
    */
-  public function __construct(ConfigFactoryInterface $configFactory, EntityTypeManagerInterface $entityTypeManager, ModerationInformationInterface $moderationInformation = NULL) {
+  public function __construct(ConfigFactoryInterface $configFactory, EntityTypeManagerInterface $entityTypeManager, ?ModerationInformationInterface $moderationInformation = NULL) {
     $this->configFactory = $configFactory;
     $this->entityTypeManager = $entityTypeManager;
     $this->moderationInfo = $moderationInformation;

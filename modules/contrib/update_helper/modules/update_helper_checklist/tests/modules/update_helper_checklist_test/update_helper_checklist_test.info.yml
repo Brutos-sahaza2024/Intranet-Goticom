@@ -3,7 +3,7 @@ description: 'Helper module to test Update Helper Checklist.'
 type: module
 package: Testing
 
-# Information added by Drupal.org packaging script on 2024-09-02
-version: '4.1.0'
+# Information added by Drupal.org packaging script on 2025-11-25
+version: '4.1.1'
 project: 'update_helper'
-datestamp: 1725278662
+datestamp: 1764076334

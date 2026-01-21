@@ -66,7 +66,7 @@ class ViewsShowMoreTest extends WebDriverTestBase {
   /**
    * Create a view setup for testing.
    */
-  protected function createView(string $path, array $settings = NULL) {
+  protected function createView(string $path, ?array $settings = NULL) {
     View::create([
       'label' => 'WSM Test',
       'id' => $this->randomMachineName(),

@@ -11,10 +11,14 @@
   Drupal.ginLoginWallpaper = {
     randomWallpaper: () => {
       const path = drupalSettings.gin_login.path + '/images/wallpapers/';
-      const wallpapers = [     
-        'claudio-schwarz-XmXQ5Ek60pk-unsplash.jpg',   
-        'eberhard-grossgasteiger-v5qZ8VnPamg-unsplash.jpg'
-       
+      const wallpapers = [
+        'eberhard-grossgasteiger-uE1fGoWWHsY-unsplash.jpg',
+        'eberhard-grossgasteiger-v5qZ8VnPamg-unsplash.jpg',
+        'eberhard-grossgasteiger-ULC4CL2MGK8-unsplash.jpg',
+        'eberhard-grossgasteiger-mt1sZs4QBcw-unsplash.jpg',
+        'claudio-schwarz-mYY3NNP47pU-unsplash.jpg',
+        'claudio-schwarz-XmXQ5Ek60pk-unsplash.jpg',
+        'micha-sager-lsDJyu_uJhw-unsplash.jpg',
       ];
 
       const wallpaper = wallpapers[Math.floor(Math.random() * wallpapers.length)];

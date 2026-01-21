@@ -11,8 +11,6 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Template\Attribute;
 use Drupal\Core\Render\Element;
 use Drupal\user\UserInterface;
-use Drupal\media\Entity\Media;
-use Drupal\file\Entity\File;
 
 /**
  * Implements hook_preprocess_HOOK() for HTML document templates.
@@ -98,21 +96,7 @@ function olivero_preprocess_maintenance_page(&$variables) {
  */
 function olivero_preprocess_node(&$variables) {
   // Remove the "Add new comment" link on teasers or when the comment form is
-  // displayed on the page
-  $node = $variables['node'];
-
-  if ($node->hasField('field_logo') && !$node->get('field_logo')->isEmpty()) {
-    // Charger l'entité média
-    $media = $node->get('field_logo')->entity;
-    if ($media && $media->bundle() === 'image' && !$media->get('field_image')->isEmpty()) {
-      // Récupérer le fichier à partir du champ image du média
-      $image_file = $media->get('field_image')->entity;
-      if ($image_file) {
-		$url = \Drupal::service('file_url_generator')->generateAbsoluteString($image_file->getFileUri());
-        $variables['logo_url'] = $url;
-      }
-    }
-  }
+  // displayed on the page.
   if ($variables['teaser'] || !empty($variables['content']['comments']['comment_form'])) {
     unset($variables['content']['links']['comment']['#links']['comment-add']);
   }

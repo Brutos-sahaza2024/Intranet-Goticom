@@ -123,8 +123,8 @@ class IvwCall extends DataProducerPluginBase implements ContainerFactoryPluginIn
         return [];
       }
 
-      $mobile_width = $this->config->get("mobile_width") ? $this->config->get("mobile_width") : '';
-      $mobile_site = $this->config->get("mobile_site") ? $this->config->get("mobile_site") : '';
+      $mobile_width = $this->config->get("mobile_width") ?: '';
+      $mobile_site = $this->config->get("mobile_site") ?: '';
 
       return [
         'st' => $tracker['st'],

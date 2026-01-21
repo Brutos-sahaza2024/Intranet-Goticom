@@ -21,13 +21,13 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use DrupalCodeGenerator\Asset\AssetCollection;
 use Symfony\Component\Console\Question\ChoiceQuestion;
 
-/**
- * Implements update_helper:configuration-update command.
- */
 use DrupalCodeGenerator\Attribute\Generator;
 use DrupalCodeGenerator\Command\BaseGenerator;
 use DrupalCodeGenerator\GeneratorType;
 
+/**
+ * Implements update_helper:configuration-update command.
+ */
 #[Generator(
   name: 'update_helper:configuration-update',
   description: 'Generates a configuration update',
@@ -220,7 +220,7 @@ class ConfigurationUpdateGenerator extends BaseGenerator {
 
       $patch_file_path = $this->configHandler->getPatchFile($vars['module'], static::getUpdateFunctionName($vars['module'], $vars['update_name']), TRUE);
 
-      // Add the patchfile.
+      // Add the patch file.
       $assets->addFile($patch_file_path)->content($patch_data);
     }
     else {

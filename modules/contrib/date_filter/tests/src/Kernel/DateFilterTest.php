@@ -71,11 +71,15 @@ final class DateFilterTest extends KernelTestBase {
 
   /**
    * The time service.
+   *
+   * @var \Drupal\Component\Datetime\TimeInterface
    */
   private TimeInterface $time;
 
   /**
    * The date formatter service.
+   *
+   * @var \Drupal\Core\Datetime\DateFormatterInterface
    */
   private DateFormatterInterface $dateFormatter;
 
@@ -172,7 +176,7 @@ final class DateFilterTest extends KernelTestBase {
    *
    * @dataProvider filterSingleDataProvider
    */
-  public function testDateFilterTimestamp(?string $filter_value, string $timezone): void {
+  public function testDateFilterTimestamp(?string $filter_value, string $timezone) {
     // Set timezone.
     $this->setTimezone($timezone);
     $exposed_input = [];
@@ -359,7 +363,7 @@ final class DateFilterTest extends KernelTestBase {
   /**
    * Get timestamp from date for test comparisons.
    */
-  private function getTimestamp(string $date, ?string $timezone = NULL): string {
+  private function getTimestamp(string $date, ?string $timezone = NULL) {
     if (\strpos($date, 'T') !== FALSE) {
       return DrupalDateTime::createFromFormat(self::DATETIME_FORMAT, $date, $timezone)->format('U');
     }
@@ -369,7 +373,7 @@ final class DateFilterTest extends KernelTestBase {
   /**
    * Set time zone.
    */
-  private function setTimezone(string $timezone): void {
+  private function setTimezone(string $timezone) {
     \date_default_timezone_set($timezone);
     $this->config('system.date')
       ->set('timezone.user.configurable', 0)

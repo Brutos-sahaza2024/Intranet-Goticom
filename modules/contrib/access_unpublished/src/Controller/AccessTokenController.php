@@ -7,8 +7,11 @@ use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Ajax\ReplaceCommand;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Controller for the access token handling.
@@ -49,7 +52,7 @@ class AccessTokenController extends ControllerBase {
    * @param \Drupal\access_unpublished\Entity\AccessToken $access_token
    *   The access token to renew.
    *
-   * @return \Drupal\Core\Ajax\AjaxResponse
+   * @return \Drupal\Core\Ajax\AjaxResponse|\Symfony\Component\HttpFoundation\RedirectResponse
    *   A replace command to replace the token table.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
@@ -67,7 +70,20 @@ class AccessTokenController extends ControllerBase {
     $access_token->set('expire', $expire);
     $access_token->save();
 
-    return $this->buildResponse($request, $access_token);
+    $is_list_controller = $request->query->has('handler');
+    if ($is_list_controller) {
+      // Use AJAX response.
+      return $this->buildResponse($request, $access_token);
+    }
+
+    $destination = $this->getRedirectDestination();
+    if ($destination->get()) {
+      $destination_url = Url::fromUserInput($destination->get())->setAbsolute()->toString();
+      return new RedirectResponse($destination_url);
+    }
+
+    throw new NotFoundHttpException();
+
   }
 
   /**
@@ -87,7 +103,19 @@ class AccessTokenController extends ControllerBase {
   public function delete(Request $request, AccessToken $access_token) {
     $access_token->delete();
 
-    return $this->buildResponse($request, $access_token);
+    $is_list_controller = $request->query->has('handler');
+    if ($is_list_controller) {
+      // Use AJAX response.
+      return $this->buildResponse($request, $access_token);
+    }
+
+    $destination = $this->getRedirectDestination();
+    if ($destination->get()) {
+      $destination_url = Url::fromUserInput($destination->get())->setAbsolute()->toString();
+      return new RedirectResponse($destination_url);
+    }
+
+    throw new NotFoundHttpException();
   }
 
   /**

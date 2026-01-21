@@ -111,7 +111,7 @@ class ResponsivePreviewBlock extends BlockBase implements ContainerFactoryPlugin
           'library' => ['responsive_preview/drupal.responsive-preview'],
           'drupalSettings' => [
             'responsive_preview' => [
-              'url' => ltrim($url, '/'),
+              'url' => $url,
             ],
           ],
         ],

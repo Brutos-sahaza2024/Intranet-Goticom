@@ -84,11 +84,11 @@ class IvwCallBlock extends BlockBase implements ContainerFactoryPluginInterface 
       return [];
     }
 
-    $mobile_width = $config->get("mobile_width") ? $config->get("mobile_width") : '';
-    $mobile_site = $config->get("mobile_site") ? $config->get("mobile_site") : '';
+    $mobile_width = $config->get("mobile_width") ?: '';
+    $mobile_site = $config->get("mobile_site") ?: '';
     $mobile_sv = $tracker['mobile_sv'];
     $mobile_dn = $tracker['mobile_dn'];
-    $defer = $config->get("defer") ? $config->get("defer") : 0;
+    $defer = $config->get("defer") ?: 0;
 
     return [
       'ivw_call' => [

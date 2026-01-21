@@ -30,21 +30,17 @@
   set classes = [
     'views-view-grid',
     'views-view-grid--' ~ options.alignment,
-    
   ]
 %}
 
 {% if title %}
   <h3>{{ title }}</h3>
 {% endif %}
-
-{% set echanges = rows[0]['#theme'][4] %} 
-
-<div{{ attributes.addClass(classes).setAttribute('style', '--views-grid--column-count: ' ~ options.columns) }}>  
+<div{{ attributes.addClass(classes).setAttribute('style', '--views-grid--column-count: ' ~ options.columns) }}>
   {% for row in items %}
-    {% for item in row.content %}     
-    <div class="views-view-grid__item _{{ echanges ? echanges : '' }}">
-        <div class="views-view-grid__item-inner _{{ echanges ? echanges : '' }}">
+    {% for item in row.content %}
+      <div class="views-view-grid__item">
+        <div class="views-view-grid__item-inner">
           {{- item.content -}}
         </div>
       </div>

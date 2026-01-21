@@ -6,6 +6,7 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Drupal\Component\Utility\Unicode;
 
 /**
  * Service to handle the current token.
@@ -61,8 +62,9 @@ class TokenGetter implements EventSubscriberInterface {
    */
   public function setTokenFromRequest(RequestEvent $event) {
     $tokenKey = $this->config->get('hash_key');
-    if ($event->getRequest()->query->has($tokenKey)) {
-      $this->setToken($event->getRequest()->query->get($tokenKey));
+    if (!empty($tokenKey) && $event->getRequest()->query->has($tokenKey)) {
+      $tokenValue = $event->getRequest()->query->get($tokenKey);
+      $this->setToken(Unicode::validateUtf8($tokenValue) ? $tokenValue : '');
     }
   }
 

@@ -22,6 +22,7 @@ class UpdateHelperChecklistToolbarTest extends BrowserTestBase {
     'update_helper_checklist',
     'update_helper_checklist_test',
     'test_page_test',
+    'dynamic_page_cache',
   ];
 
   /**
@@ -54,12 +55,20 @@ class UpdateHelperChecklistToolbarTest extends BrowserTestBase {
     $this->assertSession()->statusCodeEquals(200);
     $this->assertSession()->elementTextContains('css', 'div#toolbar-administration', 'Pending updates');
 
+    // Ensure that the toolbar can still be cached.
+    $this->drupalGet('test-page');
+    $this->assertSession()->responseHeaderEquals('X-Drupal-Dynamic-Cache', 'HIT');
+
     // Test that a user with access to toolbar but not the updates does not see
     // anything.
     $this->drupalLogin($this->drupalCreateUser(['access toolbar']));
     $this->drupalGet('test-page');
     $this->assertSession()->statusCodeEquals(200);
     $this->assertSession()->elementTextNotContains('css', 'div#toolbar-administration', 'Pending updates');
+
+    // Ensure that the toolbar can still be cached.
+    $this->drupalGet('test-page');
+    $this->assertSession()->responseHeaderEquals('X-Drupal-Dynamic-Cache', 'HIT');
   }
 
 }

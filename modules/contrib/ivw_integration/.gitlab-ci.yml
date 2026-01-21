@@ -80,18 +80,3 @@ phpstan (next minor):
   allow_failure: true
 stylelint:
   allow_failure: false
-
-#
-# D9 Testing
-#
-composer (D9):
-  extends: .composer-base
-  variables:
-    PHP_VERSION: "8.0"
-    DRUPAL_CORE: "9.5.11"
-    IGNORE_PROJECT_DRUPAL_CORE_VERSION: 1
-
-phpunit (D9):
-  extends: phpunit
-  needs:
-    - "composer (D9)"

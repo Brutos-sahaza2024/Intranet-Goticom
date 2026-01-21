@@ -50,8 +50,8 @@ class AdvancedQueueJobType extends Plugin {
    * then ensure the backend used implements
    * SupportsDetectingDuplicateJobsInterface.
    *
-   * @var string
+   * @var bool
    */
-  public $allow_duplicates = TRUE;
+  public bool $allow_duplicates = TRUE;
 
 }

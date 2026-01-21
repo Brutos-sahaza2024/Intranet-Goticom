@@ -71,7 +71,7 @@ class GeneralSettingsForm extends ConfigFormBase {
     $form['radio_behavior'] = [
       '#type' => 'select',
       '#title' => $this->t('Diff radio behavior'),
-      '#default_value' => $config->get('general_settings' . '.' . 'radio_behavior'),
+      '#default_value' => $config->get('general_settings.radio_behavior'),
       '#options' => [
         'simple' => $this->t('Simple exclusion'),
         'linear' => $this->t('Linear restrictions'),
@@ -159,14 +159,14 @@ class GeneralSettingsForm extends ConfigFormBase {
       '#type' => 'select',
       '#title' => $this->t('Leading'),
       '#description' => $this->t('This governs the number of unchanged <em>leading context "lines"</em> to preserve.'),
-      '#default_value' => $config->get('general_settings' . '.' . 'context_lines_leading'),
+      '#default_value' => $config->get('general_settings.context_lines_leading'),
       '#options' => $options,
     ];
     $form['field_based_settings']['context_lines_trailing'] = [
       '#type' => 'select',
       '#title' => $this->t('Trailing'),
       '#description' => $this->t('This governs the number of unchanged <em>trailing context "lines"</em> to preserve.'),
-      '#default_value' => $config->get('general_settings' . '.' . 'context_lines_trailing'),
+      '#default_value' => $config->get('general_settings.context_lines_trailing'),
       '#options' => $options,
     ];
 

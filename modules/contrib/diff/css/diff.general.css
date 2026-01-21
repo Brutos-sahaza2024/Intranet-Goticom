@@ -6,6 +6,15 @@
   margin-bottom: 20px;
 }
 
+table.diff-revisions th:not(:first-child),
+table.diff-revisions td:not(:first-child) {
+  text-align: center;
+}
+
+table.diff-revisions td input {
+  margin: 0 auto !important;
+}
+
 .diff-responsive-table-wrapper {
   min-height: 0%;
   overflow-x: auto;

@@ -8,7 +8,7 @@ services:
       class: Drupal\responsive_preview\ResponsivePreview
       arguments:
         - '@router.admin_context'
-        - '@path.current'
         - '@current_route_match'
         - '@entity_type.manager'
         - '@current_user'
+        - '@request_stack'

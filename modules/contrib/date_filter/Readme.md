@@ -40,7 +40,7 @@ information, see
 5. Expose the filter added above.
 6. Select the operator and apply the changes. Save the view configuration.
 7. The date field filter added above now allows to select date from the
-Date picker calender instead of the default input field provided by core.
+Datepicker calender instead of the default input field provided by core.
 
 
 ## Maintainers

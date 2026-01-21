@@ -4,10 +4,10 @@ type: module
 core_version_requirement: ^10 || ^11
 dependencies:
   - update_helper:update_helper
-  - checklistapi:checklistapi
+  - checklistapi:checklistapi (>=2.1.7)
 package: Configuration
 
-# Information added by Drupal.org packaging script on 2024-09-02
-version: '4.1.0'
+# Information added by Drupal.org packaging script on 2025-11-25
+version: '4.1.1'
 project: 'update_helper'
-datestamp: 1725278662
+datestamp: 1764076334

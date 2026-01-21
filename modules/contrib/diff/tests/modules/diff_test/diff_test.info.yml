@@ -10,7 +10,7 @@ name: Diff tests
 package: Testing
 type: module
 
-# Information added by Drupal.org packaging script on 2024-10-02
-version: '8.x-1.8'
+# Information added by Drupal.org packaging script on 2025-06-03
+version: '8.x-1.9'
 project: 'diff'
-datestamp: 1727849726
+datestamp: 1748990196

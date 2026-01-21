@@ -5,9 +5,15 @@ access_unpublished.settings:
     hash_key:
       type: string
       label: 'Hash key'
+    label:
+      type: string
+      label: 'Token default label'
     duration:
       type: integer
       label: 'Default lifetime of token'
+    cleanup_tokens_on_publish:
+      type: boolean
+      label: 'Tokens are cleared when content is published'
     cleanup_expired_tokens:
       type: boolean
       label: 'Cleanup expired tokens'

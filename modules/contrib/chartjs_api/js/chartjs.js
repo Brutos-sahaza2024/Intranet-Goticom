@@ -161,7 +161,7 @@
       // Check if exist charts to build.
       if (settings.chartjs) {
         $.each(settings.chartjs, function (i, el) {
-          $('#' + el.id + ':not(.js-chartjs-processed)').each(function () {
+          $('#' + el.id + ':not(.js-chartjs-processed)').each(function() {
             ChartJs.init(i, el.data, el.options, el.plugins);
             $(this).addClass('js-chartjs-processed');
           });

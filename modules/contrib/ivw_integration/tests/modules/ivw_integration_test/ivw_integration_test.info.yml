@@ -9,7 +9,7 @@ dependencies:
   - drupal:block
   - drupal:taxonomy
 
-# Information added by Drupal.org packaging script on 2024-10-15
-version: '8.x-2.8'
+# Information added by Drupal.org packaging script on 2025-08-20
+version: '8.x-2.9'
 project: 'ivw_integration'
-datestamp: 1728996441
+datestamp: 1755681144

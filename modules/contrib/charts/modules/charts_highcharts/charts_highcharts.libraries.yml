@@ -113,6 +113,21 @@ data:
     - charts_highcharts/charts_highcharts
     - charts_highcharts/highcharts
 
+dumbbell:
+  remote: https://code.highcharts.com/12.4.0/modules/dumbbell.js
+  version: VERSION
+  license:
+    name: Non-commercial
+    url: https://creativecommons.org/licenses/by-nc/3.0/
+    gpl-compatible: false
+  cdn:
+    /libraries/highcharts_dumbbell/dumbbell.js: https://code.highcharts.com/12.4.0/modules/dumbbell.js
+  js:
+    /libraries/highcharts_dumbbell/dumbbell.js: { minified: true }
+  dependencies:
+    - charts_highcharts/charts_highcharts
+    - charts_highcharts/highcharts
+
 exporting:
   remote: https://code.highcharts.com/12.4.0/modules/exporting.js
   version: VERSION

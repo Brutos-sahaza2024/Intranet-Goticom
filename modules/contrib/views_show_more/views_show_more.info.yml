@@ -6,7 +6,7 @@ core_version_requirement: ^10.3 || ^11
 dependencies:
   - drupal:views
 
-# Information added by Drupal.org packaging script on 2024-08-06
-version: '2.0.3'
+# Information added by Drupal.org packaging script on 2025-07-25
+version: '2.0.4'
 project: 'views_show_more'
-datestamp: 1722946496
+datestamp: 1753444991

@@ -101,7 +101,7 @@ function advancedqueue_schema() {
 /**
  * Add an index to the state column.
  */
-function advancedqueue_update_8101() {
+function advancedqueue_update_8101(): void {
   $spec = advancedqueue_schema();
   $schema = Database::getConnection()->schema();
   $schema->addIndex('advancedqueue', 'queue_state', ['state'], $spec['advancedqueue']);
@@ -110,7 +110,7 @@ function advancedqueue_update_8101() {
 /**
  * Add an index to the expires column.
  */
-function advancedqueue_update_8102() {
+function advancedqueue_update_8102(): void {
   $spec = advancedqueue_schema();
   $schema = Database::getConnection()->schema();
   $schema->addIndex('advancedqueue', 'queue_expires', ['expires'], $spec['advancedqueue']);
@@ -119,7 +119,7 @@ function advancedqueue_update_8102() {
 /**
  * Add an index to the processed column.
  */
-function advancedqueue_update_8103() {
+function advancedqueue_update_8103(): void {
   $spec = advancedqueue_schema();
   $schema = Database::getConnection()->schema();
   $schema->addIndex('advancedqueue', 'queue_processed', ['processed'], $spec['advancedqueue']);
@@ -128,7 +128,7 @@ function advancedqueue_update_8103() {
 /**
  * Add fingerprint column and index.
  */
-function advancedqueue_update_8104() {
+function advancedqueue_update_8104(): void {
   $spec = advancedqueue_schema();
   $schema = \Drupal::database()->schema();
   if (!$schema->fieldExists('advancedqueue', 'fingerprint')) {
@@ -140,7 +140,7 @@ function advancedqueue_update_8104() {
 /**
  * Add an index on the "type" column.
  */
-function advancedqueue_update_8105() {
+function advancedqueue_update_8105(): void {
   $spec = advancedqueue_schema();
   $schema = \Drupal::database()->schema();
   if (!$schema->indexExists('advancedqueue', 'type')) {

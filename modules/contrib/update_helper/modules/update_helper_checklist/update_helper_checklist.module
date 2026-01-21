@@ -154,22 +154,9 @@ function update_helper_checklist_toolbar() {
 
   /** @var Drupal\checklistapi\ChecklistapiChecklist $checklist */
   $checklist = checklistapi_checklist_load('update_helper_checklist');
-
-  $items = [];
-  // We are varying our cache by path and by permission.
-  $items['update_helper_checklist'] = [
-    '#cache' => [
-      'keys' => ['toolbar', 'updater_helper'],
-      'contexts' => ['user.permissions'],
-    ],
-  ];
-
-  /** @var \Drupal\checklistapi\Storage\StateStorage $state_storage */
-  $state_storage = \Drupal::service('checklistapi_storage.state');
-
   \Drupal::service('renderer')->addCacheableDependency(
     $items['update_helper_checklist'],
-    $state_storage->setChecklistId($checklist->id)->getSavedProgress()
+    $checklist,
   );
 
   if ($checklist->getPercentComplete() < 100) {

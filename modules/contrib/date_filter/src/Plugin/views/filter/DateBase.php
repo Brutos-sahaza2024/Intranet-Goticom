@@ -6,7 +6,7 @@ namespace Drupal\date_filter\Plugin\views\filter;
 
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Render\Element\RenderElementBase;
+use Drupal\Core\Render\Element\RenderElement;
 use Drupal\views\Plugin\views\display\DisplayPluginBase;
 use Drupal\views\Plugin\views\filter\NumericFilter;
 use Drupal\views\ViewExecutable;
@@ -21,16 +21,22 @@ abstract class DateBase extends NumericFilter {
 
   /**
    * Some datetime fields don't use time at all.
+   *
+   * @var bool
    */
   protected bool $noTime = FALSE;
 
   /**
    * Does this filter use date only? UI setting.
+   *
+   * @var bool
    */
   protected bool $skipTimeUi = TRUE;
 
   /**
    * Data type, date or timestamp.
+   *
+   * @var string
    */
   protected string $dataType;
 
@@ -65,7 +71,6 @@ abstract class DateBase extends NumericFilter {
     $operators = parent::operators();
     // We don't need a regex in a date filter.
     unset($operators['regular_expression']);
-    unset($operators['not_regular_expression']);
 
     return $operators;
   }
@@ -188,10 +193,7 @@ abstract class DateBase extends NumericFilter {
     $filter_input = &$input[$identifier];
     if (
       \is_string($filter_input) ||
-      (
-        \is_array($filter_input) &&
-        \array_key_exists('date', $filter_input)
-      )
+      \array_key_exists('date', $filter_input)
     ) {
       $filter_input = [
         'value' => $filter_input,
@@ -218,10 +220,7 @@ abstract class DateBase extends NumericFilter {
         continue;
       }
 
-      if (
-        \is_array($filter_input) &&
-        !\array_key_exists($value_key, $filter_input)
-      ) {
+      if (!\array_key_exists($value_key, $filter_input)) {
         $filter_input[$value_key] = $this->value[$value_key];
       }
 
@@ -254,7 +253,7 @@ abstract class DateBase extends NumericFilter {
 
       if (!$this->skipTimeUi) {
         $element[$value_key]['#process'][] = [
-          RenderElementBase::class,
+          RenderElement::class,
           'processGroup',
         ];
 
@@ -460,7 +459,7 @@ abstract class DateBase extends NumericFilter {
    *
    * The general rule here is that date-only datetime fields
    * need to ignore the user time zone and treat the input as
-   * it was in the storage time zone. Everything else respects
+   * it was in the starage time zone. Everything else respects
    * time zones.
    */
   abstract protected function getInputTimezone(): string;

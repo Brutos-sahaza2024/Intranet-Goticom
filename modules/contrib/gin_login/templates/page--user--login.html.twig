@@ -75,8 +75,9 @@
   </div>
 
   <div class="user-form-page__wallpaper">
-    <!-- Wallpaper goes here -->    
-      <img src="/intranet/sites/default/files/eberhard-grossgasteiger-v5qZ8VnPamg-unsplash.jpg" alt="" />
-    
+    <!-- Wallpaper goes here -->
+    {% if brand_image %}
+      <img src="{{ brand_image }}" alt="" />
+    {% endif %}
   </div>
 </div>

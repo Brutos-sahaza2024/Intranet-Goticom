@@ -98,12 +98,12 @@ class ShowMoreEventSubscriber implements EventSubscriberInterface {
     // Update header & footer.
     $attachments = $response->getAttachments();
     foreach ($view->header as $header) {
-      $header_render = $header->render();
+      $header_render = $header->render() ?? [];
       $attachments['drupalSettings']['header'] = $attachments['drupalSettings']['header'] ?? '';
       $attachments['drupalSettings']['header'] .= $this->renderer->renderInIsolation($header_render);
     }
     foreach ($view->footer as $footer) {
-      $footer_render = $footer->render();
+      $footer_render = $footer->render() ?? [];
       $attachments['drupalSettings']['footer'] = $attachments['drupalSettings']['footer'] ?? '';
       $attachments['drupalSettings']['footer'] .= $this->renderer->renderInIsolation($footer_render);
     }

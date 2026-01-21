@@ -11,11 +11,6 @@ parameters:
 			path: diff.module
 
 		-
-			message: "#^Method Drupal\\\\Core\\\\Form\\\\FormBuilderInterface\\:\\:getForm\\(\\) invoked with 2 parameters, 1 required\\.$#"
-			count: 1
-			path: src/Controller/NodeRevisionController.php
-
-		-
 			message: "#^Parameter \\#2 \\$left_revision of method Drupal\\\\diff\\\\Controller\\\\PluginRevisionController\\:\\:compareEntityRevisions\\(\\) expects Drupal\\\\Core\\\\Entity\\\\ContentEntityInterface, Drupal\\\\Core\\\\Entity\\\\RevisionableInterface\\|null given\\.$#"
 			count: 1
 			path: src/Controller/NodeRevisionController.php
@@ -29,15 +24,6 @@ parameters:
 			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
 			count: 1
 			path: src/Controller/NodeRevisionController.php
-
-		-
-			message: """
-				#^Call to deprecated method loadRevision\\(\\) of interface Drupal\\\\Core\\\\Entity\\\\EntityStorageInterface\\:
-				in drupal\\:10\\.1\\.0 and is removed from drupal\\:11\\.0\\.0\\. Use
-				\\\\Drupal\\\\Core\\\\Entity\\\\RevisionableStorageInterface\\:\\:loadRevision instead\\.$#
-			"""
-			count: 1
-			path: src/Controller/PluginRevisionController.php
 
 		-
 			message: "#^If condition is always true\\.$#"
@@ -668,15 +654,6 @@ parameters:
 			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
 			count: 1
 			path: src/Plugin/views/field/DiffFrom.php
-
-		-
-			message: """
-				#^Call to deprecated method loadRevision\\(\\) of interface Drupal\\\\Core\\\\Entity\\\\EntityStorageInterface\\:
-				in drupal\\:10\\.1\\.0 and is removed from drupal\\:11\\.0\\.0\\. Use
-				\\\\Drupal\\\\Core\\\\Entity\\\\RevisionableStorageInterface\\:\\:loadRevision instead\\.$#
-			"""
-			count: 1
-			path: src/Plugin/views/field/DiffPluginBase.php
 
 		-
 			message: "#^Construct empty\\(\\) is not allowed\\. Use more strict comparison\\.$#"

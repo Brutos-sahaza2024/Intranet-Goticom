@@ -9,3 +9,8 @@ dependencies:
 
 test_dependencies:
   - paragraphs:paragraphs
+
+# Information added by Drupal.org packaging script on 2024-12-11
+version: '4.0.0-alpha6'
+project: 'conditional_fields'
+datestamp: 1733933535

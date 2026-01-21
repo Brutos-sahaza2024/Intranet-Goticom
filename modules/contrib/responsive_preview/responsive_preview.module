@@ -67,3 +67,13 @@ function responsive_preview_form_alter(&$form, FormStateInterface $form_state, $
 
   $responsivePreviewService->formAlter($form, $form_state, $form_id);
 }
+
+/**
+ * Implements hook_preprocess_html().
+ */
+function responsive_preview_preprocess_html(&$variables): void {
+  /** @var \Drupal\responsive_preview\ResponsivePreview $responsivePreviewService */
+  $responsivePreviewService = \Drupal::service('responsive_preview');
+
+  $responsivePreviewService->preprocessHtml($variables);
+}

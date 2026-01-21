@@ -1,25 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\advancedqueue\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\plugin\PluginType\PluginType;
 
 /**
+ * Tests plugin module integration.
+ *
  * @group advancedqueue
  */
 class PluginModuleIntegrationTest extends KernelTestBase {
 
   /**
-   * Modules to enable.
-   *
-   * @var array
+   * {@inheritdoc}
    */
   protected static $modules = [
     'advancedqueue',
     'system',
     'user',
-    'views',
   ];
 
   /**
@@ -35,7 +36,7 @@ class PluginModuleIntegrationTest extends KernelTestBase {
   /**
    * Tests that the plugin module can be installed and the integration works.
    */
-  public function testPluginModuleIntegration() {
+  public function testPluginModuleIntegration(): void {
     $this->container->get('module_installer')->install(['plugin']);
 
     /** @var \Drupal\plugin\PluginType\PluginTypeManager $plugin_type_manager */

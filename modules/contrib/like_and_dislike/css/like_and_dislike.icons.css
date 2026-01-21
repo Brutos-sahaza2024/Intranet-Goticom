@@ -1,48 +1,55 @@
-/* Container */
-.vote-like a {
-  display: inline-flex;
-  align-items: center;
-  font-size: 22px;
+.vote-like,
+.vote-dislike {
+  display: inline-block;
+}
+
+.vote-like a,
+.vote-like a:link,
+.vote-like a:visited,
+.vote-dislike a,
+.vote-dislike a:link,
+.vote-dislike a:visited {
+  background: url('../images/sprite.png') no-repeat;
+  text-indent: -9999px;
+  display: inline-block;
+  border: 0;
   cursor: pointer;
-  transition: transform 0.2s ease;
+  width: 19px;
+  height: 19px;
 }
 
-/* Disabled state */
-.vote-like a.disable-status {
-  cursor: default;
-  opacity: .5;
+.vote-like a {
+  background-position: 0 0;
 }
 
-/* Icon (Bootstrap icon) */
-.vote-like a i {
-  pointer-events: none;
-  color: #000; /* gris par défaut */
-  transition: 
-    color 0.25s ease,
-    transform 0.25s ease;
+.vote-like a.disable-status,
+.vote-like a.disable-status:hover {
+  background-position: 0 0;
+  cursor: auto;
 }
 
-/* Hover state when NOT voted */
-.vote-like a:not(.voted):hover i {
-  transform: scale(1.25);
-  color: #e74c3c; /* rouge hover */
+.vote-like a.voted {
+  background-position: 0 -29px!important;
 }
 
-/* Voted state : rouge + effet pop */
-.vote-like a.voted i {
-  color: #e74c3c; /* rouge permanent */
-  transform: scale(1.15);
+.vote-like a:hover {
+  background-position: 0 -58px;
 }
 
-/* Petite animation heartbeat */
-@keyframes votedPop {
-  0%   { transform: scale(1); }
-  40%  { transform: scale(1.35); }
-  70%  { transform: scale(1.10); }
-  100% { transform: scale(1.15); }
+.vote-dislike a {
+  background-position: -28px 0;
 }
 
-/* Jouer l’animation uniquement quand ça vient d’être voté */
-.vote-like a.voted.voted-animated i {
-  animation: votedPop 0.35s ease-out;
+.vote-dislike a.disable-status,
+.vote-dislike a.disable-status:hover {
+  background-position: -28px 0;
+  cursor: auto;
+}
+
+.vote-dislike a.voted {
+  background-position: -28px -29px!important;
+}
+
+.vote-dislike a:hover {
+  background-position: -28px -58px;
 }

@@ -74,6 +74,7 @@ class AccessTokenListBuilder extends EntityListBuilder {
     $header = [
       'expire_date' => $this->t('Expire date'),
       'host' => $this->t('Parent entity'),
+      'label' => $this->t('Label'),
     ];
     return $header + parent::buildHeader();
   }
@@ -95,10 +96,16 @@ class AccessTokenListBuilder extends EntityListBuilder {
       ];
     }
 
-    $row['host']['data'] = [
-      '#type' => 'link',
-      '#title' => $entity->getHost()->label(),
-      '#url' => $entity->getHost()->toUrl(),
+    if ($hostEntity = $entity->getHost()) {
+      $row['host']['data'] = [
+        '#type' => 'link',
+        '#title' => $hostEntity->label(),
+        '#url' => $hostEntity->toUrl(),
+      ];
+    }
+
+    $row['label']['data'] = [
+      '#plain_text' => $entity->get('label')->value ? $entity->get('label')->value : '',
     ];
 
     $row['operations']['data'] = $this->buildOperations($entity);
@@ -118,6 +125,21 @@ class AccessTokenListBuilder extends EntityListBuilder {
       ],
     ];
 
+    // Make the link AJAX on list controller pages
+    // only for renew and delete operations.
+    foreach ($build["#links"] as $key => $link) {
+      if ($key === 'renew' || $key === 'delete') {
+        if (isset($build["#links"][$key]['url'])) {
+          $url = &$build["#links"][$key]['url'];
+          $url_query = $url->getOption('query') ?: [];
+          $url_query['handler'] = $this->handlerName;
+          $url = $url->setOption('query', $url_query);
+        }
+
+        $build["#links"][$key]['attributes']['class'][] = 'use-ajax';
+      }
+    }
+
     return $build;
   }
 
@@ -131,25 +153,19 @@ class AccessTokenListBuilder extends EntityListBuilder {
     if ($token->access('delete') && $token->hasLinkTemplate('delete')) {
       $operations['delete'] = [
         'title' => $this->t('Delete'),
+        'url' => $this->ensureDestination($token->toUrl('delete')),
         'weight' => 100,
-        'url' => $this->ensureDestination($token->toUrl('delete', ['query' => ['handler' => $this->handlerName]])),
-        'attributes' => [
-          'class' => ['use-ajax'],
-        ],
       ];
     }
     if ($token->access('renew') && $token->isExpired()) {
       $operations['renew'] = [
         'title' => $this->t('Renew'),
-        'url' => $this->ensureDestination($token->toUrl('renew', ['query' => ['handler' => $this->handlerName]])),
+        'url' => $this->ensureDestination($token->toUrl('renew')),
         'weight' => 50,
-        'attributes' => [
-          'class' => ['use-ajax'],
-        ],
       ];
     }
-    else {
-      $url = $this->accessTokenManager->getAccessTokenUrl($token, $token->getHost()->language());
+    elseif ($hostEntity = $token->getHost()) {
+      $url = $this->accessTokenManager->getAccessTokenUrl($token, $hostEntity->language());
       $operations['copy'] = [
         'title' => $this->t('Copy'),
         'url' => Url::fromUserInput('#'),

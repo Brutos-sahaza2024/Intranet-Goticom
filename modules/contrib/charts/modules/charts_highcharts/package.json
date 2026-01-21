@@ -43,6 +43,10 @@
       "to": "../../../../../libraries/highcharts_data/data.js"
     },
     {
+      "from": "../../../../../../node_modules/highcharts/modules/dumbbell.js",
+      "to": "../../../../../libraries/highcharts_dumbbell/dumbbell.js"
+    },
+    {
       "from": "../../../../../../node_modules/highcharts/modules/export-data.js",
       "to": "../../../../../libraries/highcharts_export-data/export-data.js"
     },

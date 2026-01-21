@@ -46,7 +46,7 @@
         "drupal/core": "^10 || ^11"
     },
     "require-dev": {
-        "jangregor/phpstan-prophecy": "dev-master",
+        "jangregor/phpstan-prophecy": "^1.0",
         "mglaman/phpstan-drupal": "^1.2.10",
         "phpstan/extension-installer": "^1.2",
         "phpstan/phpstan": "^1.11",

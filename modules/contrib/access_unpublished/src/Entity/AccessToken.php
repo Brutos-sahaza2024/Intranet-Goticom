@@ -33,6 +33,7 @@ use Drupal\user\UserInterface;
  *     "list_builder" = "Drupal\access_unpublished\AccessTokenListBuilder",
  *     "entity_form_list_builder" = "Drupal\access_unpublished\EntityFormAccessTokenListBuilder",
  *     "access" = "Drupal\access_unpublished\AccessTokenAccessControlHandler",
+ *     "views_data" = "Drupal\access_unpublished\AccessTokenViewsData",
  *     "route_provider" = {
  *       "html" = "Drupal\access_unpublished\Routing\AccessTokenRouteProvider",
  *     },
@@ -170,6 +171,25 @@ class AccessToken extends ContentEntityBase implements AccessTokenInterface {
       ])
       ->setDisplayOptions('form', [
         'region' => 'hidden',
+      ])
+      ->setDisplayConfigurable('form', FALSE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['label'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Token label'))
+      ->setDescription(t('The access token label.'))
+      ->setSettings([
+        'max_length' => 128,
+        'text_processing' => 0,
+      ])
+      ->setDefaultValue('')
+      ->setDisplayOptions('view', [
+        'label' => 'inline',
+        'type' => 'string',
+        'weight' => -4,
+      ])
+      ->setDisplayOptions('form', [
+        'type' => 'hidden',
       ])
       ->setDisplayConfigurable('form', FALSE)
       ->setDisplayConfigurable('view', TRUE);

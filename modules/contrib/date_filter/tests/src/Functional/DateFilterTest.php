@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\Tests\date_filter\Functional;
 
 use Drupal\Core\Datetime\DateFormatterInterface;
-use Drupal\Core\Session\AccountInterface;
 use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\Tests\node\Traits\NodeCreationTrait;
@@ -40,19 +39,11 @@ final class DateFilterTest extends BrowserTestBase {
   protected $defaultTheme = 'stark';
 
   /**
-   * Request time.
-   */
-  private int $requestTime;
-
-  /**
    * The date formatter service.
+   *
+   * @var \Drupal\Core\Datetime\DateFormatterInterface
    */
   private DateFormatterInterface $dateFormatter;
-
-  /**
-   * Admin user account.
-   */
-  private AccountInterface $adminUser;
 
   /**
    * {@inheritdoc}

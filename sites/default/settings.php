@@ -58,14 +58,6 @@
  * implementations with custom ones.
  */
 
- $config['system.logging']['error_level'] = 'verbose';
-
- error_reporting(E_ALL);
- ini_set('display_errors', TRUE);
- ini_set('display_startup_errors', TRUE);
- 
- $settings['container_yamls'][] = DRUPAL_ROOT . '/sites/default/services.yml';
-
 /**
  * Database settings:
  *
@@ -294,7 +286,7 @@ $databases = [];
  *   $settings['hash_salt'] = file_get_contents('/home/example/salt.txt');
  * @endcode
  */
-$settings['hash_salt'] = 'YbM9Hzq-Tbr0Pb9Fq44_gs-Kcp27e6SFVIKplixnsSJg9r6Xu_5kEPy3bl0K8SWoYM9bKiFuLQ';
+$settings['hash_salt'] = 'HawR9bhCV-CyTxCZuKvYWKA2887l8aulPOL1Q2SCANy6IH4yWfSgtjjCoKweQ2P2N6z1X01xCQ';
 
 /**
  * Deployment identifier.
@@ -781,9 +773,7 @@ $settings['container_yamls'][] = $app_root . '/' . $site_path . '/services.yml';
  *
  * @see https://www.drupal.org/docs/installing-drupal/trusted-host-settings
  */
-#$settings['trusted_host_patterns'] = ['^goticom\.marketica-madagascar\.com$' ];
-
-$base_url = 'https://goticom.marketica-madagascar.com/intranet';
+# $settings['trusted_host_patterns'] = [];
 
 /**
  * The default list of directories that will be ignored by Drupal's file API.
@@ -903,10 +893,10 @@ $settings['migrate_node_migrate_type_classic'] = FALSE;
 #   include $app_root . '/' . $site_path . '/settings.local.php';
 # }
 $databases['default']['default'] = array (
-  'database' => 'pwkmeykc_devs',
-  'username' => 'pwkmeykc_devs',
-  'password' => 'Manao@hoana2024',
-  'prefix' => 'drupal_',
+  'database' => 'local_intranet_goticom',
+  'username' => 'root',
+  'password' => 'root',
+  'prefix' => 'dev',
   'host' => 'localhost',
   'port' => '3306',
   'isolation_level' => 'READ COMMITTED',
@@ -914,5 +904,4 @@ $databases['default']['default'] = array (
   'namespace' => 'Drupal\\mysql\\Driver\\Database\\mysql',
   'autoload' => 'core/modules/mysql/src/Driver/Database/mysql/',
 );
-
-$settings['config_sync_directory'] = 'sites/default/files/config_eTtgznC_8JW1wmYYzAr8dn7skti45Yci-CSG_qQ52-1bPwaA-o75KA0ImYfKSXoLPnsAzEWg1g/sync';
+$settings['config_sync_directory'] = 'sites/default/files/config_seqWABKHa_l55p6t8o7dzWVllv8f0aBgJKelZbe4yzuAxa3Qcmid8F6fp22TA8e4cfava3-VXg/sync';

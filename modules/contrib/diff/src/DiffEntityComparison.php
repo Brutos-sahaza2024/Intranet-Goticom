@@ -5,10 +5,10 @@ namespace Drupal\diff;
 use Drupal\Component\Diff\Diff;
 use Drupal\Component\Plugin\PluginManagerInterface;
 use Drupal\Component\Utility\Xss;
+use Drupal\content_moderation\ModerationInformationInterface;
 use Drupal\Core\Config\ConfigFactory;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\RevisionLogInterface;
-use Drupal\content_moderation\ModerationInformationInterface;
 
 /**
  * Entity comparison service that prepares a diff of a pair of entities.
@@ -321,7 +321,7 @@ class DiffEntityComparison {
               $result[$key] = $build;
               $delta = $show_delta ? '<sub>' . ($entity_key + 1) . '</sub> ' : ' - ';
               $result[$key]['label'] = $field_items->getFieldDefinition()->getLabel() . $delta . $result[$key]['label'];
-            };
+            }
           }
         }
         else {

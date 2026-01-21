@@ -90,7 +90,7 @@ class DiffEntityParser {
             foreach ($this->parseEntity($reference_entity) as $key => $build) {
               $result[$key] = $build;
               $result[$key]['label'] = $field_items->getFieldDefinition()->getLabel() . ' > ' . $result[$key]['label'];
-            };
+            }
           }
         }
         else {

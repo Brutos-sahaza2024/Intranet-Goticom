@@ -60,7 +60,7 @@ class AccessUnpublishedTokenSet extends DataProducerPluginBase implements Contai
     array $configuration,
     $pluginId,
     $pluginDefinition,
-    TokenGetter $tokenGetter
+    TokenGetter $tokenGetter,
   ) {
     parent::__construct($configuration, $pluginId, $pluginDefinition);
     $this->tokenGetter = $tokenGetter;

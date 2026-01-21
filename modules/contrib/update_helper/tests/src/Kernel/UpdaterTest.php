@@ -119,10 +119,6 @@ class UpdaterTest extends KernelTestBase {
     // See \Drupal\KernelTests\Core\File\FileTestBase::setUpFilesystem().
     $public_file_directory = $this->siteDirectory . '/files';
 
-    if (version_compare(\Drupal::VERSION, '10', '<')) {
-      require_once 'core/includes/file.inc';
-    }
-
     mkdir($this->siteDirectory, 0775);
     mkdir($this->siteDirectory . '/files', 0775);
     mkdir($this->siteDirectory . '/files/config/sync', 0775, TRUE);

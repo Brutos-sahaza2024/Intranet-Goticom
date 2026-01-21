@@ -89,7 +89,7 @@ class Twitter extends MediaSourceBase implements MediaSourceFieldConstraintsInte
    * @var array
    */
   public static $validationRegexp = [
-    '@((http|https):){0,1}//(www\.){0,1}twitter\.com/(?<user>[a-z0-9_-]+)/(status(es){0,1})/(?<id>[\d]+)@i' => 'id',
+    '@((http|https):){0,1}//(www\.){0,1}(twitter|x)\.com/(?<user>[a-z0-9_-]+)/(status(es){0,1})/(?<id>[\d]+)@i' => 'id',
   ];
 
   /**
@@ -214,6 +214,14 @@ class Twitter extends MediaSourceBase implements MediaSourceFieldConstraintsInte
         $svg = $this->renderer->renderRoot($thumbnail);
 
         return $this->fileSystem->saveData($svg, $thumbnail_uri, FileSystemInterface::EXISTS_ERROR) ?: parent::getMetadata($media, $attribute_name);
+
+      case 'default_name':
+        $user = $this->getMetadata($media, 'user');
+        $id = $this->getMetadata($media, 'id');
+        if (!empty($user) && !empty($id)) {
+          return $user . ' - ' . $id;
+        }
+        return parent::getMetadata($media, 'default_name');
     }
 
     // If we have auth settings return the other fields.
@@ -279,14 +287,6 @@ class Twitter extends MediaSourceBase implements MediaSourceFieldConstraintsInte
         case 'user_name':
           if (isset($tweet['user']['name'])) {
             return $tweet['user']['name'];
-          }
-          return NULL;
-
-        case 'default_name':
-          $user = $this->getMetadata($media, 'user');
-          $id = $this->getMetadata($media, 'id');
-          if (!empty($user) && !empty($id)) {
-            return $user . ' - ' . $id;
           }
           return NULL;
       }
@@ -485,7 +485,7 @@ class Twitter extends MediaSourceBase implements MediaSourceFieldConstraintsInte
    * {@inheritdoc}
    */
   public function getProviders() {
-    return ['Twitter'];
+    return ['Twitter', 'X'];
   }
 
 }

@@ -19,7 +19,6 @@ package: Core
 version: VERSION
 libraries:
   - olivero/global-styling
-  - olivero/fontawesome
 regions:
   header: Header
   primary_menu: Primary menu

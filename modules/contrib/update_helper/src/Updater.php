@@ -275,7 +275,7 @@ class Updater implements UpdaterInterface {
           $this->logWarning($this->t('Unable to enable @module.', ['@module' => $module]));
         }
       }
-      catch (MissingDependencyException $e) {
+      catch (MissingDependencyException) {
         $this->logWarning($this->t('Unable to enable @module because of missing dependencies.', ['@module' => $module]));
       }
     }
@@ -297,7 +297,7 @@ class Updater implements UpdaterInterface {
           $this->logWarning($this->t('Unable to enable @theme.', ['@theme' => $theme]));
         }
       }
-      catch (MissingDependencyException $e) {
+      catch (MissingDependencyException) {
         $this->logWarning($this->t('Unable to enable @theme because of missing dependencies.', ['@theme' => $theme]));
       }
     }

@@ -203,7 +203,7 @@ class TokenTest extends KernelTestBase {
     $token5 = AccessToken::create([
       'entity_type' => 'entity_test_mulrevpub',
       'entity_id' => $entity1->id(),
-      'value' => 'iDontExpire',
+      'value' => 'iDoNotExpire',
       'expire' => -1,
     ]);
     $token5->save();
@@ -242,6 +242,26 @@ class TokenTest extends KernelTestBase {
     $this->assertContains($token3->uuid(), $uuids);
     $this->assertNotContains($token4->uuid(), $uuids);
     $this->assertNotContains($token5->uuid(), $uuids);
+  }
+
+  /**
+   * Tests that the label field is correctly handled.
+   */
+  public function testLabelField() {
+    $entity1 = EntityTestMulRevPub::create([
+      'title' => 'Foo',
+      'status' => 0,
+    ]);
+
+    $token = AccessToken::create([
+      'entity_type' => 'entity_test_mulrevpub',
+      'entity_id' => $entity1->id(),
+      'label' => 'My test token',
+    ]);
+    $token->save();
+
+    $loaded_token = AccessToken::load($token->id());
+    $this->assertEquals('My test token', $loaded_token->get('label')->value);
   }
 
 }

@@ -15,5 +15,5 @@ use Drupal\Core\Routing\RouteMatchInterface;
  */
 #[LegacyHook]
 function charts_blocks_help($route_name, RouteMatchInterface $route_match) {
-  return \Drupal::service('charts_blocks.hooks')->help();
+  return \Drupal::service('charts_blocks.hooks')->help($route_name, $route_match);
 }

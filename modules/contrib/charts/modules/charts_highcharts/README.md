@@ -225,6 +225,24 @@ file as follows.
         {
             "type": "package",
             "package": {
+                "name": "highcharts/dumbbell",
+                "version": "12.4.0",
+                "type": "drupal-library",
+                "extra": {
+                    "installer-name": "highcharts_dumbbell"
+                },
+                "dist": {
+                    "url": "https://code.highcharts.com/12.4.0/modules/dumbbell.js",
+                    "type": "file"
+                },
+                "require": {
+                    "composer/installers": "^1.0 || ^2.0"
+                }
+            }
+        },
+        {
+            "type": "package",
+            "package": {
                 "name": "highcharts/high-contrast-light",
                 "version": "12.4.0",
                 "type": "drupal-library",
@@ -300,6 +318,7 @@ highcharts/more:12.4.0 highcharts/exporting:12.4.0
 highcharts/export-data:12.4.0 highcharts/accessibility:12.4.0
 highcharts/3d:12.4.0 highcharts/annotations:12.4.0 highcharts/boost:12.4.0
 highcharts/coloraxis:12.4.0 highcharts/data:12.4.0
-highcharts/high-contrast-light:12.4.0 highcharts/pattern-fill:12.4.0
-highcharts/no-data-to-display:12.4.0 highcharts/solid-gauge:12.4.0`
+highcharts/dumbbell:12.4.0 highcharts/high-contrast-light:12.4.0
+highcharts/pattern-fill:12.4.0 highcharts/no-data-to-display:12.4.0
+highcharts/solid-gauge:12.4.0`
 - you should find that new directories have been created under "/libraries"

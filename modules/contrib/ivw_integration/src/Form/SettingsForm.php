@@ -207,7 +207,7 @@ class SettingsForm extends ConfigFormBase {
       ],
       '#title' => $this->t('Frabo control'),
       '#required' => TRUE,
-      '#default_value' => $frabo_default ? $frabo_default : 'in',
+      '#default_value' => $frabo_default ?: 'in',
     ];
 
     $form['default_values']['frabo_overridable'] = [
@@ -225,7 +225,7 @@ class SettingsForm extends ConfigFormBase {
       ],
       '#title' => $this->t('Frabo mobile control'),
       '#required' => TRUE,
-      '#default_value' => $mobile_frabo_default ? $mobile_frabo_default : 'mo',
+      '#default_value' => $mobile_frabo_default ?: 'mo',
     ];
 
     $form['default_values']['frabo_mobile_overridable'] = [

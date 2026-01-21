@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\advancedqueue\Kernel;
 
 use Drupal\advancedqueue\Entity\Queue;
@@ -22,9 +24,7 @@ class DuplicatesUnsupportedBackendTest extends KernelTestBase {
   protected $queue;
 
   /**
-   * Modules to enable.
-   *
-   * @var array
+   * {@inheritdoc}
    */
   protected static $modules = [
     'advancedqueue',
@@ -50,7 +50,7 @@ class DuplicatesUnsupportedBackendTest extends KernelTestBase {
   /**
    * Tests that a job that avoids duplicates cannot be queued.
    */
-  public function testAvoidDuplicates() {
+  public function testAvoidDuplicates(): void {
     // A job that does not avoid duplicates can be queued.
     $job = Job::create('simple', ['test' => '1']);
     $this->queue->enqueueJob($job);

@@ -11,7 +11,7 @@ use Drupal\KernelTests\KernelTestBase;
  *
  * @group update_helper
  *
- * @covers \Drupal\update_helper\ReversibleConfigDifferTest
+ * @covers \Drupal\update_helper\ReversibleConfigDiffer
  */
 class ReversibleConfigDifferTest extends KernelTestBase {
 

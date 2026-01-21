@@ -33,6 +33,7 @@
         "drupal/tour": "^2.0"
     },
     "conflict": {
+        "drupal/checklistapi": "<2.1.7",
         "drush/drush": "<12.0"
     },
     "extra": {

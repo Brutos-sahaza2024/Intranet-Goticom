@@ -244,7 +244,7 @@ class FieldsSettingsForm extends ConfigFormBase {
         '#default_value' => $display_options,
         '#ajax' => [
           'callback' => [$this, 'multiStepAjax'],
-          'method' => 'replace',
+          'method' => 'replaceWith',
           'wrapper' => 'field-display-overview-wrapper',
           'effect' => 'fade',
         ],

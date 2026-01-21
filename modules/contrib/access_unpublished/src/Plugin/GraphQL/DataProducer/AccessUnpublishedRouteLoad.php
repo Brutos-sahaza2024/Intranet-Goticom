@@ -67,13 +67,13 @@ class AccessUnpublishedRouteLoad extends RouteLoad {
    */
   public function resolveUnpublished($path, $token, RefinableCacheableDependencyInterface $metadata) {
     $this->tokenGetter->setToken($token);
-    return parent::resolve($path, $metadata);
+    return parent::resolve($path, NULL, $metadata);
   }
 
   /**
    * {@inheritdoc}
    */
-  public function resolveField(FieldContext $field) {
+  public function resolveField(FieldContext $field): mixed {
     $context = $this->getContextValues();
     return call_user_func_array(
       [$this, 'resolveUnpublished'],

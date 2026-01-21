@@ -6,6 +6,7 @@ use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Entity\RevisionableStorageInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Url;
@@ -127,6 +128,10 @@ class PluginRevisionController extends ControllerBase {
 
     $entity_type_id = $entity->getEntityTypeId();
     $storage = $this->entityTypeManager()->getStorage($entity_type_id);
+    if (!$storage instanceof RevisionableStorageInterface) {
+      return [];
+    }
+
     // Get language from the entity context.
     $langcode = $entity->language()->getId();
 

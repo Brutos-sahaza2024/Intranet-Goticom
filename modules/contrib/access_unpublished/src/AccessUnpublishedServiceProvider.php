@@ -19,8 +19,7 @@ class AccessUnpublishedServiceProvider extends ServiceProviderBase {
     if ($container->hasDefinition('access_check.latest_revision')) {
       $container->register('access_unpublished.access_check.latest_revision', LatestRevisionCheck::class)
         ->setDecoratedService('access_check.latest_revision')
-        ->addArgument(new Reference('access_unpublished.access_check.latest_revision.inner'))
-        ->addTag('access_check', ['applies_to' => '_content_moderation_latest_version']);
+        ->addArgument(new Reference('access_unpublished.access_check.latest_revision.inner'));
     }
   }
 

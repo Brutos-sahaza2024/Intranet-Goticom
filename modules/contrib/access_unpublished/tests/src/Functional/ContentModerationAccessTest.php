@@ -22,7 +22,7 @@ class ContentModerationAccessTest extends BrowserTestBase {
   /**
    * {@inheritdoc}
    */
-  protected $defaultTheme = 'classy';
+  protected $defaultTheme = 'stark';
 
   /**
    * {@inheritdoc}
@@ -109,6 +109,34 @@ class ContentModerationAccessTest extends BrowserTestBase {
     // Verify that the entity is not accessible.
     $this->drupalGet($this->entity->toUrl('latest-version'), ['query' => ['auHash' => 'iAmValid']]);
     $assert_session->statusCodeEquals(403);
+  }
+
+  /**
+   * Tests that tokens are cleaned up on publish when the setting is enabled.
+   */
+  public function testCleanupTokensOnPublish() {
+    $config = \Drupal::configFactory()->getEditable('access_unpublished.settings');
+    $config->set('cleanup_tokens_on_publish', TRUE);
+    $config->save();
+
+    // Create a token for the entity.
+    $validToken = AccessToken::create([
+      'entity_type' => 'node',
+      'entity_id' => $this->entity->id(),
+      'value' => 'iAmValid',
+      'expire' => \Drupal::time()->getRequestTime() + 10000,
+    ]);
+    $validToken->save();
+
+    // Verify that the token exists.
+    $this->assertNotNull(AccessToken::load($validToken->id()), 'Token exists before publishing.');
+
+    // Publish the entity.
+    $this->entity->set('moderation_state', 'published');
+    $this->entity->save();
+
+    // Verify that the token has been deleted.
+    $this->assertNull(AccessToken::load($validToken->id()), 'Token was deleted after publishing.');
   }
 
 }

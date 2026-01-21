@@ -6,6 +6,7 @@ use Drupal\Component\Serialization\Json;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\RevisionableInterface;
+use Drupal\Core\Entity\RevisionableStorageInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\TypedData\TranslatableInterface;
 use Drupal\views\Plugin\views\field\FieldPluginBase;
@@ -155,6 +156,10 @@ class DiffPluginBase extends FieldPluginBase {
 
     // Load the entity or a specific revision depending on the given key.
     $storage = $this->entityTypeManager->getStorage($this->getEntityType());
+    if (!$storage instanceof RevisionableStorageInterface) {
+      throw new \UnexpectedValueException('Entity not revisionable');
+    }
+
     $entity = $revision_id ? $storage->loadRevision($revision_id) : $storage->load($id);
 
     if (empty($entity)) {

@@ -21,7 +21,7 @@ class AccessUnpublishedTest extends WebDriverTestBase {
   /**
    * {@inheritdoc}
    */
-  protected $defaultTheme = 'classy';
+  protected $defaultTheme = 'stark';
 
   /**
    * {@inheritdoc}
@@ -85,7 +85,7 @@ class AccessUnpublishedTest extends WebDriverTestBase {
    */
   public function testAccessUnpublished() {
 
-    // Edit node and generate access unpubplished token.
+    // Edit node and generate access unpublished token.
     $this->drupalGet($this->entity->toUrl('edit-form'));
 
     $page = $this->getSession()->getPage();
@@ -115,7 +115,7 @@ class AccessUnpublishedTest extends WebDriverTestBase {
     $this->drupalGet($this->entity->toUrl('edit-form'));
     $page->clickLink('Temporary unpublished access');
     $page->find('css', '[data-drupal-selector="access-token-list"] li.dropbutton-toggle > button')->click();
-    $page->find('css', '[data-drupal-selector="access-token-list"] li.delete > a')->click();
+    $page->find('css', '[data-drupal-selector="access-token-list"]')->clickLink('Delete');
     $this->assertSession()->assertWaitOnAjaxRequest();
 
     // Log-Out and check that URL with token doesn't work anymore.

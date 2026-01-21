@@ -8,7 +8,6 @@ use Drupal\Core\Ajax\SettingsCommand;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Path\CurrentPathStack;
 use Drupal\Core\Routing\AdminContext;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountProxyInterface;
@@ -18,69 +17,39 @@ use Drupal\node\NodeForm;
 use Drupal\node\NodeInterface;
 use Drupal\node\NodeTypeInterface;
 use Drupal\responsive_preview\Entity\Device;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * Responsive preview service.
  */
 class ResponsivePreview {
 
+  const RESPONSIVE_PREVIEW_QUERY_PARAMETER = 'responsive_preview';
+  const RESPONSIVE_PREVIEW_ENABLED = 'enabled';
+
   use StringTranslationTrait;
-
-  /**
-   * Admin context service.
-   *
-   * @var \Drupal\Core\Routing\AdminContext
-   */
-  protected $routerAdminContext;
-
-  /**
-   * The current path.
-   *
-   * @var \Drupal\Core\Path\CurrentPathStack
-   */
-  protected $currentPathStack;
-
-  /**
-   * The route match service.
-   *
-   * @var \Drupal\Core\Routing\RouteMatchInterface
-   */
-  protected $routeMatch;
-
-  /**
-   * The entity type manager.
-   *
-   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
-   */
-  protected $entityTypeManager;
-
-  /**
-   * The current user.
-   *
-   * @var \Drupal\Core\Session\AccountProxyInterface
-   */
-  protected $currentUser;
 
   /**
    * ResponsivePreview constructor.
    *
-   * @param \Drupal\Core\Routing\AdminContext $adminContext
+   * @param \Drupal\Core\Routing\AdminContext $routerAdminContext
    *   Admin context service.
-   * @param \Drupal\Core\Path\CurrentPathStack $currentPathStack
-   *   CurrentPathStack service to get the path.
    * @param \Drupal\Core\Routing\RouteMatchInterface $routeMatch
    *   The route match service.
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
    *   The entity type manager.
    * @param \Drupal\Core\Session\AccountProxyInterface $currentUser
    *   The current user.
+   * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
+   *   The request stack.
    */
-  public function __construct(AdminContext $adminContext, CurrentPathStack $currentPathStack, RouteMatchInterface $routeMatch, EntityTypeManagerInterface $entityTypeManager, AccountProxyInterface $currentUser) {
-    $this->routerAdminContext = $adminContext;
-    $this->currentPathStack = $currentPathStack;
-    $this->routeMatch = $routeMatch;
-    $this->entityTypeManager = $entityTypeManager;
-    $this->currentUser = $currentUser;
+  public function __construct(
+    protected AdminContext $routerAdminContext,
+    protected RouteMatchInterface $routeMatch,
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected AccountProxyInterface $currentUser,
+    protected RequestStack $requestStack
+  ) {
   }
 
   /**
@@ -88,12 +57,14 @@ class ResponsivePreview {
    */
   public function getPreviewUrl() {
     // Determine if responsive preview should be available for this node type.
+    $url = NULL;
+
     if ($this->routeMatch->getRouteName() === 'node.add') {
       $node_type = $this->routeMatch->getParameter('node_type');
       if ($node_type && !$this->previewEnabled($node_type)) {
         return NULL;
       }
-      return '/';
+      $url = Url::fromRoute('<front>');
     }
     elseif ($form = $this->routeMatch->getRouteObject()->getDefault("_entity_form")) {
       $entity_type_id = current(explode('.', $form));
@@ -105,13 +76,37 @@ class ResponsivePreview {
         return NULL;
       }
       if ($entity->hasLinkTemplate('canonical')) {
-        return $entity->toUrl()->toString();
+        $url = $entity->toUrl();
       }
     }
+
     if (!$this->routerAdminContext->isAdminRoute()) {
-      return $this->currentPathStack->getPath();
+      $url = Url::fromRouteMatch($this->routeMatch);
     }
-    return NULL;
+
+    return ($url instanceof Url)
+      ? static::preparePreviewUrl($url)
+      : NULL;
+  }
+
+  /**
+   * Prepares the preview URL to format it as expected.
+   *
+   * @param \Drupal\Core\Url $url
+   *   The URL object.
+   *
+   * @return string
+   *   The preview URL in string format with the proper format.
+   */
+  protected static function preparePreviewUrl(Url $url): string {
+    $url_options = [
+      'query' => [
+        static::RESPONSIVE_PREVIEW_QUERY_PARAMETER => static::RESPONSIVE_PREVIEW_ENABLED,
+      ],
+      'absolute' => TRUE
+    ];
+
+    return $url->mergeOptions($url_options)->toString();
   }
 
   /**
@@ -280,7 +275,7 @@ class ResponsivePreview {
         new SettingsCommand(
           [
             'responsive_preview' => [
-              'url' => ltrim($redirectUrl->toString(), '/'),
+              'url' => static::preparePreviewUrl($redirectUrl),
             ],
           ],
           TRUE
@@ -353,7 +348,7 @@ class ResponsivePreview {
           'library' => ['responsive_preview/drupal.responsive-preview'],
           'drupalSettings' => [
             'responsive_preview' => [
-              'url' => ltrim($url, '/'),
+              'url' => $url,
             ],
           ],
         ],
@@ -361,6 +356,21 @@ class ResponsivePreview {
     }
 
     return $items;
+  }
+
+  /**
+   * Implements hook_preprocess_html().
+   */
+  public function preprocessHtml(array &$variables): void {
+    // Remove the admin toolbar/navigation when in same page preview mode.
+    if ($this->currentUser->hasPermission('access responsive preview') &&
+     $this->requestStack->getCurrentRequest()->query->get(static::RESPONSIVE_PREVIEW_QUERY_PARAMETER) === static::RESPONSIVE_PREVIEW_ENABLED
+    ) {
+      unset($variables['page_top']['toolbar'], $variables['page_top']['navigation'], $variables['page_top']['top_bar']);
+      // @todo Needs additional cleanup to remove toolbar related classes on body.
+      // Remove contextual links.
+      $variables['page']['#attached']['library'] = array_values(array_diff($variables['page']['#attached']['library'], ['contextual/drupal.contextual-links']));
+    }
   }
 
 }
