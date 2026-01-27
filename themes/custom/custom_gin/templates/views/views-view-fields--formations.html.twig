@@ -1,0 +1,81 @@
+{#
+/**
+ * Template for Evenement block items
+ * views-view-fields--evenement--block.html.twig
+ */
+#}
+
+<article class="formations-card">
+  <div class="blog-item__meta">
+    <span class="blog-item__date">
+      {{ fields.field_start_date.content }}
+    </span>
+    {#<span class="blog-item__date">
+      {{ fields.field_end_date.content }}
+    </span>#}
+  </div>
+  <h3 class="blog-item__title">
+    {{ fields.title.content }}
+  </h3>
+
+  <div class="blog-item__excerpt body">
+    {{ fields.body.content }}
+  </div>
+
+  <span class="blog-item__date">
+    <span class="label_item">
+      <i class="bi bi-geo-alt"></i>
+      {{ 'Location:'|t }}
+    </span>
+    {{ fields.field_place_name.content }}
+  </span>
+  {#
+  {% if fields.field_teaser_media is defined %}
+  <div class="event-card__image">
+    {{ fields.field_teaser_media.content }}
+  </div>
+  {% endif %}
+
+  <div class="event-card__content">
+
+    <div class="event-card__meta">
+      {% if fields.field_categorie is defined %}
+      <span class="event-card__category">
+        {{ fields.field_categorie.content }}
+      </span>
+      {% endif %}
+
+      <span class="event-card__date">
+        {{ fields.field_start_date.content }}
+      </span>
+    </div>
+
+    <h3 class="event-card__title">
+      {{ fields.title.content }}
+    </h3>
+
+    {% if fields.body is defined %}
+    <div class="event-card__excerpt">
+      {{ fields.body.content }}
+    </div>
+    {% endif %}
+
+    <div class="event-card__footer">
+
+      {% if fields.like_and_dislike is defined %}
+      <span class="event-card__likes">
+        {{ fields.like_and_dislike.content }}
+      </span>
+      {% endif %}
+
+      {% if fields.comment_count is defined %}
+      <span class="event-card__comments">
+        <i class="bi bi-chat-right-text-fill"></i>
+        {{ fields.comment_count.content }}
+      </span>
+      {% endif %}
+
+    </div>
+
+  </div>#}
+</article>
