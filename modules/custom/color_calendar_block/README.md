@@ -1,6 +1,6 @@
 ## INTRODUCTION
 
-The Event calendar module is a DESCRIBE_THE_MODULE_HERE.
+The Color calendar block module is a DESCRIBE_THE_MODULE_HERE.
 
 The primary use case for this module is:
 
