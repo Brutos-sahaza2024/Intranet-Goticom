@@ -204,7 +204,103 @@ h1.page-title{
  * Calendrier accueil
  * ========================================
 */
+.block-event-calendar.block-event-calendar-block {
+  margin-bottom: 30px;
+  background: #fff;
+  border-radius: 15px;
+}
+#event-calendar.fc .fc-button .fc-icon {
+  font-size: 14px;
+}
 
+#event-calendar table tbody tr {
+  border: none !important;
+  background: transparent !important;
+}
+ /*
+.fc .fc-scrollgrid {
+ padding: 0 1.5rem 1.5rem;
+}
+*/
+.fc-col-header-cell,
+.fc-scrollgrid  {
+  border: none !important;
+}
+.fc .fc-toolbar.fc-header-toolbar {
+  /*padding: 1.5rem 1.5rem 0;*/
+  margin: 0;
+}
+
+.fc .fc-toolbar.fc-header-toolbar .fc-toolbar-chunk .fc-button.fc-button-primary {
+  padding: 5px !important;
+}
+
+.fc .fc-toolbar.fc-header-toolbar .fc-toolbar-chunk .fc-button.fc-button-primary:focus {
+  box-shadow: none !important;
+}
+
+
+.fc .fc-toolbar.fc-header-toolbar .fc-toolbar-title {
+  text-transform: capitalize;
+  font-size: 14px;
+}
+
+.fc-scrollgrid {
+  margin: 0;
+}
+
+.fc-scrollgrid-sync-table table tbody tr,
+.fc-theme-standard td,
+.fc-theme-standard th {
+  border: none !important;
+}
+
+.fc .fc-daygrid-day-number {
+  padding: 5px 10px !important;
+  font-size: 12px;
+}
+
+.fc .fc-daygrid-body-natural .fc-daygrid-day-events {
+  display: none;
+}
+
+/*.fc-daygrid-day-events {
+    display: none !important;
+}*/
+
+.fc .fc-non-business {
+  background: transparent !important;
+}
+.fc-liquid-hack td, .fc-liquid-hack th {
+  border: none !important;
+}
+.fc-daygrid-day-frame {
+  margin: 5px;
+}
+
+.fc-daygrid-day-frame._active {
+  background: var(--main-bg-title);
+  border-radius: 5px;
+  color: var(--color-white);
+  cursor: pointer;
+}
+
+.fc-daygrid-day-frame._active a.fc-daygrid-day-number {
+  color: var(--color-white);
+}
+
+.fc-daygrid-day-frame._active .fc-daygrid-day-events {
+  transform: translate3d(0,6px,0);
+  transition: all .1s ease-in-out;
+}
+
+.fc-daygrid-day-frame._active:hover .fc-daygrid-day-events {
+  display: block;
+  position: absolute;
+  top: 30px;
+  z-index: 999;
+  width: 100%;
+}
 /*
  * ========================================
  * Fin Calendrier accueil
@@ -2183,20 +2279,28 @@ div:has(> .user-acc-info) {
 
 .sondage-item .sondage-actions a,
 .more-link a,
-#block-gin-custom-creerunnouveausondage .field--name-field-lien a {
+#load-previous-messages-button-wrapper a,
+#block-gin-custom-creerunnouveausondage .field--name-field-lien a,
+#block-gin-custom-privatemessageactions a {
   padding: 3px 16px;
 }
 
 .sondage-item .sondage-actions a,
 .more-link a,
 #block-gin-custom-creerunnouveausondage .field--name-field-lien a,
-.button.js-form-submit.form-submit
+.button.js-form-submit.form-submit,
+#load-previous-messages-button-wrapper a,
+#block-gin-custom-privatemessageactions a
 {
     border: 1px solid var(--gin-color-primary) !important;
     border-radius: 50px;
     transition: all .3s;
 }
 
+#load-previous-messages-button-wrapper {
+  display: flex;
+  justify-content: center
+}
 
 .sondage-item .sondage-actions a:focus,
 .more-link a:focus,
@@ -2224,6 +2328,38 @@ div:has(> .user-acc-info) {
  * Sondage
  * ========================================
 */
+.node--type-webform.node--view-mode-full form > fieldset.form-item,
+.node--type-webform.node--view-mode-full form > div.form-item {
+  margin-block-start: 0;
+  box-shadow: var(--gin-shadow-l1);
+  border-radius: var(--gin-border-l);
+  width: 100%;
+  background: var(--gin-bg-layer);
+  border: 1px solid var(--gin-border-color-layer);
+  box-sizing: border-box;
+  padding: var(--gin-spacing-l);
+}
+
+.node--type-webform.node--view-mode-full form > div.form-item div.layer-wrapper.gin-layer-wrapper {
+  margin-block-start: 0;
+  box-shadow: none;
+  border-radius: 0
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-sizing: none;
+}
+
+.node--type-webform.node--view-mode-full form > div.form-item div.gin-layer-wrapper {
+  padding:0;
+}
+
+@media (min-width: 61em) {
+    .gin-layer-wrapper {
+        padding: 0;
+    }
+}
+
 .sondage-item {
     border: 1px solid #ddd;
     padding: 16px;
@@ -3005,3 +3141,363 @@ display: block;
  * Fin Liste des lettres (formulaire de filtrage membre)
  * ========================================
 */
+
+
+/*
+ * ========================================
+ * Private messsage style
+ * ========================================
+*/
+.path-private-messages main .region.region-content {
+  display: flex;
+  flex-direction: row;
+  gap: 20px
+}
+
+#block-gin-custom-boitedereceptiondeprivatemessage {
+  width: 30%;
+}
+
+#block-gin-custom-content {
+   width: 100%  
+}
+
+/* ===============================
+   VARIABLES
+================================ */
+:root {
+  --pm-bg: #f5f7fb;
+  --pm-bubble-self: #0b5fff;
+  --pm-bubble-other: #ffffff;
+  --pm-text-dark: #1f2937;
+  --pm-text-light: #6b7280;
+  --pm-border: #e5e7eb;
+  --pm-radius: 18px;
+}
+
+/* ===============================
+   CONTAINER GENERAL
+================================ */
+#private-message-page {
+  background: var(--pm-bg);
+  padding: 1rem;
+  border-radius: 12px;
+}
+
+/* ===============================
+   INBOX (LISTE DES THREADS)
+================================ */
+.private-message-thread-inbox {
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 1px solid var(--pm-border);
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.private-message-thread-inbox:hover {
+  background: #f9fafb;
+  box-shadow: 0 4px 12px rgba(0,0,0,.06);
+}
+
+.private-message-thread-inbox.unread-thread {
+  border-left: 4px solid var(--pm-bubble-self);
+}
+
+#block-gin-custom-content .private-message-recipients {
+  font-weight: 600;
+  color: var(--pm-text-dark);
+  margin-bottom: 4px;
+}
+
+#block-gin-custom-content .private-message-wrapper .field__item .block-unblock {
+  display: none
+}
+
+#block-gin-custom-content .private-message-recipients > article.profile {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+#block-gin-custom-content .private-message-recipients > span {
+  display: none;
+}
+
+/* Container principal */
+#block-gin-custom-content .private-message-recipients {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+}
+
+/* Masquer "You," */
+#block-gin-custom-content .private-message-recipients > span {
+  display: none;
+}
+
+/* Profil */
+#block-gin-custom-content .private-message-recipients > article.profile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+}
+
+/* Username */
+#block-gin-custom-content .private-message-recipients .username {
+  margin: 0;
+  font-weight: 600;
+  color: #1f2937;
+  position: relative;
+  padding-left: 26px;
+}
+
+/* Icône utilisateur */
+#block-gin-custom-content .private-message-recipients .username::before {
+  content: "\f4da"; /* bi-person-circle */
+  font-family: "Bootstrap-icons";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 18px;
+  color: var(--gin-color-primary);
+}
+
+/* Lien username */
+#block-gin-custom-content .private-message-recipients .username a {
+  text-decoration: none;
+  color: inherit;
+}
+
+#block-gin-custom-content .private-message-recipients .username a:hover {
+  text-decoration: underline;
+}
+
+/* Bouton block */
+#block-gin-custom-content .block-unblock a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+/* Icône block */
+#block-gin-custom-content .block-unblock a::before {
+  content: "\f623"; /* bi-slash-circle */
+  font-family: "Bootstrap-icons";
+  font-size: 14px;
+}
+
+/* Hover block */
+#block-gin-custom-content .block-unblock a:hover {
+  background: #fecaca;
+  color: #991b1b;
+}
+
+/* ===============================
+   THREAD MESSAGES
+================================ */
+.private-message-thread-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 1rem 0;
+}
+
+/* Wrapper message */
+.private-message-wrapper {
+  display: flex;
+}
+
+/* ===============================
+   MESSAGE COMMUN
+================================ */
+#block-gin-custom-content .private-message {
+  width: 40%;
+  position: relative;
+}
+
+#private-message-page .private-message-thread-full .field--name-private-messages .private-message {
+   border: none  
+}
+
+#block-gin-custom-content .message-content {
+    padding: 12px 14px;
+    border-radius: var(--pm-radius);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* Texte */
+.private-message .field--name-message p {
+  margin: 0;
+}
+
+/* Date */
+.private-message .datetime {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--pm-text-light);
+  margin-bottom: 6px;
+}
+
+/* Cache labels inutiles */
+.private-message .field__label {
+  display: none;
+}
+
+/* ===============================
+   MESSAGE AUTRE (GAUCHE)
+================================ */
+#block-gin-custom-content .private-message-author-other .message-content {
+  background: var(--pm-bubble-other);
+  border: 1px solid var(--pm-border);
+  color: var(--pm-text-dark);
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+
+/* ===============================
+   MESSAGE SOI (DROITE)
+================================ */
+#block-gin-custom-boitedereceptiondeprivatemessage.block-private-message-inbox-block .private-message-thread {
+  border: solid #d7d7d7 1px;
+}
+
+#block-gin-custom-boitedereceptiondeprivatemessage.block-private-message-inbox-block .active-thread {
+  border: solid var(--gin-color-primary) 1px;
+}
+
+.private_message_thread_clear_history_link_wrapper a {
+  font-size: 12px;
+  color: #6b7280;
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  transition: all 0.2s ease;
+}
+
+#block-gin-custom-content div.private_message_thread_clear_history_link_wrapper {
+  margin-bottom: 10px 
+}
+.private_message_thread_clear_history_link_wrapper a:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+} 
+
+#block-gin-custom-content .private-message-author-self  .message-content{
+  background: #9da3ae;
+  color: #fff;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+#block-gin-custom-content .private-message-author-self .datetime {
+  color: rgb(255, 255, 255);;
+}
+
+/* ===============================
+   ALIGNEMENT GAUCHE / DROITE
+================================ */
+.private-message-wrapper:has(.private-message-author-self) {
+  justify-content: flex-end;
+}
+
+.private-message-wrapper:has(.private-message-author-other) {
+  justify-content: flex-start;
+}
+
+#block-gin-custom-boitedereceptiondeprivatemessage .unread-thread {
+  border-left: 2px solid var(--gin-color-primary) !important;
+  background: #f3f8ff;
+}
+
+/* ===============================
+   SCROLL PROPRE
+================================ */
+.private-message-thread-full {
+  max-height: calc(100vh - 260px);
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.private-message-thread-full::-webkit-scrollbar {
+  width: 6px;
+}
+
+.private-message-thread-full::-webkit-scrollbar-thumb {
+  background: #c7cbd1;
+  border-radius: 6px;
+}
+
+#private-message-page .private-message-thread-full .field--name-private-messages #load-previous-messages-button-wrapper {
+  border: none;
+}
+
+.block-private-message-inbox-block .private-message-thread:hover {
+  background-color: #f0f0f0;
+}
+
+.block-private-message-inbox-block .{
+  border-left: 4px solid var(--gin-color-primary);
+}
+
+#block-gin-custom-privatemessageactions {
+   display: flex;
+   gap: 10px;
+   flex-direction: row;
+}
+
+#private-message-page #private-message-thread-dimmer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  margin-left: -24px;
+
+  background: transparent;
+  border: 5px solid #e0e0e0;
+  border-top-color: var(--gin-color-primary); /* bootstrap blue */
+  border-radius: 50%;
+
+  animation: pm-spin 0.9s linear infinite;
+  display: none;
+  z-index: 999;
+}
+
+@keyframes pm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/*
+ * ========================================
+ * Fin Private messsage style
+ * ========================================
+*/
+/*
+ * ========================================
+ * Barre d'outils locale & contextuelle
+ * ========================================
+*/
+.local-tasks-toolbar-tab, .contextual-toolbar-tab {
+  display: none !important;
+}

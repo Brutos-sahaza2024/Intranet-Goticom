@@ -72,24 +72,31 @@
   }
 
   .social-links {
-  display: flex;
-  gap: 15px;
-}
+    display: flex;
+    gap: 15px;
+  }
 
-.social-link {
-  font-size: 24px;
-  color: #005ca9;
-  transition: transform 0.2s ease, color 0.2s ease;
-}
+  .social-link {
+    font-size: 24px;
+    color: #005ca9;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
 
-.social-link:hover {
-  transform: scale(1.1);
-}
+  .social-link:hover {
+    transform: scale(1.1);
+  }
 
-.social-link.facebook { color: #1877f2; }
-.social-link.linkedin { color: #0a66c2; }
-.social-link.instagram { color: #e4405f; }
+  .social-link.facebook {
+    color: #1877f2;
+  }
 
+  .social-link.linkedin {
+    color: #0a66c2;
+  }
+
+  .social-link.instagram {
+    color: #e4405f;
+  }
 </style>
 
 <article{{ attributes.addClass('user-profile') }}>
@@ -115,8 +122,12 @@
           {{ user.mail.value }}
         </p>
 
+        <p>
+          {{ content.private_message_link }}
+        </p>
+
         <p class="user-profile__member_for">
-            {{ content.member_for }}
+          {{ content.member_for }}
         </p>
       </div>
     </aside>

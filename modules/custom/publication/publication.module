@@ -273,3 +273,41 @@ function publication_entity_delete(\Drupal\Core\Entity\EntityInterface $entity)
     $webform->delete();
   }
 }
+
+
+function publication_form_alter(array &$form, FormStateInterface $form_state, $form_id)
+{
+  if (strpos($form_id, 'webform_submission_') === 0) {
+    $webform = $form_state->getFormObject()->getWebform();
+    $categories = $webform->get('categories') ?? [];
+
+    if (!array_intersect($categories, ['event_registration', 'formation_registration'])) {
+      return;
+    }
+    if (isset($form['elements']['last_name'])) {
+      $form['elements']['last_name']['#title'] = t('Last name');
+      $form['elements']['last_name']['#placeholder'] = t('e.g. Marie');
+    }
+    if (isset($form['elements']['first_name'])) {
+      $form['elements']['first_name']['#title'] = t('First name');
+      $form['elements']['first_name']['#placeholder'] = t('e.g. Dupont');
+    }
+    if (isset($form['elements']['email_address'])) {
+      $form['elements']['email_address']['#title'] = t('Email address');
+    }
+    if (isset($form['elements']['company'])) {
+      $form['elements']['company']['#title'] = t('Company');
+    }
+    if (isset($form['elements']['job_title_position'])) {
+      $form['elements']['job_title_position']['#title'] = t('Job title / Position');
+      $form['elements']['job_title_position']['#placeholder'] = t('e.g. Project Manager');
+    }
+    if (isset($form['elements']['comments_or_questions'])) {
+      $form['elements']['comments_or_questions']['#title'] = t('Comments or questions');
+      $form['elements']['comments_or_questions']['#placeholder'] = t('Write your questions or comments here');
+    }
+    if (isset($form['elements']['actions'])) {
+      $form['elements']['actions']['#submit__label'] = t('Register');
+    }
+  }
+}

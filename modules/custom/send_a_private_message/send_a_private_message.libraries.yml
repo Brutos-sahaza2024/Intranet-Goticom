@@ -1,0 +1,9 @@
+file_icon_upload:
+  css:
+    theme:
+      css/file-upload.css: {}
+  js:
+    js/file-upload.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
