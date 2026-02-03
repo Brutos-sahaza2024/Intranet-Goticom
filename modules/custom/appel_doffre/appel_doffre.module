@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\node\NodeInterface;
+use Drupal\user\Entity\User;
 use Drupal\webform\Entity\Webform;
 use Drupal\webform\WebformInterface;
 
@@ -28,22 +30,22 @@ function appel_doffre_node_presave(Drupal\node\NodeInterface $node)
     ]);
     //elements du formulaire yml
     $elements = <<<YAML
-name:
+first_and_last_name:
   '#type': textfield
-  '#title': 'Nom et Prénom'
+  '#title': 'First and last name'
   '#default_value': '[current-user:field_lastname] [current-user:field_firstname]'
   '#placeholder': 'e.g. John Doe'
   '#required': true
-email:
+email_address:
   '#type': email
-  '#title': Email
+  '#title': 'Email address'
   '#default_value': '[current-user:mail]'
   '#placeholder': jhon.doe@gmail.com
   '#required': true
   '#unique': true
-company_name:
+company:
   '#type': entity_autocomplete
-  '#title': 'Entreprise'
+  '#title': 'Company'
   '#required': true
   '#target_type': node
   '#selection_handler': 'default:node'
@@ -56,7 +58,7 @@ company_name:
   '#default_value': '$company_id'
 actions:
   '#type': webform_actions
-  '#submit__label': 'Je suis intéressé(e)'
+  '#submit__label': 'I am interested'
 YAML;
 
     $webform->setAccessRules([
@@ -146,6 +148,52 @@ function appel_doffre_entity_delete(\Drupal\Core\Entity\EntityInterface $entity)
     if ($webform) {
       // Suppression du webform
       $webform->delete();
+    }
+  }
+}
+
+function appel_doffre_form_alter(array &$form, FormStateInterface $form_state, $form_id)
+{
+  if (strpos($form_id, 'webform_submission_') === 0) {
+    $webform = $form_state->getFormObject()->getWebform();
+    $categories = $webform->get('categories') ?? [];
+
+    if (!array_intersect($categories, ['appel_d_offre'])) {
+      return;
+    }
+    if (isset($form['elements']['first_and_last_name'])) {
+      $form['elements']['first_and_last_name']['#title'] = t('First and last name');
+      $form['elements']['first_and_last_name']['#placeholder'] = t('e.g. Marie');
+    }
+    if (isset($form['elements']['email_address'])) {
+      $form['elements']['email_address']['#title'] = t('Email address');
+    }
+    if (isset($form['elements']['company'])) {
+      $form['elements']['company']['#title'] = t('Company');
+    }
+    if (isset($form['elements']['actions'])) {
+      $form['elements']['actions']['#submit__label'] = t('I am interested');
+    }
+  }
+}
+
+
+
+function appel_doffre_form_private_message_form_alter(
+  array &$form,
+  \Drupal\Core\Form\FormStateInterface $form_state,
+  $form_id
+) {
+  //get parametre dans l'url
+  $request = \Drupal::request();
+  if (
+    $request->getPathInfo() === '/private-message/create'
+    && $uid = $request->query->get('to_user')
+  ) {
+    $user = User::load($uid);
+
+    if ($user) {
+      $form['members']['widget']['target_id']['#default_value'] = $user;
     }
   }
 }
