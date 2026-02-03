@@ -1,0 +1,162 @@
+/* === MASQUER TOUS LES ÉLÉMENTS SAUF L'ICÔNE === */
+
+/* Pour les champs FILE et IMAGE */
+.field--name-field-file .form-managed-file__main input[type="file"],
+.field--name-field-file .form-managed-file__main .upload-button,
+.field--name-field-image .form-managed-file__main input[type="file"],
+.field--name-field-image .form-managed-file__main .upload-button {
+  position: absolute !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Masquer le label */
+.field--name-field-file .form-item__label,
+.field--name-field-image .form-item__label {
+  display: none !important;
+}
+
+/* Masquer la description */
+.field--name-field-file .form-item__description,
+.field--name-field-image .form-item__description {
+  display: none !important;
+}
+
+/* Masquer le summary du details */
+#edit-field-file-wrapper .claro-details__summary,
+#edit-field-image-wrapper .claro-details__summary,
+.field--name-field-file .claro-details__summary,
+.field--name-field-image .claro-details__summary {
+  display: none !important;
+}
+
+/* Réinitialiser les styles du details */
+#edit-field-file-wrapper details,
+#edit-field-file-wrapper .claro-details,
+#edit-field-image-wrapper details,
+#edit-field-image-wrapper .claro-details,
+.field--name-field-file details,
+.field--name-field-file .claro-details,
+.field--name-field-image details,
+.field--name-field-image .claro-details {
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+#edit-field-file-wrapper .claro-details__wrapper,
+#edit-field-file-wrapper .details-wrapper,
+#edit-field-image-wrapper .claro-details__wrapper,
+#edit-field-image-wrapper .details-wrapper,
+.field--name-field-file .claro-details__wrapper,
+.field--name-field-file .details-wrapper,
+.field--name-field-image .claro-details__wrapper,
+.field--name-field-image .details-wrapper {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+#edit-field-file-wrapper,
+#edit-field-image-wrapper {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* === STYLE DES ICÔNES === */
+
+/* Conteneur principal */
+.field--name-field-file .form-managed-file__main,
+.field--name-field-image .form-managed-file__main {
+  position: relative;
+  display: inline-block;
+}
+
+/* Style commun pour les icônes */
+.custom-file-icon-trigger,
+.custom-image-icon-trigger {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #6c757d;
+  border-radius: 50%;
+  position: relative;
+  z-index: 10;
+}
+
+.custom-file-icon-trigger i,
+.custom-image-icon-trigger i {
+  font-size: 28px;
+}
+
+/* Hover pour FILE */
+.custom-file-icon-trigger:hover {
+  background-color: rgba(13, 110, 253, 0.1);
+  color: #0d6efd;
+  transform: scale(1.15);
+}
+
+/* Hover pour IMAGE */
+.custom-image-icon-trigger:hover {
+  background-color: rgba(220, 53, 69, 0.1);
+  color: #dc3545;
+  transform: scale(1.15);
+}
+
+/* Active state */
+.custom-file-icon-trigger:active,
+.custom-image-icon-trigger:active {
+  transform: scale(0.95);
+}
+
+/* Quand un fichier est sélectionné */
+.field--name-field-file .has-file .custom-file-icon-trigger,
+.field--name-field-image .has-file .custom-image-icon-trigger {
+  color: #198754;
+}
+
+.field--name-field-file .has-file .custom-file-icon-trigger:hover,
+.field--name-field-image .has-file .custom-image-icon-trigger:hover {
+  background-color: rgba(25, 135, 84, 0.1);
+}
+
+/* Animation lors de l'upload */
+.custom-file-icon-trigger.uploading,
+.custom-image-icon-trigger.uploading {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.1);
+  }
+}
+
+/* === AFFICHAGE DES ICÔNES MÊME APRÈS UPLOAD === */
+
+/* Garder les wrappers visibles */
+.field--name-field-file,
+.field--name-field-image {
+  min-height: 50px;
+  display: block !important;
+}
+
+/* Les icônes restent visibles */
+.field--name-field-file .custom-file-icon-trigger,
+.field--name-field-image .custom-image-icon-trigger {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
