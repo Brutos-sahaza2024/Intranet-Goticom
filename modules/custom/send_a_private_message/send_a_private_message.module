@@ -3,29 +3,6 @@
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\user\Entity\User;
 
-/**
- * Implements hook_entity_view().
- */
-function send_a_private_message_preprocess_user(array &$variables) {
-  /** @var \Drupal\user\UserInterface $entity */
-  $entity = $variables['elements']['#user'];
-  $current_user = \Drupal::currentUser();
-
-  if ($current_user->isAnonymous() || $current_user->id() == $entity->id()) {
-    $variables['show_pm_button'] = FALSE;
-    return;
-  }
-
-  $ban_manager = \Drupal::service('private_message.ban_manager');
-
-  $is_blocked =
-    $ban_manager->isBanned($entity->id()) ||
-    $ban_manager->isCurrentUserBannedByUser($entity->id());
-
-  $variables['show_pm_button'] = !$is_blocked;
-  $variables['pm_target_uid'] = $entity->id();
-}
-
 function send_a_private_message_preprocess_views_view_fields(array &$variables) {
   /** @var \Drupal\views\ViewExecutable $view */
   $view = $variables['view'];
@@ -72,31 +49,5 @@ function send_a_private_message_form_private_message_form_alter(
 ) {
   if ($form_id === 'private_message_add_form') {
     $form['#attached']['library'][] = 'send_a_private_message/file_icon_upload';
-  }
-
-  $request = \Drupal::request();
-  if (
-    $request->getPathInfo() === '/private-message/create'
-    && $uid = $request->query->get('recipient')
-  ) {
-    $current_user = \Drupal::currentUser();
-
-    // Vérifier si l'utilisateur actuel a la permission
-    if (!$current_user->hasPermission('use private messaging system')) {
-      \Drupal::messenger()->addError(t('You do not have permission to use the private messaging system.'));
-      $form['message']['#access'] = FALSE;
-      $form['actions']['submit']['#access'] = FALSE;
-      return;
-    }
-
-    $user = User::load($uid);
-    if ($user) {
-      // Vérifier que l'utilisateur cible existe et est actif
-      if (!$user->isActive()) {
-
-        // Définir la valeur par défaut si toutes les validations passent
-        $form['members']['widget']['target_id']['#default_value'] = $user;
-      }
-    }
   }
 }

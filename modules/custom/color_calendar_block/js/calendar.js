@@ -54,9 +54,10 @@
               const selected = new Date(selectedDate);
 
               const day = selected.getDate();
-              const month = selected.toLocaleDateString('fr-FR', {
-                month: 'short',
-              }).toUpperCase();
+              const month = selected.toLocaleDateString('fr-FR', { month: 'short' })
+                                    .toUpperCase()
+                                    .replace(/\./g, '')
+                                    .slice(0, 3);
 
               events.forEach(event => {
                 const li = document.createElement('li');

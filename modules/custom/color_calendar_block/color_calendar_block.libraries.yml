@@ -5,6 +5,7 @@ calendar:
   css:
     theme:
       https://cdn.jsdelivr.net/npm/color-calendar@3.0.0/dist/css/theme-glass.css: {}
+      css/calendar.css: {}
   dependencies:
     - core/drupal
     - core/once

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\node\NodeInterface;
-use Drupal\user\Entity\User;
 use Drupal\webform\Entity\Webform;
 use Drupal\webform\WebformInterface;
+use Drupal\webform\WebformSubmissionForm;
 
 /**
  * hook presave node
@@ -16,10 +16,6 @@ function appel_doffre_node_presave(Drupal\node\NodeInterface $node)
   if ($node->getType() !== 'appel_d_offre') {
     return;
   }
-
-  /** @var \Drupal\publication\Service\MemberCompanyService $company_service */
-  $company_service = \Drupal::service('publication.member_company');
-  $company_id = $company_service->getCompanyId();
 
   // créer une relation avec webform
   if ($node->isNew()) {
@@ -55,7 +51,7 @@ company:
     sort:
       field: title
       direction: ASC
-  '#default_value': '$company_id'
+  '#default_value': '[current-user:field_societe:target_id]'
 actions:
   '#type': webform_actions
   '#submit__label': 'I am interested'
@@ -154,46 +150,30 @@ function appel_doffre_entity_delete(\Drupal\Core\Entity\EntityInterface $entity)
 
 function appel_doffre_form_alter(array &$form, FormStateInterface $form_state, $form_id)
 {
-  if (strpos($form_id, 'webform_submission_') === 0) {
-    $webform = $form_state->getFormObject()->getWebform();
-    $categories = $webform->get('categories') ?? [];
+  $form_object = $form_state->getFormObject();
 
-    if (!array_intersect($categories, ['appel_d_offre'])) {
-      return;
-    }
-    if (isset($form['elements']['first_and_last_name'])) {
-      $form['elements']['first_and_last_name']['#title'] = t('First and last name');
-      $form['elements']['first_and_last_name']['#placeholder'] = t('e.g. Marie');
-    }
-    if (isset($form['elements']['email_address'])) {
-      $form['elements']['email_address']['#title'] = t('Email address');
-    }
-    if (isset($form['elements']['company'])) {
-      $form['elements']['company']['#title'] = t('Company');
-    }
-    if (isset($form['elements']['actions'])) {
-      $form['elements']['actions']['#submit__label'] = t('I am interested');
-    }
+  // Only target actual submission forms.
+  if (!$form_object instanceof WebformSubmissionForm) {
+    return;
   }
-}
+  $webform = $form_object->getWebform();
+  $categories = $webform->get('categories') ?? [];
 
+  if (!array_intersect($categories, ['appel_d_offre'])) {
+    return;
+  }
 
-
-function appel_doffre_form_private_message_form_alter(
-  array &$form,
-  \Drupal\Core\Form\FormStateInterface $form_state,
-  $form_id
-) {
-  //get parametre dans l'url
-  $request = \Drupal::request();
-  if (
-    $request->getPathInfo() === '/private-message/create'
-    && $uid = $request->query->get('to_user')
-  ) {
-    $user = User::load($uid);
-
-    if ($user) {
-      $form['members']['widget']['target_id']['#default_value'] = $user;
-    }
+  if (isset($form['elements']['first_and_last_name'])) {
+    $form['elements']['first_and_last_name']['#title'] = t('First and last name');
+    $form['elements']['first_and_last_name']['#placeholder'] = t('e.g. Marie');
+  }
+  if (isset($form['elements']['email_address'])) {
+    $form['elements']['email_address']['#title'] = t('Email address');
+  }
+  if (isset($form['elements']['company'])) {
+    $form['elements']['company']['#title'] = t('Company');
+  }
+  if (isset($form['elements']['actions'])) {
+    $form['elements']['actions']['#submit__label'] = t('I am interested');
   }
 }

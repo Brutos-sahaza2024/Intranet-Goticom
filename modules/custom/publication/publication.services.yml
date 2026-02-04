@@ -1,6 +1,0 @@
-services:
-  publication.member_company:
-    class: Drupal\publication\Service\MemberCompanyService
-    arguments:
-      - '@current_user'
-      - '@entity_type.manager'

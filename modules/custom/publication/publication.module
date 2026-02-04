@@ -5,6 +5,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\node\NodeInterface;
 use Drupal\webform\Entity\Webform;
 use Drupal\webform\WebformInterface;
+use Drupal\webform\WebformSubmissionForm;
 
 
 function publication_form_node_form_alter(array &$form, FormStateInterface $form_state, $form_id)
@@ -38,6 +39,7 @@ function publication_event_node_validate($form, FormStateInterface $form_state)
     }
   }
 }
+
 
 /**
  * Implements hook_node_presave().
@@ -190,10 +192,6 @@ function _publication_delete_auto_webform(?Webform $webform, bool $auto_created)
 
 function _publication_default_elements(): string
 {
-  // member company reference
-  $company_service = \Drupal::service('publication.member_company');
-  $company_id = $company_service->getCompanyId();
-
   return <<<YAML
 last_name:
   '#type': textfield
@@ -220,7 +218,7 @@ company:
   '#selection_settings': 
     target_bundles: 
      member: member
-  '#default_value': '$company_id'
+  '#default_value': '[current-user:field_societe:target_id]'
 job_title_position:
   '#type': textfield
   '#title': 'Job title / Position'
@@ -274,40 +272,43 @@ function publication_entity_delete(\Drupal\Core\Entity\EntityInterface $entity)
   }
 }
 
-
 function publication_form_alter(array &$form, FormStateInterface $form_state, $form_id)
 {
-  if (strpos($form_id, 'webform_submission_') === 0) {
-    $webform = $form_state->getFormObject()->getWebform();
-    $categories = $webform->get('categories') ?? [];
+  $form_object = $form_state->getFormObject();
 
-    if (!array_intersect($categories, ['event_registration', 'formation_registration'])) {
-      return;
-    }
-    if (isset($form['elements']['last_name'])) {
-      $form['elements']['last_name']['#title'] = t('Last name');
-      $form['elements']['last_name']['#placeholder'] = t('e.g. Marie');
-    }
-    if (isset($form['elements']['first_name'])) {
-      $form['elements']['first_name']['#title'] = t('First name');
-      $form['elements']['first_name']['#placeholder'] = t('e.g. Dupont');
-    }
-    if (isset($form['elements']['email_address'])) {
-      $form['elements']['email_address']['#title'] = t('Email address');
-    }
-    if (isset($form['elements']['company'])) {
-      $form['elements']['company']['#title'] = t('Company');
-    }
-    if (isset($form['elements']['job_title_position'])) {
-      $form['elements']['job_title_position']['#title'] = t('Job title / Position');
-      $form['elements']['job_title_position']['#placeholder'] = t('e.g. Project Manager');
-    }
-    if (isset($form['elements']['comments_or_questions'])) {
-      $form['elements']['comments_or_questions']['#title'] = t('Comments or questions');
-      $form['elements']['comments_or_questions']['#placeholder'] = t('Write your questions or comments here');
-    }
-    if (isset($form['elements']['actions'])) {
-      $form['elements']['actions']['#submit__label'] = t('Register');
-    }
+  // Only target actual submission forms.
+  if (!$form_object instanceof WebformSubmissionForm) {
+    return;
+  }
+  $webform = $form_object->getWebform();
+  $categories = $webform->get('categories') ?? [];
+
+  if (!array_intersect($categories, ['event_registration', 'formation_registration'])) {
+    return;
+  }
+  if (isset($form['elements']['last_name'])) {
+    $form['elements']['last_name']['#title'] = t('Last name');
+    $form['elements']['last_name']['#placeholder'] = t('e.g. Marie');
+  }
+  if (isset($form['elements']['first_name'])) {
+    $form['elements']['first_name']['#title'] = t('First name');
+    $form['elements']['first_name']['#placeholder'] = t('e.g. Dupont');
+  }
+  if (isset($form['elements']['email_address'])) {
+    $form['elements']['email_address']['#title'] = t('Email address');
+  }
+  if (isset($form['elements']['company'])) {
+    $form['elements']['company']['#title'] = t('Company');
+  }
+  if (isset($form['elements']['job_title_position'])) {
+    $form['elements']['job_title_position']['#title'] = t('Job title / Position');
+    $form['elements']['job_title_position']['#placeholder'] = t('e.g. Project Manager');
+  }
+  if (isset($form['elements']['comments_or_questions'])) {
+    $form['elements']['comments_or_questions']['#title'] = t('Comments or questions');
+    $form['elements']['comments_or_questions']['#placeholder'] = t('Write your questions or comments here');
+  }
+  if (isset($form['elements']['actions'])) {
+    $form['elements']['actions']['#submit__label'] = t('Register');
   }
 }
