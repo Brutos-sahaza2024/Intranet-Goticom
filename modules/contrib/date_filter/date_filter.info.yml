@@ -1,6 +1,0 @@
-name: Date Filter
-type: module
-description: 'Improves the core datetime Views date filter.'
-core_version_requirement: ^10.3 || ^11
-dependencies:
-  - drupal:views

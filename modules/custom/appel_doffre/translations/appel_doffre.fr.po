@@ -1,0 +1,29 @@
+msgid "I am interested"
+msgstr "Je suis intéressé"
+
+msgid "Terms of Reference"
+msgstr "Termes de Référence"
+
+msgid "Are you interested ?"
+msgstr "Es-tu intéressé ?"
+
+msgid "Start"
+msgstr "Début"
+
+msgid "End"
+msgstr "Fin"
+
+msgid "Organizer"
+msgstr "Organisateur"
+
+msgid "About the event"
+msgstr "À propos de l'événement"
+
+msgid "Event location"
+msgstr "Lieu"
+
+msgid "Register for this event"
+msgstr "Inscription à l'événement"
+
+msgid "First and last name"
+msgstr "Nom et Prénom"

@@ -2,43 +2,46 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\node\NodeInterface;
 use Drupal\webform\Entity\Webform;
 use Drupal\webform\WebformInterface;
+use Drupal\webform\WebformSubmissionForm;
 
 /**
  * hook presave node
  */
 function appel_doffre_node_presave(Drupal\node\NodeInterface $node)
 {
-  if ($node->getType() === 'appel_d_offre') {
-    // créer une relation avec webform
-    if ($node->isNew()) {
-      $webform_id = 'appel_d_offre_' . substr(md5(microtime()), 0, 6);
-      $webform = Webform::create([
-        'id' => $webform_id,
-        'title' => $node->getTitle(),
-      ]);
-      //elements du formulaire yml
-      $elements = <<<YAML
-name:
+  if ($node->getType() !== 'appel_d_offre') {
+    return;
+  }
+
+  // créer une relation avec webform
+  if ($node->isNew()) {
+    $webform_id = 'appel_d_offre_' . substr(md5(microtime()), 0, 6);
+    $webform = Webform::create([
+      'id' => $webform_id,
+      'title' => $node->getTitle(),
+    ]);
+    //elements du formulaire yml
+    $elements = <<<YAML
+first_and_last_name:
   '#type': textfield
-  '#title': Name
+  '#title': 'First and last name'
+  '#default_value': '[current-user:field_lastname] [current-user:field_firstname]'
   '#placeholder': 'e.g. John Doe'
   '#required': true
-phone_number:
-  '#type': tel
-  '#title': 'Phone Number'
-  '#international': true
-  '#international_initial_country': MG
-email:
+email_address:
   '#type': email
-  '#title': Courriel
+  '#title': 'Email address'
+  '#default_value': '[current-user:mail]'
   '#placeholder': jhon.doe@gmail.com
   '#required': true
   '#unique': true
-company_name:
+company:
   '#type': entity_autocomplete
-  '#title': 'Company Name'
+  '#title': 'Company'
   '#required': true
   '#target_type': node
   '#selection_handler': 'default:node'
@@ -48,85 +51,78 @@ company_name:
     sort:
       field: title
       direction: ASC
-document:
-  '#type': webform_document_file
-  '#title': Document
-question_or_comment:
-  '#type': textarea
-  '#title': 'Question or Comment'
-  '#required': true
+  '#default_value': '[current-user:field_societe:target_id]'
 actions:
   '#type': webform_actions
-  '#title': 'Send'
-  '#submit__label': 'Send'
+  '#submit__label': 'I am interested'
 YAML;
 
-      $webform->setAccessRules([
-        'create' => [
-          'roles' => ['authenticated'],
-          'users' => [],
-          'permissions' => [],
-        ],
-        'view_any' => [
-          'roles' => [],
-          'users' => [],
-          'permissions' => [],
-        ],
-        'update_any' => [
-          'roles' => [],
-          'users' => [],
-          'permissions' => [],
-        ],
-        'delete_any' => [
-          'roles' => [],
-          'users' => [],
-          'permissions' => [],
-        ],
-        'purge_any' => [
-          'roles' => [],
-          'users' => [],
-          'permissions' => [],
-        ],
-        'view_own' => [
-          'roles' => [],
-          'users' => [],
-          'permissions' => [],
-        ],
-        'update_own' => [
-          'roles' => [],
-          'users' => [],
-          'permissions' => [],
-        ],
-        'delete_own' => [
-          'roles' => [],
-          'users' => [],
-          'permissions' => [],
-        ],
-        'administer' => [
-          'roles' => [],
-          'users' => [],
-          'permissions' => [],
-        ],
-        'configuration' => [
-          'roles' => [],
-          'users' => [],
-          'permissions' => [],
-        ],
-      ]);
-      $webform->set('elements', $elements);
-      $webform->set('categories', ['appel_d_offre']);
-      $webform->setStatus(WebformInterface::STATUS_OPEN);
+    $webform->setAccessRules([
+      'create' => [
+        'roles' => ['authenticated'],
+        'users' => [],
+        'permissions' => [],
+      ],
+      'view_any' => [
+        'roles' => [],
+        'users' => [],
+        'permissions' => [],
+      ],
+      'update_any' => [
+        'roles' => [],
+        'users' => [],
+        'permissions' => [],
+      ],
+      'delete_any' => [
+        'roles' => [],
+        'users' => [],
+        'permissions' => [],
+      ],
+      'purge_any' => [
+        'roles' => [],
+        'users' => [],
+        'permissions' => [],
+      ],
+      'view_own' => [
+        'roles' => [],
+        'users' => [],
+        'permissions' => [],
+      ],
+      'update_own' => [
+        'roles' => [],
+        'users' => [],
+        'permissions' => [],
+      ],
+      'delete_own' => [
+        'roles' => [],
+        'users' => [],
+        'permissions' => [],
+      ],
+      'administer' => [
+        'roles' => [],
+        'users' => [],
+        'permissions' => [],
+      ],
+      'configuration' => [
+        'roles' => [],
+        'users' => [],
+        'permissions' => [],
+      ],
+    ]);
+    $webform->set('elements', $elements);
+    $webform->set('categories', ['appel_d_offre']);
+    $webform->setStatus(WebformInterface::STATUS_OPEN);
 
-      $webform->save();
-      $node->set('field_formulaire', ['target_id' => $webform_id]);
-    }
+    $webform->save();
+    $node->set('field_formulaire', ['target_id' => $webform_id]);
   }
 }
 
 /**
  * Supprime le Webform lié lorsqu'un node est supprimé.
  */
-function appel_doffre_entity_delete(\Drupal\Core\Entity\EntityInterface $entity) {
+function appel_doffre_entity_delete(\Drupal\Core\Entity\EntityInterface $entity)
+{
 
   // On ne traite que les nodes
   if (!$entity instanceof NodeInterface) {
@@ -149,5 +145,35 @@ function appel_doffre_entity_delete(\Drupal\Core\Entity\EntityInterface $entity)
       // Suppression du webform
       $webform->delete();
     }
+  }
+}
+
+function appel_doffre_form_alter(array &$form, FormStateInterface $form_state, $form_id)
+{
+  $form_object = $form_state->getFormObject();
+
+  // Only target actual submission forms.
+  if (!$form_object instanceof WebformSubmissionForm) {
+    return;
+  }
+  $webform = $form_object->getWebform();
+  $categories = $webform->get('categories') ?? [];
+
+  if (!array_intersect($categories, ['appel_d_offre'])) {
+    return;
+  }
+
+  if (isset($form['elements']['first_and_last_name'])) {
+    $form['elements']['first_and_last_name']['#title'] = t('First and last name');
+    $form['elements']['first_and_last_name']['#placeholder'] = t('e.g. Marie');
+  }
+  if (isset($form['elements']['email_address'])) {
+    $form['elements']['email_address']['#title'] = t('Email address');
+  }
+  if (isset($form['elements']['company'])) {
+    $form['elements']['company']['#title'] = t('Company');
+  }
+  if (isset($form['elements']['actions'])) {
+    $form['elements']['actions']['#submit__label'] = t('I am interested');
   }
 }

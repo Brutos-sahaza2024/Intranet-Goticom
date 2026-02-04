@@ -1,0 +1,53 @@
+<?php
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\user\Entity\User;
+
+function send_a_private_message_preprocess_views_view_fields(array &$variables) {
+  /** @var \Drupal\views\ViewExecutable $view */
+  $view = $variables['view'];
+
+  // On cible UNIQUEMENT la view "representants"
+  if ($view->id() !== 'representants') {
+    return;
+  }
+
+  /** @var \Drupal\views\ResultRow $row */
+  $row = $variables['row'];
+
+  // L’entité user de la ligne
+  if (empty($row->_entity) || $row->_entity->getEntityTypeId() !== 'user') {
+    return;
+  }
+
+  $target_user = $row->_entity;
+  $current_user = \Drupal::currentUser();
+
+  if ($current_user->isAnonymous() || $current_user->id() == $target_user->id()) {
+    $variables['show_pm_button'] = FALSE;
+    return;
+  }
+
+  $ban_manager = \Drupal::service('private_message.ban_manager');
+
+  $is_blocked =
+    $ban_manager->isBanned($target_user->id()) ||
+    $ban_manager->isCurrentUserBannedByUser($target_user->id());
+
+  $variables['show_pm_button'] = !$is_blocked;
+  $variables['pm_target_uid'] = $target_user->id();
+}
+
+
+/**
+ * Implements hook_form_alter().
+ */
+function send_a_private_message_form_private_message_form_alter(
+  array &$form,
+  FormStateInterface $form_state,
+  $form_id
+) {
+  if ($form_id === 'private_message_add_form') {
+    $form['#attached']['library'][] = 'send_a_private_message/file_icon_upload';
+  }
+}

@@ -1,7 +1,0 @@
-name: Charts Blocks
-type: module
-description: Create Charts blocks without the need for Views.
-core_version_requirement: ^10.3 || ^11
-package: Charts
-dependencies:
-  - drupal:charts

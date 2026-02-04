@@ -1,5 +1,0 @@
-highcharts
-unixtime
-webforms
-xaxis
-yaxis
