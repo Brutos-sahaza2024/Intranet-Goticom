@@ -5,54 +5,21 @@
  */
 #}
 
-<article class="event-card">
+<article>
+  <div class="event-card">
+      <div class="event-date">
+        <span class="day">{{ fields.field_start_date.content }}</span>
+        <span class="month">{{ fields.field_start_date_1.content }}</span>
+      </div>
+      <div class="event-content">
+        <h3 class="event-title">{{ fields.title.content }}</h3>
 
-  {% if fields.field_teaser_media is defined %}
-  <div class="event-card__image">
-    {{ fields.field_teaser_media.content }}
-  </div>
-  {% endif %}
-
-  <div class="event-card__content">
-
-    <div class="event-card__meta">
-      {% if fields.field_categorie is defined %}
-      <span class="event-card__category">
-        {{ fields.field_categorie.content }}
-      </span>
-      {% endif %}
-
-      <span class="event-card__date">
-        {{ fields.field_start_date.content }}
-      </span>
+        {% if fields.field_place_name.content or fields.field_address.content %}
+        <div class="event-meta">
+          {{ fields.field_place_name.content }}
+          {% if fields.field_address.content %} – {{ fields.field_address.content }}{% endif %}
+        </div>
+        {% endif %}
+      </div>
     </div>
-
-    <h3 class="event-card__title">
-      {{ fields.title.content }}
-    </h3>
-
-    {% if fields.body is defined %}
-    <div class="event-card__excerpt">
-      {{ fields.body.content }}
-    </div>
-    {% endif %}
-
-    <div class="event-card__footer">
-
-      {% if fields.like_and_dislike is defined %}
-      <span class="event-card__likes">
-        {{ fields.like_and_dislike.content }}
-      </span>
-      {% endif %}
-
-      {% if fields.comment_count is defined %}
-      <span class="event-card__comments">
-        <i class="bi bi-chat-right-text-fill"></i>
-        {{ fields.comment_count.content }}
-      </span>
-      {% endif %}
-
-    </div>
-
-  </div>
 </article>

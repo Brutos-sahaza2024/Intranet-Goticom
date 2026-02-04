@@ -1,5 +1,0 @@
-name: HTML Field Formatter
-type: module
-description: Adds an HTML field formatter.
-core_version_requirement: ^10 || ^11
-package: User interface

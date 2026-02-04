@@ -1,20 +1,27 @@
-(function (Drupal, once) {
+(function (Drupal, once, $) {
   'use strict';
 
   Drupal.behaviors.globalThemeFixes = {
-    attach(context) {
+    attach: function (context) {
+      // Rendre le bloc cliquable
       once('members-image-template', '.members-image-template', context)
-        .forEach((element) => {
-          element.addEventListener('click', (e) => {
-            if (e.target.closest('a')) return;
+        .forEach(function (element) {
 
-            const link = element.querySelector('a')?.getAttribute('href');
+          $(element).on('click', function (e) {
+
+            // Si clic déjà sur un lien <a>, on ne force pas
+            if ($(e.target).closest('a').length) {
+              return;
+            }
+
+            var link = $(this).find('a').attr('href');
             if (link) {
               window.location.href = link;
             }
           });
+
         });
     }
   };
 
-})(Drupal, once);
+})(Drupal, once, jQuery);

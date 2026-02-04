@@ -52,9 +52,11 @@
           <li class="breadcrumb__item">
             {% if entity_edit_url and entity_title %}
               <a class="breadcrumb__link gin-back-to-admin" href="{{ entity_edit_url }}">{{ 'Edit %title'|t({ '%title': entity_title }) }}</a>
-            {% else %}
+            {% elseif is_admin %}
               <a class="breadcrumb__link gin-back-to-admin" href="{{ path('system.admin_content') }}">{{ 'Back to Administration'|t }}</a>
-            {% endif %}
+            {% else %}
+              <a class="breadcrumb__link gin-back-to-admin" href="{{ front_page }}">{{ 'Back to home'|t }}</a>
+            {% endif %}   
           </li>
         </ol>
       </nav>

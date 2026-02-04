@@ -899,9 +899,7 @@ $settings['migrate_node_migrate_type_classic'] = FALSE;
  * Keep this code block at the end of this file to take full effect.
  */
 #
-# if (file_exists($app_root . '/' . $site_path . '/settings.local.php')) {
-#   include $app_root . '/' . $site_path . '/settings.local.php';
-# }
+
 $databases['default']['default'] = array (
   'database' => 'pwkmeykc_devs',
   'username' => 'pwkmeykc_devs',
@@ -916,3 +914,8 @@ $databases['default']['default'] = array (
 );
 
 $settings['config_sync_directory'] = 'sites/default/files/config_eTtgznC_8JW1wmYYzAr8dn7skti45Yci-CSG_qQ52-1bPwaA-o75KA0ImYfKSXoLPnsAzEWg1g/sync';
+
+$local_settings = dirname(__FILE__) . '/settings.local.php';
+if (is_readable($local_settings)) {
+  include $local_settings;
+}

@@ -88,39 +88,42 @@
     }
 
     .event__badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    border: 1px solid var(--gin-border-color-layer);
-    background: var(--gin-bg-item);
-    padding: 0.35rem 0.75rem;
-    border-radius: 5px;
-}
-    .event__badge .field--name-field-categorie, event__dates, .event__content .event__place_name, .event__content .event__date {
-      display:flex
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid var(--gin-border-color-layer);
+      background: var(--gin-bg-item);
+      padding: 0.35rem 0.75rem;
+      border-radius: 5px;
+    }
+
+    .event__badge .field--name-field-categorie,
+    event__dates,
+    .event__content .event__place_name,
+    .event__content .event__date {
+      display: flex
     }
 
     .event__dates {
-    display: flex;
-    margin: 1rem 0;
+      display: flex;
+      margin: 1rem 0;
     }
 
-    .event__dates > div {
+    .event__dates>div {
       min-width: 35%
-      
     }
 
     .event__dates .field {
       display: inline-block;
     }
 
-    .event__dates > div:last-child {
-       padding-left: 1rem;
-       border-left: 1px solid var(--gin-border-color-table-header)
+    .event__dates>div:last-child {
+      padding-left: 1rem;
+      border-left: 1px solid var(--gin-border-color-table-header)
     }
 
     .event__meta,
-    .event__card > h3 {
+    .event__card>h3 {
       border-bottom: 1px solid var(--gin-border-color-table-header);
       padding-bottom: 1rem;
     }
@@ -132,19 +135,20 @@
       margin-top: 2rem;
       margin-bottom: 1rem;
     }
-    
-    .event__content .event__place_name, .event__content .event__date {
+
+    .event__content .event__place_name,
+    .event__content .event__date {
       gap: 10px
     }
 
     .event__content .event__place_name {
-        padding-bottom: 15px;
+      padding-bottom: 15px;
     }
 
-     .event__content .event__date {
-        padding-top: 15px;
-        border-top: 1px solid #c0b9b9
-     }
+    .event__content .event__date {
+      padding-top: 15px;
+      border-top: 1px solid #c0b9b9
+    }
 
     .event__place_name .field--name-field-address {
       color: var(--gin-color-text-light);
@@ -180,20 +184,22 @@
     /* ===============================
        SIDEBAR
     ================================ */
-    .event__sidebar, .event__content {
+    .event__sidebar,
+    .event__content {
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
     }
 
     .event__sidebar .member-logo-wp {
-        width: 100px
+      width: 100px
     }
+
     .event__card {
-    background: #ffffff;
-    border: 1px solid #e6e8ec;
-    border-radius: 10px;
-    padding: 14px 16px;
+      background: #ffffff;
+      border: 1px solid #e6e8ec;
+      border-radius: 10px;
+      padding: 14px 16px;
     }
 
     .event__card h3 {
@@ -235,7 +241,7 @@
     {# ================= MAIN CONTENT ================= #}
     <div>
       <header class="event__header">
-       {{ content.field_teaser_media }}
+        {{ content.field_teaser_media }}
         <div class="event__meta">
           {% if content.field_categorie %}
           <div class="event__badge">
@@ -259,12 +265,12 @@
         <div class="event__dates">
           {% if content.field_start_date %}
           <div>
-            {{'Période'| t}} : {{ content.field_start_date }}
+            {{ 'Start'|t }} : {{ content.field_start_date }}
           </div>
           {% endif %}
           {% if content.field_end_date %}
           <div>
-            {{'Fin'|t}} : {{ content.field_end_date }}
+            {{ 'End'|t }} : {{ content.field_end_date }}
           </div>
           {% endif %}
         </div>
@@ -273,13 +279,13 @@
 
       <div class="event__content ">
         <div class="event__card event__corps ">
-        <h3>{{ "À propos de l'événement" | t}}</h3>
+          <h3>{{ "About the event" | t}}</h3>
           {{ content.body }}
         </div>
 
         <div class="event__card">
-          <h3>{{ 'Lieu' | t }}</h3>
-           {% if content.field_place_name[0] or content.field_address[0]%}
+          <h3>{{ 'Event location' | t }}</h3>
+          {% if content.field_place_name[0] or content.field_address[0]%}
           <div class="event__place_name">
             <i class="bi bi-geo-alt"></i>
             <div>
@@ -306,7 +312,7 @@
     <aside class="event__sidebar">
       {% if content.field_member[0] %}
       <div class="event__card event__member">
-        <h3>{{ 'Organisateur' | t }}</h3>
+        <h3>{{ 'Organizer' | t }}</h3>
         <div class='event_address'>
           {{ content.field_member }}
         </div>
@@ -333,12 +339,12 @@
 
       {% if content.field_webform[0] %}
       <div class="event__card event__form">
-          <h3>{{ "Inscription à l'événement" | t }}</h3>
-          {{ content.field_webform }}
+        <h3>{{ "Register for this event" | t }}</h3>
+        {{ content.field_webform }}
       </div>
       {% endif %}
 
     </aside>
   </div>
 
-</article>
+  </article>

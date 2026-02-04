@@ -15,6 +15,14 @@ custom_member_api.member_list:
   methods: [GET]
   requirements:
     _access: 'TRUE'  # Public
+custom_member_api.member_by_nid:
+  path: '/api/member/{id}'
+  defaults:
+    _controller: '\Drupal\custom_member_api\Controller\MemberApiController::memberByNid'
+    _format: 'json'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'  # Public
 custom_member_api.adhesion_accept:
   path: '/adhesion/{node}/accept'
   defaults:

@@ -196,6 +196,10 @@
         {% endif %}
       </div>
 
+      <div class="event__actions">
+          {{ content.like_and_dislike }}
+          {{ content.field_commentaires }}
+      </div>
     </div>
 
     {# ================= SIDEBAR ================= #}
@@ -234,7 +238,7 @@
       {% if content.field_termes_de_reference[0] or content.field_modele_de_cv[0] %}
       <div class="appel-offre__card appel-offre__termes_de_reference">
         <div class="appel-offre__files">
-          <h3>{{'Termes de Référence'|t}}</h3>
+          <h3>{{'Terms of Reference'|t}}</h3>
           {% if content.field_termes_de_reference[0] %}
           <div class="appel-offre__file">
             {{ content.field_termes_de_reference }}
@@ -252,7 +256,7 @@
 
       {% if content.field_formulaire %}
       <div class="appel-offre__card appel-offre__form">
-        <h3>{{ 'Formulaire de candidature' | t }}</h3>
+        <h3>{{ 'Are you interested ?' | t }}</h3>
         {{ content.field_formulaire }}
       </div>
       {% endif %}
