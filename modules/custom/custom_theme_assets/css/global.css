@@ -1,0 +1,8 @@
+.members-image-template:hover{
+    cursor: pointer;
+}
+
+.button, .button:not(:focus), .form-actions .button, .project__action_button, .action-link--icon-trash.action-link{
+    padding: 14px 34px 14px 34px;
+    border-radius: 50px;
+}

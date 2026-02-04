@@ -14,98 +14,266 @@ use Drupal\Core\StreamWrapper\StreamWrapperInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Access\AccessDeniedHttpException;
 use Drupal\user\Entity\User;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Drupal\Core\Mail\MailManagerInterface;
 use Drupal\Component\Utility\SafeMarkup;
 use Drupal\Core\Render\Markup;
 
 
+
 class MemberApiController extends ControllerBase {
+public function memberByNid($id, Request $request) {
+
+  // 🔹 CORS preflight
+  if ($request->getMethod() === 'OPTIONS') {
+    $response = new JsonResponse(null, 204);
+    $response->headers->set('Access-Control-Allow-Origin', '*');
+    $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    $response->headers->set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    return $response;
+  }
+
+  $node = Node::load($id);
+//var_dump($node->get('field_teaser_media')->getValue()); exit;
+  if (!$node || $node->bundle() !== 'member' || !$node->isPublished()) {
+    return new JsonResponse(['error' => 'Membre introuvable'], 404);
+  }
+
+  $file_url_generator = \Drupal::service('file_url_generator');
+
+  // 🔹 Helpers
+
+  // Image unique via champ Média → Image
+  $getImageUrl = function($field) use ($node, $file_url_generator) {
+    if (!$node->hasField($field) || $node->get($field)->isEmpty()) return null;
+    $media = $node->get($field)->entity;
+    if ($media && $media->hasField('field_image') && !$media->get('field_image')->isEmpty()) {
+      $file = $media->get('field_image')->entity;
+      return $file
+        ? $file_url_generator->generateAbsoluteString($file->getFileUri())
+        : null;
+    }
+    return null;
+  };
+
+  // Récupérer un lien simple (URL)
+  $getLinkUrl = function($field) use ($node) {
+    if (!$node->hasField($field) || $node->get($field)->isEmpty()) return null;
+    return $node->get($field)->first()->uri ?? null;
+  };
+
+  // Récupérer les valeurs multi-value simples
+  $getMulti = function($field) use ($node) {
+    if (!$node->hasField($field) || $node->get($field)->isEmpty()) return [];
+    return array_map(fn($i) => $i['value'], $node->get($field)->getValue());
+  };
+
+  // Récupérer les termes d'un champ de taxonomie
+  $getTaxonomyTerms = function($field) use ($node) {
+    if (!$node->hasField($field) || $node->get($field)->isEmpty()) return [];
+    $terms = [];
+    foreach ($node->get($field) as $item) {
+      $term = $item->entity;
+      if ($term) {
+        $terms[] = [
+          'tid' => $term->id(),
+          'name' => $term->getName(),
+        ];
+      }
+    }
+    return $terms;
+  };
+
+  // 🔹 Représentants
+  $representants = [];
+  if ($node->hasField('field_representants')) {
+    foreach ($node->get('field_representants') as $item) {
+      $user = $item->entity;
+      if ($user) {
+        $representants[] = [
+          'uid' => $user->id(),
+          'field_firstname' => $user->get('field_firstname')->value ?? '',
+          'field_lastname' => $user->get('field_lastname')->value ?? '',
+          'field_jobtitle' => $user->get('field_jobtitle')->value ?? '',
+        ];
+      }
+    }
+  }
+
+  // 🔹 Champ URL direct pour field_logo_wp
+  $field_logo_wp = null;
+  if ($node->hasField('field_logo_wp') && !$node->get('field_logo_wp')->isEmpty()) {
+    $field_logo_wp = $node->get('field_logo_wp')->first()->target_id ?? null;
+  }
+
+  // 🔹 Résultat final
+  $result = [
+    'nid' => $node->id(),
+    'title' => $node->getTitle(),
+    'body' => !$node->get('body')->isEmpty() ? $node->get('body')->value : false,
+    'field_adresse' => $node->get('field_adresse')->value ?? '',
+    'field_email' => $node->get('field_email')->value ?? '',
+    'field_site_web' => $getLinkUrl('field_site_web'),
+    'field_facebook' => $getLinkUrl('field_facebook'),
+    'field_instagram' => $getLinkUrl('field_instagram'),
+    'field_linkedin' => $getLinkUrl('field_linkedin'),
+    'field_logo_url' => $getImageUrl('field_logo'),
+    'field_logo_wp' => $field_logo_wp,           // ✅ URL récupérée correctement
+    'field_teaser_media' => $getImageUrl('field_teaser_media'),
+    'field_telephone' => $getMulti('field_telephone'),
+    'field_dirigeants' => $getMulti('field_dirigeants'),
+    'field_categorie_membre' => $getTaxonomyTerms('field_categorie_membre'),
+    'field_representants' => $representants,
+  ];
+
+  $response = new JsonResponse($result);
+  $response->headers->set('Access-Control-Allow-Origin', '*');
+
+  return $response;
+}
+
+
 
   /**
    * Liste tous les membres publiés.
    */
 
-public function list() {
-  $query = \Drupal::entityQuery('node')
-    ->accessCheck(TRUE)
-    ->condition('type', 'member')
-    ->condition('status', 1)
-    ->sort('created', 'DESC');
-  $nids = $query->execute();
+public function list(Request $request) {
 
-  $nodes = Node::loadMultiple($nids);
-  $result = [];
+    // 🔹 Gérer la requête preflight OPTIONS
+    if ($request->getMethod() === 'OPTIONS') {
+      $response = new JsonResponse(null);
+      $response->headers->set('Access-Control-Allow-Origin', '*');
+      $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      $response->headers->set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      return $response;
+    }
 
-  $file_url_generator = \Drupal::service('file_url_generator');
+    // 🔹 Récupération des nodes de type 'member' actifs
+    $query = \Drupal::entityQuery('node')
+      ->accessCheck(TRUE)
+      ->condition('type', 'member')
+      ->condition('status', 1)
+      ->sort('created', 'DESC');
+    $nids = $query->execute();
 
-  foreach ($nodes as $node) {
+    $nodes = Node::loadMultiple($nids);
+    $result = [];
+    $file_url_generator = \Drupal::service('file_url_generator');
 
-    // Helper pour récupérer l'URL d'une image via un champ Media.
-    $getImageUrl = function($field_name) use ($node, $file_url_generator) {
-      if (!$node->hasField($field_name) || $node->get($field_name)->isEmpty()) {
-        return null;
-      }
-
-      $media = $node->get($field_name)->entity;
-      if ($media) {
-        // Adapter selon le nom du champ de fichier dans le media (ex : field_image).
-        if ($media->hasField('field_image') && !$media->get('field_image')->isEmpty()) {
+    // 🔹 Helpers
+    $getImageUrl = function($field_name) use ($file_url_generator) {
+      return function($node) use ($field_name, $file_url_generator) {
+        if (!$node->hasField($field_name) || $node->get($field_name)->isEmpty()) {
+          return null;
+        }
+        $media = $node->get($field_name)->entity;
+        if ($media && $media->hasField('field_image') && !$media->get('field_image')->isEmpty()) {
           $file = $media->get('field_image')->entity;
           if ($file) {
             return $file_url_generator->generateAbsoluteString($file->getFileUri());
           }
         }
-      }
-
-      return null;
-    };
-
-    // Helper pour récupérer l'URI d'un champ lien.
-    $getLinkUrl = function($field_name) use ($node) {
-      if (!$node->hasField($field_name) || $node->get($field_name)->isEmpty()) {
         return null;
-      }
-      $link = $node->get($field_name)->first();
-      return $link ? $link->uri : null;
+      };
     };
 
-    // Traitement des représentants (users référencés).
-    $representants = [];
-    if ($node->hasField('field_representants') && !$node->get('field_representants')->isEmpty()) {
-      foreach ($node->get('field_representants') as $item) {
-        $user = $item->entity;
-        if ($user) {
-          $representants[] = [
-            'uid' => $user->id(),
-            'field_firstname' => $user->get('field_firstname')->value ?? '',
-            'field_lastname' => $user->get('field_lastname')->value ?? '',
-            'field_jobtitle' => $user->get('field_jobtitle')->value ?? '',
-          ];
+    $getLinkUrl = function($field_name) {
+      return function($node) use ($field_name) {
+        if (!$node->hasField($field_name) || $node->get($field_name)->isEmpty()) {
+          return null;
+        }
+        $link = $node->get($field_name)->first();
+        return $link ? $link->uri : null;
+      };
+    };
+
+    $getMultiValues = function($field_name) {
+      return function($node) use ($field_name) {
+        if (!$node->hasField($field_name) || $node->get($field_name)->isEmpty()) {
+          return [];
+        }
+        $values = [];
+        foreach ($node->get($field_name) as $item) {
+          $values[] = $item->value;
+        }
+        return $values;
+      };
+    };
+
+    // 🔹 Parcours des nodes
+    foreach ($nodes as $node) {
+
+      // Représentants
+      $representants = [];
+      if ($node->hasField('field_representants') && !$node->get('field_representants')->isEmpty()) {
+        foreach ($node->get('field_representants') as $item) {
+          $user = $item->entity;
+          if ($user) {
+            $representants[] = [
+              'uid' => $user->id(),
+              'field_firstname' => $user->get('field_firstname')->value ?? '',
+              'field_lastname' => $user->get('field_lastname')->value ?? '',
+              'field_jobtitle' => $user->get('field_jobtitle')->value ?? '',
+            ];
+          }
         }
       }
+
+      // 🔹 Champ URL direct pour field_logo_wp
+      $field_logo_wp = null;
+      if ($node->hasField('field_logo_wp') && !$node->get('field_logo_wp')->isEmpty()) {
+        $field_logo_wp = $node->get('field_logo_wp')->first()->target_id ?? null;
+      }
+
+      // 🔹 Champs taxonomie pour field_categorie_membre
+      $categories = [];
+      if ($node->hasField('field_categorie_membre') && !$node->get('field_categorie_membre')->isEmpty()) {
+        foreach ($node->get('field_categorie_membre') as $item) {
+          $term = $item->entity;
+          if ($term) {
+            $categories[] = [
+              'tid' => $term->id(),
+              'name' => $term->getName(),
+            ];
+          }
+        }
+      }
+
+      $result[] = [
+        'nid' => $node->id(),
+        'title' => $node->getTitle(),
+        'body' => $node->hasField('body') && !$node->get('body')->isEmpty() ? $node->get('body')->value : false,
+        'field_adresse' => $node->get('field_adresse')->value ?? '',
+        'field_channel' => $node->get('field_channel')->value ?? '',
+        'field_email' => $node->get('field_email')->value ?? '',
+        'field_facebook' => $getLinkUrl('field_facebook')($node),
+        'field_instagram' => $getLinkUrl('field_instagram')($node),
+        'field_linkedin' => $getLinkUrl('field_linkedin')($node),
+        'field_logo_url' => $getImageUrl('field_logo')($node),
+        'field_logo_wp' => $field_logo_wp, // ✅ URL correcte
+        'field_teaser_media_url' => $getImageUrl('field_teaser_media')($node),
+        'field_site_web' => $getLinkUrl('field_site_web')($node),
+        'field_telephone' => $getMultiValues('field_telephone')($node),
+        'field_contributions' => $getMultiValues('field_contributions')($node),
+        'field_dirigeants' => $getMultiValues('field_dirigeants')($node),
+        'field_galerie' => $getMultiValues('field_galerie')($node),
+        'field_id_membre_wp' => $node->get('field_id_membre_wp')->value ?? null,
+        'field_references_notables' => $getMultiValues('field_references_notables')($node),
+        'field_categorie_membre' => $categories, // ✅ tableau {tid, name}
+        'field_representants' => $representants,
+      ];
     }
 
-    $result[] = [
-      'nid' => $node->id(),
-      'title' => $node->getTitle(),
-      'field_activites' => $node->get('field_activites')->value ?? '',
-      'field_adresse' => $node->get('field_adresse')->value ?? '',
-      'field_channel' => $node->get('field_channel')->value ?? '',
-      'field_email' => $node->get('field_email')->value ?? '',
-      'field_facebook' => $getLinkUrl('field_facebook'),
-      'field_instagram' => $getLinkUrl('field_instagram'),
-      'field_linkedin' => $getLinkUrl('field_linkedin'),
-      'field_logo_url' => $getImageUrl('field_logo'),
-      'field_representants' => $representants,
-      'field_site_web' => $getLinkUrl('field_site_web'),
-      'field_teaser_media_url' => $getImageUrl('field_teaser_media'),
-      'field_teaser_text' => $node->get('field_teaser_text')->value ?? '',
-      'field_telephone' => $node->get('field_telephone')->value ?? '',
-    ];
-  }
+    // 🔹 Création de la réponse JSON avec CORS
+    $response = new JsonResponse($result);
+    $response->headers->set('Access-Control-Allow-Origin', '*');
+    $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    $response->headers->set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
-  return new JsonResponse($result);
+    return $response;
 }
+
 public function accept($node) {
     $node = Node::load($node);
 
