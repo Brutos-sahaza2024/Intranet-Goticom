@@ -123,43 +123,40 @@
     /* ===============================
        SIDEBAR
     ================================ */
-    .appel-offre__sidebar {
+    .appel-offre__sidebar,
+    .appel-offre-body {
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
+      gap: 20px;
     }
 
     .appel-offre__card {
-    background: #ffffff;
-    border: 1px solid #e6e8ec;
-    border-radius: 10px;
-    padding: 14px 16px;
-}
+      background: #ffffff;
+      border: 1px solid #e6e8ec;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
 
     .appel-offre__card h3 {
       border-bottom: 1px solid var(--gin-border-color-table-header);
       padding-bottom: 1rem;
     }
 
-    .appel-offre__sidebar .field {
-  display: flex;
-}
 
-.appel-offre__sidebar .appel-offre_reference, 
-.appel-offre__sidebar .appel-offre__lieu, 
-.appel-offre__sidebar .appel-offre__date 
-{
-  display: flex;
-  gap: 10px;
-}
 
-.appel-offre__info {
-  display: flex;
-  flex-direction: column;
-  
-  gap: 10px;
-  
-}
+    .appel-offre__sidebar .appel-offre_reference,
+    .appel-offre__sidebar .appel-offre__lieu,
+    .appel-offre__sidebar .appel-offre__date {
+      display: flex;
+    }
+
+    .appel-offre__info {
+      display: flex;
+      flex-direction: column;
+
+      gap: 10px;
+
+    }
 
     /* ===============================
        FORM
@@ -172,33 +169,54 @@
       border: 1px solid #d1d5db;
       margin-bottom: 0.75rem;
     }
+
+    .icon {
+      background: var(--gin-color-primary);
+      color: #fff;
+      padding: 12px;
+      margin-right: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width:992px) {
+      .appel-offre__container {
+        flex-wrap: wrap;
+        display: flex;
+      }
+      .appel-offre__sidebar, .appel-offre-body {
+        width: 100%;
+      }
+      .appel-offre__file .field--name-field-termes-de-reference,
+      .appel-offre__file .field--name-field-modele-de-cv {
+        width: 100%;
+        display: block;
+      }
+
+      .appel-offre__file .field--name-field-termes-de-reference .file,
+      .appel-offre__file .field--name-field-modele-de-cv .file {
+        display: initial;
+      }
+    }
+
   </style>
   <div class="appel-offre__container">
     {# ================= MAIN CONTENT ================= #}
-    <div>
-      <header class="appel-offre__header">
-        <div class='appel-offre_info_membre'>
-          {% if content.field_membres[0] %}
-          <div class="appel-offre__membre">
-            {{ content.field_membres }}
-          </div>
-          {% endif %}
-        </div>
-      </header>
-
+    <div class='appel-offre-body'>
       <div class="appel-offre__card appel-offre__content">
         {{ content.body }}
 
         {% if content.field_societe_restreinte[0] %}
-          <div class="appel-offre__societe_restreinte">
-            <i class="bi bi-building-check"></i>{{ content.field_societe_restreinte }}
-          </div>
+        <div class="appel-offre__societe_restreinte">
+          <i class="bi bi-building-check"></i>{{ content.field_societe_restreinte }}
+        </div>
         {% endif %}
       </div>
 
-      <div class="event__actions">
-          {{ content.like_and_dislike }}
-          {{ content.field_commentaires }}
+      <div class="appel-offre__card event__actions">
+        {{ content.like_and_dislike }}
+        {{ content.field_commentaires }}
       </div>
     </div>
 
@@ -207,31 +225,30 @@
 
       <div class="appel-offre__card appel-offre__info">
         <h3>{{ content.field_categorie }}</h3>
-        {% if content.field_mettre_a_jour[0] and content.field_mettre_a_jour[0]['#markup'] is same as(1) %}
-        <div class='appel-offre_mis_a_jour'>
-          {{ content.field_mettre_a_jour['#title'] }}
-        </div>
-        {% endif %}
-        <div class='appel-offre_reference'>
-          <i class="bi bi-bookmark-check"></i>{{ content.field_reference }}
-        </div>
 
-        {% if content.field_lieu[0] %}
-          <div class="appel-offre__lieu">
-            <i class="bi bi-geo-alt"></i>{{ content.field_lieu }}
+        <div class='appel-offre_reference'>
+          <div class="icon">
+            <i class="bi bi-bookmark-check-fill"></i>
           </div>
-        {% endif %}
+          {{ content.field_reference }}
+        </div>
 
         {% if content.field_start_date %}
-          <div class='appel-offre__date'>
-            <i class="bi bi-calendar"></i>{{ content.field_start_date }}
+        <div class='appel-offre__date'>
+          <div class="icon">
+            <i class="bi bi-calendar-event-fill"></i>
           </div>
+          {{ content.field_start_date }}
+        </div>
         {% endif %}
 
         {% if content.field_end_date %}
-          <div class='appel-offre__date'>
-            <i class="bi bi-calendar-check"></i>{{ content.field_end_date }}
+        <div class='appel-offre__date'>
+          <div class="icon">
+            <i class="bi bi-calendar-check-fill"></i>
           </div>
+          {{ content.field_end_date }}
+        </div>
         {% endif %}
       </div>
 

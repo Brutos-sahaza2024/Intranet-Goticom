@@ -1,0 +1,40 @@
+<div{{ attributes.addClass('showblock-mobil') }}>
+    <div class="cuurent-user-and-search">
+        {% if current_user_entity %}
+            <div class="current-user-info-messager-private field--name-user-picture">
+                {# Photo de profil #}
+                <a href="/intranet/user/{{ current_user_entity.uid.value }}" class="profil-current-user-info">
+                    {% if current_user_entity.user_picture.entity.fileuri %}
+                        <img src="{{ file_url(current_user_entity.user_picture.entity.fileuri) }}"
+                        alt="{{ current_user_entity.field_lastname.value }} {{ current_user_entity.field_firstname.value }}"
+                        class="current-user-avatar">
+                    {% else %}
+                        <img src="{{ file_url('https://png.pngtree.com/png-vector/20220817/ourmid/pngtree-man-avatar-with-circle-frame-vector-ilustration-png-image_6110328.png') }}" alt="{{ current_user_entity.field_lastname.value }} {{ current_user_entity.field_firstname.value }}">                      
+                    {% endif %}
+                
+                </a>
+                <div class="field_lastname-and-field_firstname">
+                    <a href="/intranet/user/{{ current_user_entity.uid.value }}" class="profil-representant">
+                        {# Prénom / Nom si champs personnalisés #}
+                        {% if current_user_entity.field_lastname.value %}
+                        <span class="current-user-lastname field--name-field-lastname">{{ current_user_entity.field_lastname.value }}</span>
+                        {% endif %}
+
+                        {% if current_user_entity.field_firstname.value %}
+                        <span class="current-user-firstname field--name-field-firstname">{{ current_user_entity.field_firstname.value }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+        {# 2️⃣ Zone de recherche utilisateurs #}
+    <div class="user-search">
+        <input type="text" id="userSearchInput" placeholder="{{ 'Search for a user...'|t }}" class="form-element">
+        <i class="bi bi-search"></i>
+    </div>
+    {# Ensuite tout le contenu du bloc #}
+  </div>
+  {{ content }}
+
+</div>

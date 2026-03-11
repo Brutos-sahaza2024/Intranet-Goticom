@@ -1,5 +1,6 @@
 <?php
 
+use Drupal\user\Entity\User;
  /**
  * Implements hook_theme_suggestions_HOOK_alter().
  */
@@ -9,4 +10,57 @@ function gin_custom_theme_suggestions_user_alter(array &$suggestions, array $var
   if (\Drupal::currentUser()->isAuthenticated() && in_array('user', $path_args)) {
     $suggestions[] = 'user__profile';
   }
+}
+     
+/**
+ * Implements hook_preprocess_HOOK() for block templates.
+ */
+function gin_custom_preprocess_block(array &$variables) {
+  // Vérifie si c'est le block de notifications de messages privés
+  $current_uid = \Drupal::currentUser()->id();
+  $user_entity = User::load($current_uid); // Charge l'entité complète
+  $variables['current_user_entity'] = $user_entity;
+}
+
+     
+/**
+ * Implements hook_preprocess_HOOK() for block templates.
+ */
+function gin_custom_entity_view(array &$build, \Drupal\Core\Entity\EntityInterface $entity, \Drupal\Core\Entity\Display\EntityViewDisplayInterface $display, $view_mode) {
+  // Vérifie si c'est le block de notifications de messages privés
+  if ($entity->getEntityTypeId() == 'user' && $view_mode == 'private_message_author') {    
+    $current_uid = \Drupal::currentUser()->id();
+    $user_entity = User::load($current_uid); // Charge l'entité complète
+    $build['current_user_entity_mode'] = $user_entity;
+  }
+}
+
+/**
+ * Implements hook_toolbar().
+ */
+function gin_custom_toolbar() {
+  $items = [];
+
+  // Récupérer le nombre de messages non lus (exemple avec Private Message)
+  $unread_count = \Drupal::service('private_message.service')->getUnreadMessageCount();
+
+  $items['private_messages_notify'] = [
+    '#type' => 'toolbar_item',
+    'tab' => [
+      '#type' => 'link',
+      '#title' => t('Messages (@count)', ['@count' => $unread_count]),
+      '#url' => \Drupal\Core\Url::fromRoute('private_message.private_message_page'),
+      '#attributes' => [
+        'title' => t('Voir mes messages privés'),
+        'class' => ['toolbar-icon', 'toolbar-icon-messages'],
+      ],
+    ],
+    '#weight' => 99,
+    '#cache' => [
+      'contexts' => ['user'],
+      'tags' => ['private_message_list'], // Invalider le cache à chaque nouveau message
+    ],
+  ];
+
+  return $items;
 }

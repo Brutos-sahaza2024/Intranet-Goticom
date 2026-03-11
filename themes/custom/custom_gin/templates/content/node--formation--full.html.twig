@@ -1,89 +1,318 @@
 {#
 /**
- * @file
- * Default theme implementation to display a node.
- *
- * Available variables:
- * - node: The node entity with limited access to object properties and methods.
- *   Only method names starting with "get", "has", or "is" and a few common
- *   methods such as "id", "label", and "bundle" are available. For example:
- *   - node.getCreatedTime() will return the node creation timestamp.
- *   - node.hasField('field_example') returns TRUE if the node bundle includes
- *     field_example. (This does not indicate the presence of a value in this
- *     field.)
- *   - node.isPublished() will return whether the node is published or not.
- *   Calling other methods, such as node.delete(), will result in an exception.
- *   See \Drupal\node\Entity\Node for a full list of public properties and
- *   methods for the node object.
- * - label: (optional) The title of the node.
- * - content: All node items. Use {{ content }} to print them all,
- *   or print a subset such as {{ content.field_example }}. Use
- *   {{ content|without('field_example') }} to temporarily suppress the printing
- *   of a given child element.
- * - author_picture: The node author user entity, rendered using the "compact"
- *   view mode.
- * - metadata: Metadata for this node.
- * - date: (optional) Themed creation date field.
- * - author_name: (optional) Themed author name field.
- * - url: Direct URL of the current node.
- * - display_submitted: Whether submission information should be displayed.
- * - attributes: HTML attributes for the containing element.
- *   The attributes.class element may contain one or more of the following
- *   classes:
- *   - node: The current template type (also known as a "theming hook").
- *   - node--type-[type]: The current node type. For example, if the node is an
- *     "Article" it would result in "node--type-article". Note that the machine
- *     name will often be in a short form of the human readable label.
- *   - node--view-mode-[view_mode]: The View Mode of the node; for example, a
- *     teaser would result in: "node--view-mode-teaser", and
- *     full: "node--view-mode-full".
- *   The following are controlled through the node publishing options.
- *   - node--promoted: Appears on nodes promoted to the front page.
- *   - node--sticky: Appears on nodes ordered above other non-sticky nodes in
- *     teaser listings.
- *   - node--unpublished: Appears on unpublished nodes visible only to site
- *     admins.
- * - title_attributes: Same as attributes, except applied to the main title
- *   tag that appears in the template.
- * - content_attributes: Same as attributes, except applied to the main
- *   content tag that appears in the template.
- * - author_attributes: Same as attributes, except applied to the author of
- *   the node tag that appears in the template.
- * - title_prefix: Additional output populated by modules, intended to be
- *   displayed in front of the main title tag that appears in the template.
- * - title_suffix: Additional output populated by modules, intended to be
- *   displayed after the main title tag that appears in the template.
- * - view_mode: View mode; for example, "teaser" or "full".
- * - teaser: Flag for the teaser state. Will be true if view_mode is 'teaser'.
- * - page: Flag for the full page state. Will be true if view_mode is 'full'.
- *
- * @see template_preprocess_node()
- *
- * @ingroup themeable
- */
+* @file
+* Default theme implementation to display a node.
+*
+* Available variables:
+* - node: The node entity with limited access to object properties and methods.
+* Only method names starting with "get", "has", or "is" and a few common
+* methods such as "id", "label", and "bundle" are available. For example:
+* - node.getCreatedTime() will return the node creation timestamp.
+* - node.hasField('field_example') returns TRUE if the node bundle includes
+* field_example. (This does not indicate the presence of a value in this
+* field.)
+* - node.isPublished() will return whether the node is published or not.
+* Calling other methods, such as node.delete(), will result in an exception.
+* See \Drupal\node\Entity\Node for a full list of public properties and
+* methods for the node object.
+* - label: (optional) The title of the node.
+* - content: All node items. Use {{ content }} to print them all,
+* or print a subset such as {{ content.field_example }}. Use
+* {{ content|without('field_example') }} to temporarily suppress the printing
+* of a given child element.
+* - author_picture: The node author user entity, rendered using the "compact"
+* view mode.
+* - metadata: Metadata for this node.
+* - date: (optional) Themed creation date field.
+* - author_name: (optional) Themed author name field.
+* - url: Direct URL of the current node.
+* - display_submitted: Whether submission information should be displayed.
+* - attributes: HTML attributes for the containing element.
+* The attributes.class element may contain one or more of the following
+* classes:
+* - node: The current template type (also known as a "theming hook").
+* - node--type-[type]: The current node type. For example, if the node is an
+* "Article" it would result in "node--type-article". Note that the machine
+* name will often be in a short form of the human readable label.
+* - node--view-mode-[view_mode]: The View Mode of the node; for example, a
+* teaser would result in: "node--view-mode-teaser", and
+* full: "node--view-mode-full".
+* The following are controlled through the node publishing options.
+* - node--promoted: Appears on nodes promoted to the front page.
+* - node--sticky: Appears on nodes ordered above other non-sticky nodes in
+* teaser listings.
+* - node--unpublished: Appears on unpublished nodes visible only to site
+* admins.
+* - title_attributes: Same as attributes, except applied to the main title
+* tag that appears in the template.
+* - content_attributes: Same as attributes, except applied to the main
+* content tag that appears in the template.
+* - author_attributes: Same as attributes, except applied to the author of
+* the node tag that appears in the template.
+* - title_prefix: Additional output populated by modules, intended to be
+* displayed in front of the main title tag that appears in the template.
+* - title_suffix: Additional output populated by modules, intended to be
+* displayed after the main title tag that appears in the template.
+* - view_mode: View mode; for example, "teaser" or "full".
+* - teaser: Flag for the teaser state. Will be true if view_mode is 'teaser'.
+* - page: Flag for the full page state. Will be true if view_mode is 'full'.
+*
+* @see template_preprocess_node()
+*
+* @ingroup themeable
+*/
 #}
-<article{{ attributes }}>
 
-  {{ title_prefix }}
-  {% if label and not page %}
-    <h2{{ title_attributes }}>
-      <a href="{{ url }}" rel="bookmark">{{ label }}</a>
-    </h2>
-  {% endif %}
-  {{ title_suffix }}
 
-  {% if display_submitted %}
-    <footer>
-      {{ author_picture }}
-      <div{{ author_attributes }}>
-        {% trans %}Submitted by {{ author_name }} on {{ date }}{% endtrans %}
-        {{ metadata }}
+<article {{ attributes.addClass('formation') }}>
+
+  <style>
+    /* ===============================
+       LAYOUT
+    ================================ */
+    .formation {
+      background: #f9fafb;
+    }
+
+    .formation__container {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+    }
+
+    /* ===============================
+       HEADER
+    ================================ */
+    .formation__header h1 {
+      margin-bottom: 1rem;
+    }
+
+    .formation__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid var(--gin-border-color-layer);
+      background: var(--gin-bg-item);
+      padding: 0.35rem 0.75rem;
+      border-radius: 5px;
+    }
+
+    .formation__badge .field--name-field-categorie,
+    formation__dates,
+    .formation__card .formation__place_name,
+    .formation__content .formation__date {
+      display: flex
+    }
+
+    .formation__dates {
+      display: flex;
+      margin: 1rem 0;
+    }
+
+    .formation__dates>div {
+      min-width: 35%
+    }
+
+    .formation__dates .field {
+      display: inline-block;
+    }
+
+    .formation__dates>div:last-child {
+      padding-left: 1rem;
+      border-left: 1px solid var(--gin-border-color-table-header)
+    }
+
+    .formation__meta,
+    .formation__card>h3 {
+      border-bottom: 1px solid var(--gin-border-color-table-header);
+      padding-bottom: 1rem;
+    }
+
+    /* ===============================
+       CONTENT
+    ================================ */
+    .formation__content h2 {
+      margin-top: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .formation__card .formation__place_name,
+    .formation__content .formation__date {
+      gap: 10px
+    }
+
+    .formation__content .formation__place_name {
+      padding-bottom: 15px;
+    }
+
+    .formation__card .formation__date,
+    .formation__card .formation__prix {
+      padding-top: 15px;
+      border-top: 1px solid #c0b9b9
+    }
+
+    .formation__place_name .field--name-field-address {
+      color: var(--gin-color-text-light);
+    }
+
+    .formation__place_name .field--name-field-place-name {
+      font-weight: var(--gin-font-weight-bold);
+    }
+
+
+    /* ===============================
+       FILES
+    ================================ */
+    .formation__files {
+      margin-top: 2rem;
+    }
+
+    .formation__file {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      background: #f9fafb;
+    }
+
+    .formation__file a {
+      text-decoration: none;
+    }
+
+    /* ===============================
+       SIDEBAR
+    ================================ */
+    .formation__sidebar,
+    .formation__content {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .formation__sidebar .member-logo-wp {
+      width: 100px
+    }
+
+    .formation__card {
+      background: #ffffff;
+      border: 1px solid #e6e8ec;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .formation__card h3 {
+      margin-bottom: 1rem;
+    }
+
+    .formation__sidebar .field {
+      display: flex;
+    }
+
+    .formation__sidebar .field.field--name-field-formateurs{
+       flex-direction: column;
+    }
+
+
+    .formation__sidebar .formation_reference,
+    .formation__sidebar .formation__lieu,
+    .formation__sidebar .formation__date {
+      display: flex;
+      gap: 10px;
+    }
+
+    .formation__info {
+      display: flex;
+      flex-direction: column;
+
+      gap: 10px;
+
+    }
+
+    /* ===============================
+       FORM
+    ================================ */
+    .formation__form input,
+    .formation__form textarea {
+      width: 100%;
+      padding: 0.65rem;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      margin-bottom: 0.75rem;
+    }
+  </style>
+  <div class="formation__container">
+    {# ================= MAIN CONTENT ================= #}
+    <div>
+      <header class="formation__header">
+        {{ content.field_image }}
+      </header>
+
+      <div class="formation__content ">
+        <div class="formation__card formation__corps ">
+          <h3>{{ "About the formation" | t}}</h3>
+          {{ content.body }}
+        </div>
+
+        <div class="formation__card formation__actions">
+          {{ content.like_and_dislike }}
+          {{ content.field_commentaires }}
+        </div>
       </div>
-    </footer>
-  {% endif %}
+    </div>
 
-  <div{{ content_attributes }}>
-    {{ content }}
+    {# ================= SIDEBAR ================= #}
+    <aside class="formation__sidebar">
+      {% if content.field_place_name[0] or content.field_address[0]%}
+      <div class="formation__card">
+        <h3>{{ 'formation location' | t }}</h3>
+        <div class="formation__place_name">
+          <i class="bi bi-geo-alt"></i>
+          <div>
+            {{ content.field_place_name }} {{ content.field_address }}
+          </div>
+        </div>
+
+        {% if content.field_start_date[0] and content.field_end_date[0] %}
+        <div class="formation__date">
+          <i class="bi bi-calendar2-date"></i><div>{{ content.field_start_date }}{{ content.field_end_date }}</div>
+        </div>
+        {% endif %}
+
+        {% if content.field_prix[0] %}
+        <div class="formation__prix">
+          {{ content.field_prix }}
+        </div>
+        {% endif %}
+
+      </div>
+      {% endif %}
+
+      {% if content.field_formateurs[0] %}
+      <div class="formation__card formation__formateurs">
+        <h3>{{ 'Trainers' | t }}</h3>
+        {{ content.field_formateurs }}
+      </div>
+      {% endif %}
+
+      {% if content.field_member[0] %}
+      <div class="formation__card formation__member">
+        <h3>{{ 'Organizer' | t }}</h3>
+        <div class='formation_address'>
+          {{ content.field_member }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if content.field_webform[0] %}
+      <div class="formation__card formation__form">
+        <h3>{{ "Register for this formation" | t }}</h3>
+        {{ content.field_webform }}
+      </div>
+      {% endif %}
+    </aside>
   </div>
 
 </article>

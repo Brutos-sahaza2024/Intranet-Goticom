@@ -18,18 +18,68 @@
 #}
 <style>
   .user-profile__wrapper {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 30px;
+    display: flex;
+    gap: 20px;
   }
 
   .user-profile__sidebar {
-    background: #f5f5f5;
     padding: 30px;
+    margin-bottom: 30px;
+    background: var(--gin-bg-layer, width);
+    border: 1px solid var(--gin-border-color-layer);
+    border-radius: 12px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 25%;
+    min-height: 550px;
+  }
+  
+  .user-profile__content {
+    width: 100%;
+  }
+
+  .private_message_link_wrapper a {
+    padding: 10px 20px;
+    border-radius: 20px;
+    background: var(--gin-color-primary);
+    color: #fff;
+    font-size: 12px;
+    position: absolute;
+    width: calc(100% - 120px);
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 40px;
+  }
+
+  .private_message_link_wrapper a:hover {
+    background: var(--gin-color-primary-hover);
   }
 
   .user-profile__card {
     text-align: center;
+  }
+
+  .user-profile__card .js-form-item  {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 300;
+    margin: 0;
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+  }
+
+  .user-profile__card .js-form-item h4 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 300;
   }
 
   .user-profile__picture img {
@@ -54,16 +104,20 @@
 
   .user-profile__block {
     margin-bottom: 30px;
+    background: var(--gin-bg-layer, width);
+    border: 1px solid var(--gin-border-color-layer);
+    border-radius: 12px;
   }
 
   .user-profile__block-title {
-    background: #005ca9;
-    color: #fff;
-    padding: 12px 20px;
+    color: var(--gin-color-primary);
+    font-size: var(--gin-font-size-h2);
+    padding: 12px 0;
+    margin: 0 20px;
+    border-bottom: 1px solid var(--gin-color-primary);
   }
 
   .user-profile__block-body {
-    background: #fff;
     padding: 20px;
   }
 

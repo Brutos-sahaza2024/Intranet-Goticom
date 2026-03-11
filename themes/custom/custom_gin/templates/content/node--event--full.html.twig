@@ -99,7 +99,7 @@
 
     .event__badge .field--name-field-categorie,
     event__dates,
-    .event__content .event__place_name,
+    .event__card .event__place_name,
     .event__content .event__date {
       display: flex
     }
@@ -136,7 +136,7 @@
       margin-bottom: 1rem;
     }
 
-    .event__content .event__place_name,
+    .event__card .event__place_name,
     .event__content .event__date {
       gap: 10px
     }
@@ -145,7 +145,7 @@
       padding-bottom: 15px;
     }
 
-    .event__content .event__date {
+    .event__card .event__date {
       padding-top: 15px;
       border-top: 1px solid #c0b9b9
     }
@@ -241,7 +241,7 @@
     {# ================= MAIN CONTENT ================= #}
     <div>
       <header class="event__header">
-        {{ content.field_teaser_media }}
+        {{ content.field_image }}
         <div class="event__meta">
           {% if content.field_categorie %}
           <div class="event__badge">
@@ -283,25 +283,7 @@
           {{ content.body }}
         </div>
 
-        <div class="event__card">
-          <h3>{{ 'Event location' | t }}</h3>
-          {% if content.field_place_name[0] or content.field_address[0]%}
-          <div class="event__place_name">
-            <i class="bi bi-geo-alt"></i>
-            <div>
-              {{ content.field_place_name }} {{ content.field_address }}
-            </div>
-          </div>
-          {% endif %}
-
-          {% if content.field_start_date %}
-          <div class="event__date">
-            <i class="bi bi-calendar2-date"></i>{{ content.field_start_date }}
-          </div>
-          {% endif %}
-        </div>
-
-        <div class="event__actions">
+        <div class="event__card event__actions">
           {{ content.like_and_dislike }}
           {{ content.field_commentaires }}
         </div>
@@ -310,6 +292,24 @@
 
     {# ================= SIDEBAR ================= #}
     <aside class="event__sidebar">
+      {% if content.field_place_name[0] or content.field_address[0]%}
+      <div class="event__card">
+        <h3>{{ 'Event location' | t }}</h3>
+        <div class="event__place_name">
+          <i class="bi bi-geo-alt"></i>
+          <div>
+            {{ content.field_place_name }} {{ content.field_address }}
+          </div>
+        </div>
+
+        {% if content.field_start_date %}
+          <div class="event__date">
+            <i class="bi bi-calendar2-date"></i>{{ content.field_start_date }}
+          </div>
+        {% endif %}
+      </div>
+      {% endif %}    
+      
       {% if content.field_member[0] %}
       <div class="event__card event__member">
         <h3>{{ 'Organizer' | t }}</h3>
@@ -321,6 +321,7 @@
 
       {% if content.field_deadline[0] or content.field_registration_link[0] %}
       <div class="event__card event__inscriptions">
+        <h3>{{ 'Registration deadline'|t }}</h3>
         {% if content.field_deadline %}
         <div class="event__deadline">
           {{ content.field_deadline }}
@@ -334,8 +335,6 @@
         {% endif %}
       </div>
       {% endif %}
-
-
 
       {% if content.field_webform[0] %}
       <div class="event__card event__form">

@@ -1,0 +1,390 @@
+{#
+/**
+* @file
+* Default theme implementation to display a node.
+*
+* Available variables:
+* - node: The node entity with limited access to object properties and methods.
+* Only method names starting with "get", "has", or "is" and a few common
+* methods such as "id", "label", and "bundle" are available. For example:
+* - node.getCreatedTime() will return the node creation timestamp.
+* - node.hasField('field_example') returns TRUE if the node bundle includes
+* field_example. (This does not indicate the presence of a value in this
+* field.)
+* - node.isPublished() will return whether the node is published or not.
+* Calling other methods, such as node.delete(), will result in an exception.
+* See \Drupal\node\Entity\Node for a full list of public properties and
+* methods for the node object.
+* - label: (optional) The title of the node.
+* - content: All node items. Use {{ content }} to print them all,
+* or print a subset such as {{ content.field_example }}. Use
+* {{ content|without('field_example') }} to temporarily suppress the printing
+* of a given child element.
+* - author_picture: The node author user entity, rendered using the "compact"
+* view mode.
+* - metadata: Metadata for this node.
+* - date: (optional) Themed creation date field.
+* - author_name: (optional) Themed author name field.
+* - url: Direct URL of the current node.
+* - display_submitted: Whether submission information should be displayed.
+* - attributes: HTML attributes for the containing element.
+* The attributes.class element may contain one or more of the following
+* classes:
+* - node: The current template type (also known as a "theming hook").
+* - node--type-[type]: The current node type. For example, if the node is an
+* "Article" it would result in "node--type-article". Note that the machine
+* name will often be in a short form of the human readable label.
+* - node--view-mode-[view_mode]: The View Mode of the node; for example, a
+* teaser would result in: "node--view-mode-teaser", and
+* full: "node--view-mode-full".
+* The following are controlled through the node publishing options.
+* - node--promoted: Appears on nodes promoted to the front page.
+* - node--sticky: Appears on nodes ordered above other non-sticky nodes in
+* teaser listings.
+* - node--unpublished: Appears on unpublished nodes visible only to site
+* admins.
+* - title_attributes: Same as attributes, except applied to the main title
+* tag that appears in the template.
+* - content_attributes: Same as attributes, except applied to the main
+* content tag that appears in the template.
+* - author_attributes: Same as attributes, except applied to the author of
+* the node tag that appears in the template.
+* - title_prefix: Additional output populated by modules, intended to be
+* displayed in front of the main title tag that appears in the template.
+* - title_suffix: Additional output populated by modules, intended to be
+* displayed after the main title tag that appears in the template.
+* - view_mode: View mode; for example, "teaser" or "full".
+* - teaser: Flag for the teaser state. Will be true if view_mode is 'teaser'.
+* - page: Flag for the full page state. Will be true if view_mode is 'full'.
+*
+* @see template_preprocess_node()
+*
+* @ingroup themeable
+*/
+#}
+
+{% set linkedin_url = content.field_linkedin|render|striptags|trim %}
+{% set facebook_url = content.field_facebook|render|striptags|trim %}
+{% set instagram_url = content.field_instagram|render|striptags|trim %}
+
+<article{{ attributes.addClass('member-company') }}>
+
+  <style>
+    /* ===============================
+   GLOBAL
+================================ */
+    .member-company {
+      background: #f9fafb;
+    }
+
+    /* ===============================
+   LAYOUT
+================================ */
+    .member-company__container {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+    }
+
+    .member-company__container>div {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* ===============================
+   BUSINESS CARD
+================================ */
+    .card-wrapper {
+      display: flex;
+      min-height: 320px;
+      background: #ffffff;
+      border: 1px solid #e6e8ec;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .card-left {
+      width: 40%;
+      background: #f3f3f3;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .company-name {
+      margin-top: 20px;
+      font-weight: 600;
+      letter-spacing: 2px;
+    }
+
+    .card-right {
+      width: 60%;
+      padding: 40px;
+    }
+
+    .card-name {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 30px;
+      color: var(--gin-color-primary);
+    }
+
+    .card-infos {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+    }
+
+    .icon {
+      background: var(--gin-color-primary);
+      color: #fff;
+      padding: 12px;
+      margin-right: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon i {
+      font-size: 16px;
+    }
+
+    .text {
+      font-size: 14px;
+    }
+
+    /* ===============================
+   CONTENT & SIDEBAR CARDS
+================================ */
+    .member-company__content,
+    .member-company__sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .member-company__card {
+      background: #ffffff;
+      border: 1px solid #e6e8ec;
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .member-company__card h3 {
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--gin-border-color-table-header);
+      padding-bottom: 0.75rem;
+    }
+
+    /* ===============================
+   SOCIAL LINKS
+================================ */
+    .member-company_address {
+      display: flex;
+      gap: 20px;
+    }
+
+    .member-company_address a i {
+      font-size: 30px;
+    }
+
+    /* ===============================
+   BODY CARD SPACING
+================================ */
+    .member-company__card.member-company__corps>div {
+      margin-bottom: 20px;
+    }
+
+    /* ===============================
+   RESPONSIVE
+================================ */   
+
+    @media (max-width: 992px) {
+      .member-company__container {
+        grid-template-columns: 1fr;
+      }
+
+      .card-wrapper {
+        flex-direction: column;
+      }
+
+      .card-left,
+      .card-right {
+        width: 100%;
+      }
+
+      .card-left {
+        padding: 30px;
+      }
+
+      .card-right {
+        padding: 30px 0;
+      }
+    }
+
+    @media (min-width: 993px) {
+      .card-right {
+        padding: 30px;
+      }
+    }
+
+
+
+
+  </style>
+
+  <div class="member-company__container">
+    {# ================= MAIN CONTENT ================= #}
+    <div>
+      <div class="member-company__card card-wrapper business-card">
+        {# LEFT SIDE #}
+        <div class="card-left">
+          <div class="logo">
+            {{ content.field_logo_wp }}
+          </div>
+        </div>
+
+        {# RIGHT SIDE #}
+        <div class="card-right">
+
+          {% if label %}
+          <div class="card-name">
+            {{ label }}
+          </div>
+          {% endif %}
+
+          <div class="card-infos">
+            {% if node.field_dirigeants.value %}
+            <div class="info-item">
+            {% if content.field_dirigeants[1] %}
+            <div class="icon"><i class="bi bi-people-fill"></i></div>
+            <div class='info-dirigeant'>
+            <div class="field__label">{{ 'Executives'|t }}</div>
+            {{ content.field_dirigeants }}
+            </div>
+            {% else %}
+            <div class="icon"><i class="bi bi-person-fill"></i></div>
+            <div class='info-dirigeant'>
+            <div class="field__label">{{ 'Executive'|t }}</div>
+            {{ content.field_dirigeants }}
+            </div>
+            {% endif %}
+            </div>
+            {% endif %}
+
+            {% if node.field_telephone.value %}
+            <div class="info-item">
+              <div class="icon"><i class="bi bi-telephone-fill"></i></div>
+              <div class="text">{{ content.field_telephone }}</div>
+            </div>
+            {% endif %}
+
+            {% if node.field_email.value %}
+            <div class="info-item">
+              <div class="icon"><i class="bi bi-envelope-fill"></i></div>
+              <div class="text">{{ content.field_email }}</div>
+            </div>
+            {% endif %}
+
+            {% if node.field_site_web.value %}
+            <div class="info-item">
+              <div class="icon"><i class="bi bi-globe"></i></div>
+              <div class="text">{{ content.field_site_web }}</div>
+            </div>
+            {% endif %}
+
+            {% if node.field_adresse.value %}
+            <div class="info-item">
+              
+              <div class="icon"><i class="bi bi-geo-alt-fill"></i></div>
+              <div class="text">{{ content.field_adresse }}</div>
+            </div>
+            {% endif %}
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="member-company__content ">
+        {% if content.body[0] or content.field_references_notables[0] or
+        content.field_galerie[0] %}
+        <div class="member-company__card member-company__corps ">
+          <h3>{{ "About the company" | t}}</h3>
+          {{ content.body }}
+          {{ content.field_references_notables }}
+          {{ content.field_galerie }}
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+
+    {# ================= SIDEBAR ================= #}
+    <aside class="member-company__sidebar">
+      {% if content.field_categorie_membre[0] %}
+      <div class="member-company__card member-category">
+      <h3>{{ 'Industry sector'|t }}</h3>
+          {{ content. field_categorie_membre }}      
+      </div>
+      {% endif %}
+
+      {% if content.field_facebook[0] or content.field_linkedin[0] or content.field_instagram[0] %}
+      <div class="member-company__card member-company__member">
+        <h3>{{ 'Social media' | t }}</h3>
+        <div class='member-company_address'>
+          {% if content.field_facebook[0] %}
+          <a href={{ facebook_url }} target="_blank" class="_facebook-lc"><i class="fa-brands fa-facebook"></i></a>
+          {% elseif content.field_linkedin[0] %}
+          <a href={{ linkedin_url }} target="_blank" class="_linkedin-lc"><i class="fa-brands fa-linkedin"></i></a>
+          {% elseif content.field_instagram[0] %}
+          <a href={{ instagram_url }} target="_blank" class="_instagram-lc"><i class="fa-brands fa-instagram"></i></a>
+          {% endif %}
+          {#{ content.field_facebook }}
+          {{ content.field_linkedin }}
+          {{ content.field_instagram }#}
+        </div>
+      </div>
+      {% endif %}
+
+      {% set dirigeant_count = content.dirigeants|length %}
+      {% set representants_count = content.representants|length %}
+
+      {% if content.dirigeants %}
+      <div class="member-company__card member-company__corps ">
+        {% if dirigeant_count > 3 %}
+        <h3>{{ "Directors" | t}}</h3>
+        {{ content.dirigeants }}
+        {% else %}
+        <h3>{{ "Director" | t}}</h3>
+        {{ content.dirigeants }}
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if content.representants %}
+      <div class="member-company__card member-company__corps ">
+        {% if representants_count > 3 %}
+        <h3>{{ "Our contacts" | t}}</h3>
+        {{ content.representants }}
+        {% else %}
+        <h3>{{ "Our contact" | t}}</h3>
+        {{ content.representants }}
+        {% endif %}
+      </div>
+      {% endif %}
+
+    </aside>
+  </div>
+  </article>

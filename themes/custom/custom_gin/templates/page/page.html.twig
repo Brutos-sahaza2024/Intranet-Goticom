@@ -46,18 +46,29 @@
   <div class="gin-breadcrumb-wrapper">
   {% if route_name == 'entity.node.canonical' %}
     <div class="region region-breadcrumb gin-region-breadcrumb">
-      <nav class="breadcrumb" role="navigation" aria-labelledby="system-breadcrumb">
+      <nav class="breadcrumb gin-breadcrumb" role="navigation" aria-labelledby="system-breadcrumb">
         <h2 id="system-breadcrumb" class="visually-hidden">{{ 'Breadcrumb'|t }}</h2>
-        <ol class="breadcrumb__list">
-          <li class="breadcrumb__item">
-            {% if entity_edit_url and entity_title %}
-              <a class="breadcrumb__link gin-back-to-admin" href="{{ entity_edit_url }}">{{ 'Edit %title'|t({ '%title': entity_title }) }}</a>
-            {% elseif is_admin %}
-              <a class="breadcrumb__link gin-back-to-admin" href="{{ path('system.admin_content') }}">{{ 'Back to Administration'|t }}</a>
-            {% else %}
-              <a class="breadcrumb__link gin-back-to-admin" href="{{ front_page }}">{{ 'Back to home'|t }}</a>
-            {% endif %}   
+        <ol class="gin-breadcrumb__list">
+          {% if entity_edit_url and entity_title %}
+          <li class="gin-breadcrumb__item">
+            <a class="gin-breadcrumb__link" href="{{ entity_edit_url }}">{{ 'Edit %title'|t({ '%title':
+              entity_title }) }}</a>
           </li>
+          {% elseif is_front %}
+          <li class="breadcrumb__item">
+            <a class="gin-breadcrumb__link" href="#"></a>
+          </li>
+          {% else %}
+          <li class="gin-breadcrumb__item">
+             <a class="gin-breadcrumb__link" href="{{ front_page }}">{{ 'Back to site'|t }}</a>
+          </li>
+          <li class="gin-breadcrumb__item">
+            <a class="gin-breadcrumb__link" href="{{ link_page_view.url }}">{{ link_page_view.text }}</a>
+          </li>
+          <li class="gin-breadcrumb__item">
+            <a class="gin-breadcrumb__link">{{ node.title.value }}</a>
+          </li>
+          {% endif %}
         </ol>
       </nav>
     </div>

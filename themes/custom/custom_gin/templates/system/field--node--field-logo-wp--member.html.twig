@@ -54,7 +54,11 @@
   {% else %}
     {% for item in items %}
     <div{{ attributes }}>
+    {% if link_active %}
     <a href="{{ path('entity.node.canonical', {'node': element['#object'].id}) }}">
+    {% else %}
+    <a href="{{ item.content }}" data-lightbox="pods-logo" class="box">
+    {% endif %}
     <img  class='member-logo-wp' src="{{ item.content }}" />
     </a>
     </div>
@@ -68,7 +72,11 @@
     {% endif %}
     {% for item in items %}
     <div{{ attributes }}>
+    {% if link_active %}
     <a href="{{ path('entity.node.canonical', {'node': element['#object'].id}) }}">
+    {% else %}
+    <a href="{{ item.content }}" data-lightbox="pods-logo" class="box">
+    {% endif %}
     <img  class='member-logo-wp' src="{{ item.content }}" />
     </a>
     </div>

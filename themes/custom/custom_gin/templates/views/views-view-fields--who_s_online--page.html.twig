@@ -1,0 +1,49 @@
+{% set linkedin = fields.field_linkedin.content|render|striptags|trim %}
+{% set facebook = fields.field_facebook.content|render|striptags|trim %}
+{% set instagram = fields.field_instagram.content|render|striptags|trim %}
+{% set link_user = fields.view_user.content|render|striptags|trim %}
+
+<div class="team-style-one-items _representants">
+  <div class="team-style-one-item">
+    <div>
+      <div class="thumb">
+        {{ fields.user_picture.content }}
+      </div>
+
+      <div class="info">
+        <span>{{ fields.field_job.content }}</span>
+        <h4>
+          <a href="{{ link_user }}">{{ fields.field_firstname.content }} {{ fields.field_lastname.content }}</a>
+        </h4>
+        <div class="social-overlay">
+          {% if linkedin is not empty %}
+          <a href="{{ linkedin }}" class="linkedin" target="_blank" rel="noopener">
+            <i class="fab fa-linkedin-in"></i>
+          </a>
+          {% endif %}
+
+          {% if instagram is not empty %}
+          <a href="{{ instagram }}" class="instagram" target="_blank" rel="noopener">
+            <i class="fab fa-instagram"></i>
+          </a>
+          {% endif %}
+
+          {% if facebook is not empty %}
+          <a href="{{ facebook }}" class="facebook" target="_blank" rel="noopener">
+            <i class="fab fa-facebook-f"></i>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="icon-plus">
+      {% if show_pm_button %}
+      <div class="icon-button">
+        <a href="{{ path('private_message.private_message_create', {'recipient': pm_target_uid}) }}">
+           <i class="bi bi-chat-dots"></i>
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,7 @@
+{% for item in items %}
+  <div{{ attributes.addClass('image-in-private-message')}}>
+    <a href="{{ item.content['#item'].entity.uri.value | file_url }}" class="glightbox" data-lightbox="example-set"> 
+      {{ item.content }}
+    </a>
+  </div>
+{% endfor %}
