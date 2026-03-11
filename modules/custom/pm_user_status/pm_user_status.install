@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * Implements hook_schema().
+ */
+function pm_user_status_schema() {
+  $schema['pm_user_online'] = [
+    'description' => 'Table storing online users',
+    'fields' => [
+      'uid' => ['type' => 'int', 'not null' => TRUE],
+      'last_ping' => ['type' => 'int', 'not null' => TRUE],
+    ],
+    'primary key' => ['uid'],
+  ];
+  return $schema;
+}
+
+  

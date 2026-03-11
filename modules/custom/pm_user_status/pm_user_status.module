@@ -1,0 +1,99 @@
+<?php
+
+use Drupal\private_message\Entity\PrivateMessageThread;
+use Drupal\user\UserInterface;
+use Drupal\Core\Url;
+use Drupal\Core\Database\Database;
+
+/**
+ * Vérifie si la table pm_user_online existe, sinon la crée.
+ */
+function pm_user_status_ensure_table_exists() {
+  $schema = Database::getConnection()->schema();
+
+  if (!$schema->tableExists('pm_user_online')) {
+    $schema->createTable('pm_user_online', [
+      'fields' => [
+        'uid' => [
+          'type' => 'int',
+          'not null' => TRUE,
+          'unsigned' => TRUE,
+        ],
+        'last_ping' => [
+          'type' => 'int',
+          'not null' => TRUE,
+        ],
+        'is_typing' => [
+          'type' => 'int',
+          'size' => 'tiny',
+          'not null' => TRUE,
+          'default' => 0,
+        ],
+        'typing_to_uid' => [
+          'type' => 'int',
+          'unsigned' => TRUE,
+          'not null' => FALSE,
+          'default' => 0,
+        ],
+      ],
+      'primary key' => ['uid'],
+    ]);
+  }  
+}
+
+// Appelle cette fonction au chargement du module.
+pm_user_status_ensure_table_exists();
+
+/*function pm_user_status_update_9001() {
+  $schema = \Drupal::database()->schema();
+
+  if ($schema->tableExists('pm_user_online') &&
+      !$schema->fieldExists('pm_user_online', 'typing_to_uid')) {
+
+    $schema->addField('pm_user_online', 'typing_to_uid', [
+      'type' => 'int',
+      'unsigned' => TRUE,
+      'not null' => FALSE,
+      'description' => 'UID of the user being typed to',
+    ]);
+  }
+}
+*/
+/**
+ * Ajout du JS sur toutes les pages.
+ */
+function pm_user_status_page_attachments(array &$attachments) {
+  $attachments['#attached']['library'][] = 'pm_user_status/pm_user_status';
+  //pm_user_status_update_9001();
+  $attachments['#attached']['drupalSettings']['pmUserStatus'] = [
+    'pingUrl' => Url::fromRoute('pm_user_status.ping')->toString(),
+    'activeUsersUrl' => Url::fromRoute('pm_user_status.active_users')->toString(),
+    'typingUrl' => Url::fromRoute('pm_user_status.typing')->toString(),
+  ];
+}
+
+/**
+ * Injecte l'ID de l'interlocuteur dans le thread.
+ */
+function pm_user_status_preprocess_private_message_thread(array &$variables) {
+  $thread = $variables['private_message_thread'];
+  $current_uid = \Drupal::currentUser()->id();
+
+  $variables['thread_user_uid'] = NULL;
+
+  if ($thread instanceof PrivateMessageThread) {
+    foreach ($thread->getMembers() as $member) {
+      if ($member instanceof UserInterface && $member->id() != $current_uid) {
+        $variables['thread_user_uid'] = $member->id();
+        // 👇 injecté pour le JS
+        $variables['#attached']['drupalSettings']['pmUserStatus']['threadUserUid']
+          = $member->id();
+        break;
+      }
+    }
+  }
+
+  // Important pour éviter cache foireux
+  $variables['#cache']['contexts'][] = 'user';
+}
+

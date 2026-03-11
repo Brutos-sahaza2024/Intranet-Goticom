@@ -1,0 +1,20 @@
+pm_user_status.ping:
+  path: '/pm-user-status/ping'
+  defaults:
+    _controller: '\Drupal\pm_user_status\Controller\UserStatusController::ping'
+  requirements:
+    _permission: 'access content'
+
+pm_user_status.active_users:
+  path: '/pm-user-status/active-users'
+  defaults:
+    _controller: '\Drupal\pm_user_status\Controller\UserStatusController::activeUsers'
+  requirements:
+    _permission: 'access content'
+
+pm_user_status.typing:
+  path: '/pm-user-status/typing'
+  defaults:
+    _controller: '\Drupal\pm_user_status\Controller\UserStatusController::typing'
+  requirements:
+    _permission: 'access content'

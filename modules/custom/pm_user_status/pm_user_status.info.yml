@@ -1,0 +1,7 @@
+name: 'Private Message User Status'
+type: module
+description: 'Gestion du statut en ligne / hors ligne pour les messages privés'
+core_version_requirement: ^9 || ^10
+package: Custom
+dependencies:
+  - private_message
