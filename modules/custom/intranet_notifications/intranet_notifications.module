@@ -2,59 +2,121 @@
 
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Render\Markup;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
 use Drupal\notification_system_database\Entity\Notification;
 
 /**
  * Implements hook_ENTITY_TYPE_insert() pour les nodes.
  */
-function intranet_notifications_node_insert(EntityInterface $entity) {
-  /** @var \Drupal\node\NodeInterface $node */
-  $node = $entity;
-  
-  // Déterminer le type de notification selon le type de contenu
+function intranet_notifications_node_insert(NodeInterface $node) {
+
+  // Envoyer seulement si publié à la création
+  if ($node->isPublished()) {
+    _intranet_notifications_send_notification($node);
+  }
+
+}
+
+/**
+ * Implements hook_node_update().
+ */
+function intranet_notifications_node_update(NodeInterface $node) {
+
+  if ($node->isPublished()) {
+
+    if (!_intranet_notifications_has_previous_published_revision($node)) {
+      _intranet_notifications_send_notification($node);
+    }
+
+  }
+
+}
+
+function _intranet_notifications_has_previous_published_revision(NodeInterface $node) {
+
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+
+  $revisions = $storage->revisionIds($node);
+
+  foreach ($revisions as $revision_id) {
+
+    if ($revision_id == $node->getRevisionId()) {
+      continue;
+    }
+
+    $revision = $storage->loadRevision($revision_id);
+
+    if ($revision->isPublished()) {
+      return TRUE;
+    }
+
+  }
+
+  return FALSE;
+}
+/**
+ * Envoi de la notification.
+ */
+function _intranet_notifications_send_notification(NodeInterface $node) {
+
   $notification_types = [
     'article' => 'new_article',
     'event' => 'new_event',
     'webform' => 'new_poll',
-    'appel_d_offre' => 'new_appelè_d_offre',
-    'member' => 'new_member'
-    // Ajoute tes autres types de contenu ici
+    'appel_d_offre' => 'new_appele_d_offre',
+    'member' => 'new_member',
+    'formation' => 'new_formation',
+    'page_de_base' => 'new_page_de_base'
   ];
-  
-  if (isset($notification_types[$node->bundle()])) {
-    // Récupérer tous les utilisateurs (ou ceux qui ont un rôle spécifique)
-    $user_ids = _intranet_notifications_get_target_users();
-    
-    if (!empty($user_ids)) {
-      $notification = Notification::create([
-        'user_id' => $user_ids,
-        'provider_id' => 'content_notifications',
-        'notification_type' => $notification_types[$node->bundle()],
-        'created' => $node->getCreatedTime(),
-        'title' => _intranet_notifications_build_title_html($notification_types[$node->bundle()], [
-          'author' => $node->getOwner()->getDisplayName(),
-          'title' => $node->getTitle(),
-        ]),
-        'body' => $node->hasField('body') ? $node->body->summary : '',
-        'link' => $node->toUrl()->setAbsolute(TRUE)->toString(),
-      ]);
-      
-      $notification->save();
-    }
+
+  if (!isset($notification_types[$node->bundle()])) {
+    return;
   }
+
+  $user_ids = _intranet_notifications_get_target_users();
+
+  if (empty($user_ids)) {
+    return;
+  }
+
+  $url = Url::fromRoute('entity.node.canonical', [
+    'node' => $node->id()
+  ]);
+
+  $notification = Notification::create([
+    'user_id' => $user_ids,
+    'provider_id' => 'content_notifications',
+    'notification_type' => $notification_types[$node->bundle()],
+    'created' => $node->getCreatedTime(),
+    'title' => _intranet_notifications_build_title_html(
+      $notification_types[$node->bundle()],
+      [
+        'author' => $node->getOwner()->getDisplayName(),
+        'title' => $node->getTitle(),
+      ]
+    ),
+    'link' => [
+      'uri' => $url->toUriString()
+    ]
+  ]);
+
+  $notification->save();
 }
 
 /**
  * Implements hook_ENTITY_TYPE_insert() pour les commentaires.
  */
-function intranet_notifications_comment_insert(EntityInterface $entity) {
+function intranet_notifications_comment_insert(EntityInterface $entity)
+{
   /** @var \Drupal\comment\CommentInterface $comment */
   $comment = $entity;
-  
+
   // Notifier l'auteur du contenu commenté
   $commented_entity = $comment->getCommentedEntity();
   $author_id = $commented_entity->getOwnerId();
-  
+
+
   // Ne pas notifier si l'auteur commente son propre contenu
   if ($author_id != $comment->getOwnerId()) {
     $notification = Notification::create([
@@ -64,11 +126,13 @@ function intranet_notifications_comment_insert(EntityInterface $entity) {
       'created' => $comment->getCreatedTime(),
       'title' => _intranet_notifications_build_title_html('new_comment', [
         'author' => $comment->getOwner()->getDisplayName(),
+        'title' => $commented_entity->label(),
       ]),
-      'body' => $comment->hasField('comment_body') ? substr(strip_tags($comment->comment_body->value), 0, 200) : '',
-      'link' => $commented_entity->toUrl()->setAbsolute(TRUE)->toString(),
+      'link' => [
+        'uri' => Url::fromRoute('entity.' . $commented_entity->getEntityTypeId() . '.canonical', [$commented_entity->getEntityTypeId() => $commented_entity->id()])->toUriString()
+      ]
     ]);
-    
+
     $notification->save();
   }
 }
@@ -76,7 +140,8 @@ function intranet_notifications_comment_insert(EntityInterface $entity) {
 /**
  * Implements hook_ENTITY_TYPE_insert() pour votingapi_vote (likes/dislikes).
  */
-function intranet_notifications_vote_insert(EntityInterface $entity) {
+function intranet_notifications_vote_insert(EntityInterface $entity)
+{
   /** @var \Drupal\votingapi\Entity\Vote $vote */
   $vote = $entity;
 
@@ -84,14 +149,14 @@ function intranet_notifications_vote_insert(EntityInterface $entity) {
   $voted_entity = \Drupal::entityTypeManager()
     ->getStorage($vote->getVotedEntityType())
     ->load($vote->getVotedEntityId());
-  
+
   if ($voted_entity) {
     $author_id = $voted_entity->getOwnerId();
-    
+
     // Ne pas notifier si l'auteur like son propre contenu
     if ($author_id != $vote->getOwnerId()) {
       $vote_type = $vote->bundle(); // 'like' ou 'dislike'
-      
+
       $notification = Notification::create([
         'user_id' => [$author_id],
         'provider_id' => 'content_notifications',
@@ -99,10 +164,13 @@ function intranet_notifications_vote_insert(EntityInterface $entity) {
         'created' => $vote->getCreatedTime(),
         'title' => _intranet_notifications_build_title_html($vote_type == 'like' ? 'new_like' : 'new_dislike', [
           'author' => $vote->getOwner()->getDisplayName(),
+          'title' => $voted_entity->label(),
         ]),
-        'link' => $voted_entity->toUrl()->setAbsolute(TRUE)->toString(),
+        'link' => [
+          'uri' => Url::fromRoute('entity.' . $voted_entity->getEntityTypeId() . '.canonical', [$voted_entity->getEntityTypeId() => $voted_entity->id()])->toUriString()
+        ],
       ]);
-      
+
       $notification->save();
     }
   }
@@ -112,7 +180,8 @@ function intranet_notifications_vote_insert(EntityInterface $entity) {
 /**
  * Helper: Récupérer les utilisateurs qui doivent recevoir la notification.
  */
-function _intranet_notifications_get_target_users() {
+function _intranet_notifications_get_target_users()
+{
   // Option 1: Tous les utilisateurs authentifiés
   $query = \Drupal::entityQuery('user')
     ->accessCheck(FALSE)
@@ -126,13 +195,91 @@ function _intranet_notifications_get_target_users() {
 /**
  * Génère un titre HTML pour les notifications.
  */
-function _intranet_notifications_build_title_html(
+//ameliorer les titres en fonction du type de notification et du contexte
+function _intranet_notifications_build_title_html(string $type, array $context = [])
+{
+
+  $author = $context['author'] ?? t('Quelqu’un');
+  $title = $context['title'] ?? '';
+
+  switch ($type) {
+
+    case 'new_article':
+      return t('@author a publié un nouvel article : @title', [
+        '@author' => $author,
+        '@title' => $title,
+      ]);
+
+    case 'new_event':
+      return t('@author a publié un nouvel événement : @title', [
+        '@author' => $author,
+        '@title' => $title,
+      ]);
+
+    case 'new_comment':
+      return t('@author a commenté votre contenu : @title', [
+        '@author' => $author,
+        '@title' => $title,
+      ]);
+
+    case 'new_like':
+      return t('@author a aimé votre contenu : @title', [
+        '@author' => $author,
+        '@title' => $title,
+      ]);
+
+    case 'new_dislike':
+      return t('@author n’a pas aimé votre contenu : @title', [
+        '@author' => $author,
+        '@title' => $title,
+      ]);
+
+    case 'new_dislike':
+      return t('@author n’a pas aimé votre contenu : @title', [
+        '@author' => $author,
+        '@title' => $title,
+      ]);
+
+    case 'new_formation':
+      return t('@author a publié une nouvelle formation : @title', [
+        '@author' => $author,
+        '@title' => $title,
+      ]);
+
+    case 'new_page_de_base':
+      return t('@author a publié une nouvelle page : @title', [
+        '@author' => $author,
+        '@title' => $title,
+      ]);
+
+    case 'new_appele_d_offre':
+      return t('@author a publié un nouvel appel d’offres : @title', [
+        '@author' => $author,
+        '@title' => $title,
+      ]);
+
+    case 'new_member':
+      return t('Un nouveau membre a rejoint : @author', [
+        '@author' => $author,
+      ]);
+
+    case 'new_webform':
+      return t('@author a publié un nouveau sondage : @title', [
+        '@author' => $author,
+        '@title' => $title,
+      ]);
+
+    default:
+      return t('Vous avez une nouvelle notification');
+  }
+}
+function _intranet_notifications_build_body_html(
   string $type,
   array $context = []
 ) {
   switch ($type) {
     case 'new_article':
-       return t(
+      return t(
         '@author a publié un nouvel article : @title',
         [
           '@author' => $context['author'] ?? t('Quelqu’un'),

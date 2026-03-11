@@ -1,0 +1,37 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for Global Custom Translation module.
+ */
+function global_custom_translation_preprocess_block(&$variables)
+{
+    $id_block = $variables['elements']['#plugin_id'];
+    if ($id_block === "statistiques_membres_dashboard" || $id_block === "color_calendar_block") {
+            $variables['label'] = t($variables['label']);
+    }
+}
+
+function global_custom_translation_preprocess_menu(&$variables)
+{
+    // Add a custom class to all blocks provided by this module.
+    if ($variables['menu_name'] === "main") {
+        foreach ($variables['items'] as &$item) {
+            $item['title'] = t($item['title']);
+            if ($item['below']) {
+                foreach ($item['below'] as &$sub_item) {
+                    $sub_item['title'] = t($sub_item['title']);
+                }
+            }
+        }
+    }
+}
+
+
+function global_custom_translation_form_alter(&$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id)
+{
+    if($form_id === 'comment_commentaire_form') {
+        $form['field_commentaire']['widget'][0]['value']['#placeholder'] = t($form['field_commentaire']['widget'][0]['value']['#placeholder']);
+    }
+}
+

@@ -1,0 +1,5 @@
+name: 'Global Custom Translation'
+type: module
+description: 'Provides a global custom translation system for specific areas, strings, and contexts of the site.'
+package: Custom
+core_version_requirement: ^10 || ^11
