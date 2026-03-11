@@ -1,0 +1,17 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for Field Display Customizer module.
+ */
+
+function field_display_customizer_preprocess_field(&$variables)
+{
+    // Add a class to the field wrapper for fields that have a custom display.
+    if (isset($variables['field_name']) && $variables['field_name'] === "field_logo_wp") {
+        $variables["link_active"] = true;
+        if ($variables['element']['#view_mode'] === 'full') {
+            $variables["link_active"] = false;
+        }
+    }
+}
