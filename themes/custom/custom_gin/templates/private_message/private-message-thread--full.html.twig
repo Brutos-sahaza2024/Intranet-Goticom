@@ -1,0 +1,34 @@
+<div{{ attributes.addClass('pm-thread') }}>
+  {# HEADER #}
+  <div class="pm-thread-header">
+    {# Utilisateurs #}
+    <div class="pm-thread-users"  data-id-membre="{{ member_id }}">
+      <div class="back-to-boitedereceptiondeprivatemessage">
+        <i class="bi bi-arrow-left"></i>
+      </div>
+      {{ content.members }}
+    </div>
+
+    {# Actions (supprimer / vider / bloquer) #}
+    <div class="pm-thread-actions">
+      {{ content.delete_link }}
+      {{ content.clear_history_link }}
+    </div>
+
+  </div>
+
+  {# MESSAGES #}
+  <div class="pm-thread-messages">
+    {{ content.private_messages }}
+  </div>
+
+  {# FORMULAIRE #}
+  <div class="pm-thread-form">
+     {{ content.private_message_form }}
+     {#<div class="send-message">
+        <div class="icon-send-messsage" role="button" tabindex="0">
+            <i class="bi bi-send"></i>
+        </div>
+     </div>#}
+  </div>
+</div>
