@@ -1,0 +1,108 @@
+<?php
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\node\Entity\Node;
+use Drupal\user\Entity\User;
+use Drupal\Core\Entity\EntityStorageException;
+
+/**
+ * Implémentation de hook_entity_presave().
+ *
+ * - Assigne field_societe quand un user est ajouté comme représentant
+ * - Vérifie qu'il n'est pas déjà rattaché
+ * - Détecte les utilisateurs détachés et vide leur field_societe
+ */
+function member_representant_auto_entity_presave(EntityInterface $entity) {
+
+  // On cible uniquement les nodes de type "member"
+  if ($entity->getEntityTypeId() !== 'node' || $entity->bundle() !== 'member') {
+    return;
+  }
+
+  if (!$entity->hasField('field_representants')) {
+    return;
+  }
+
+  // Récupérer les représentants AVANT modification
+  $original_reps = [];
+  if (!$entity->isNew()) {
+    $original = \Drupal::entityTypeManager()
+      ->getStorage('node')
+      ->loadUnchanged($entity->id());
+
+    if ($original && $original->hasField('field_representants')) {
+      foreach ($original->get('field_representants')->referencedEntities() as $user) {
+        if ($user instanceof User) {
+          $original_reps[$user->id()] = $user;
+        }
+      }
+    }
+  }
+
+  // Récupérer les représentants APRÈS modification (nouvelle valeur)
+  $new_reps = [];
+  foreach ($entity->get('field_representants')->referencedEntities() as $user) {
+    if ($user instanceof User) {
+      $new_reps[$user->id()] = $user;
+    }
+  }
+
+  $member_id = $entity->id();
+
+  // ===============================
+  // 1️⃣ GESTION DES AJOUTS
+  // ===============================
+  foreach ($new_reps as $uid => $user) {
+
+    if (!$user->hasField('field_societe')) {
+      continue;
+    }
+
+    $current_societe = $user->get('field_societe')->getValue();
+
+    // Si l'utilisateur est nouveau dans la liste (présent maintenant mais pas avant)
+    if (!isset($original_reps[$uid])) {
+
+      // S'il a déjà une société, on bloque
+      if (!empty($current_societe)) {
+        \Drupal::messenger()->addError(
+          t('L’utilisateur @name est déjà rattaché à une société. Rattachement impossible.',
+            ['@name' => $user->getDisplayName()]
+          )
+        );
+
+        throw new EntityStorageException(
+          "Rattachement impossible pour l'utilisateur {$user->getDisplayName()}."
+        );
+      }
+
+      // Sinon on lui assigne ce member
+      $user->set('field_societe', [
+        'target_id' => $member_id,
+      ]);
+      $user->save();
+    }
+  }
+
+  // ===============================
+  // 2️⃣ GESTION DES DÉTACHEMENTS
+  // ===============================
+  foreach ($original_reps as $uid => $user) {
+
+    // Si l'utilisateur était avant, mais n'est PLUS dans la nouvelle liste → il a été détaché
+    if (!isset($new_reps[$uid])) {
+
+      if ($user->hasField('field_societe')) {
+        // On vide uniquement son champ field_societe
+        $user->set('field_societe', NULL);
+        $user->save();
+
+        \Drupal::messenger()->addMessage(
+          t('L’utilisateur @name a été détaché du member et son champ société a été vidé.',
+            ['@name' => $user->getDisplayName()]
+          )
+        );
+      }
+    }
+  }
+}

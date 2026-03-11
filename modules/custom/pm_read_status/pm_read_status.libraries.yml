@@ -1,0 +1,6 @@
+read_status:
+  js:
+    js/read-status.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings

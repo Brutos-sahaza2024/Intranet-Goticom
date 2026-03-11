@@ -1,0 +1,7 @@
+name: PM Read Status
+type: module
+description: Mark private messages as read with custom table
+core_version_requirement: ^9 || ^10 || ^11
+package: Custom
+dependencies:
+  - private_message

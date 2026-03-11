@@ -1,0 +1,9 @@
+name: 'Member Representant Auto'
+type: module
+description: 'Gère automatiquement field_societe des utilisateurs quand ils sont attachés/détachés du champ field_representants d’un member.'
+core_version_requirement: ^9 || ^10
+package: Custom
+dependencies:
+  - drupal:node
+  - drupal:user
+

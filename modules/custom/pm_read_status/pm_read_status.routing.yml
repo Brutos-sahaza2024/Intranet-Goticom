@@ -1,0 +1,23 @@
+pm_read_status.mark_read:
+  path: '/pm-read/{thread_id}'
+  defaults:
+    _controller: '\Drupal\pm_read_status\Controller\PmReadController::markRead'
+    _title: 'Mark as read'
+  requirements:
+    _permission: 'access content'
+  methods: [POST]
+pm_read_status.check_read:
+  path: '/pm-check-read/{thread_id}'
+  defaults:
+    _controller: '\Drupal\pm_read_status\Controller\PmReadController::checkRead'
+  requirements:
+    _permission: 'access content'
+  methods: [GET]
+
+pm_read_status.update_state:
+  path: '/pm-update-state'
+  defaults:
+    _controller: '\Drupal\pm_read_status\Controller\PmReadController::updateStatus'
+  requirements:
+    _permission: 'access content'
+  methods: [POST]

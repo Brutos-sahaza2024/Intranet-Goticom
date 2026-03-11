@@ -1,0 +1,39 @@
+<?php
+
+/**
+ * Implements hook_schema().
+ */
+function pm_read_status_schema() {
+  $schema['pm_read_status'] = [
+    'description' => 'Stores read status per user per thread.',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+      ],
+      'thread_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+      ],
+      'uid' => [
+        'type' => 'int',
+        'not null' => TRUE,
+      ],
+      'is_read' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'default' => 0,
+      ],
+      'updated' => [
+        'type' => 'int',
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'thread_user' => ['thread_id', 'uid'],
+    ],
+  ];
+
+  return $schema;
+}

@@ -1,0 +1,137 @@
+<?php
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Database\Database;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\private_message\Entity\PrivateMessageThread;
+use Drupal\user\UserInterface;
+
+/**
+ * Implements hook_page_attachments().
+ */
+/**
+ * Create table manually if missing.
+ */
+function pm_read_status_update_9001() {
+
+  $schema = \Drupal::database()->schema();
+
+  if (!$schema->tableExists('pm_read_status')) {
+
+    $schema->createTable('pm_read_status', [
+      'fields' => [
+        'id' => [
+          'type' => 'serial',
+          'not null' => TRUE,
+        ],
+        'id_user_send_message' => [
+          'type' => 'int',
+          'not null' => TRUE,
+        ],
+        'id_user_recept_message' => [
+          'type' => 'int',
+          'not null' => TRUE,
+        ], 
+        'thread_id' => [
+          'type' => 'int',
+          'not null' => TRUE,
+        ],      
+        'is_read' => [
+          'type' => 'int',
+          'size' => 'tiny',
+          'default' => 0,
+        ],
+        'updated' => [
+          'type' => 'int',
+          'not null' => TRUE,
+        ],
+      ],
+      'primary key' => ['id'],
+      'indexes' => [
+        'thread_user' => ['id_user_send_message', 'id_user_recept_message'],
+      ],
+    ]);
+
+  }
+}
+
+pm_read_status_update_9001();
+
+function pm_read_status_page_attachments(array &$attachments) {
+  $route_match = \Drupal::routeMatch();
+
+  // Adapter selon ta route du thread
+  if ($route_match->getRouteName() == 'entity.private_message_thread.canonical' || $route_match->getRouteName() == 'entity.private_message.canonical') {
+
+    $thread = $route_match->getParameter('private_message_thread');  
+    if ($thread) {
+      $current_user_id = \Drupal::currentUser()->id();
+      $attachments['#attached']['library'][] = 'pm_read_status/read_status';
+      $attachments['#attached']['drupalSettings']['threadId'] = $thread->id();
+      $attachments['#attached']['drupalSettings']['currentUid'] = $current_user_id;
+    }
+  }
+}
+
+/**
+ * When a private message is created,
+ * create is_read = 0 for recipients.
+ */
+function pm_read_status_entity_presave(EntityInterface $entity) {
+
+  if ($entity->getEntityTypeId() !== 'private_message_thread') {
+    return;
+  }
+  // current user is the sender
+  $sender_id = \Drupal::currentUser()->id();
+ 
+  $connection = \Drupal::database();
+ // 1. Récupérer le dernier message ajouté au thread
+  $members = $entity->getMembers();
+  // 2. On boucle sur les membres pour trouver celui qui n'est PAS l'expéditeur
+  $recept_id = null;
+  foreach ($members as $member) {
+    // Si l'ID du membre est différent de l'utilisateur actuel (celui qui envoie)
+    if ($member->id() != $sender_id) {
+      $recept_id = $member->id();  
+    }
+  }
+  
+  $connection->insert('pm_read_status')
+  ->fields([
+    'id_user_send_message' => $sender_id,
+    'id_user_recept_message' => $recept_id, 
+    'thread_id' => $entity->id(),
+    'is_read' => 0,
+    'updated' => \Drupal::time()->getRequestTime(),
+  ])
+  ->execute();
+
+}
+
+
+function pm_read_status_preprocess_private_message_thread(&$variables) {
+ // Vérifie si l'entité existe dans les variables
+  if (!empty($variables['elements']['#private_message_thread'])) {
+    $thread = $variables['elements']['#private_message_thread'];
+  }
+  elseif (!empty($variables['private_message_thread'])) {
+    $thread = $variables['private_message_thread'];
+  }
+  else {
+    return;
+  }
+
+  $member_id = 0;
+  
+  // current user is the sender
+  $recept_id = \Drupal::currentUser()->id();
+  foreach ($thread->getMembers() as $member) {
+       // Si l'ID du membre est différent de l'utilisateur actuel (celui qui envoie)
+    if ($member->id() != $recept_id) {
+      $member_id = $member->id();  
+    }
+  }
+
+  $variables['member_id'] = $member_id;
+}
