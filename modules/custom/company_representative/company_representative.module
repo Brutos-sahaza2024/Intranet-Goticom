@@ -1,0 +1,52 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for Company representative module.
+ */
+function company_representative_preprocess_node(&$variables)
+{
+    if ($variables['view_mode'] === 'full' && $variables['node']->getType() === 'member') {
+
+        $node = $variables['node'];
+        $items = $node->get('field_representants');
+
+        $dirigeants_ids = [];
+        $autres_ids = [];
+
+        foreach ($items as $delta => $item) {
+
+            $user = $item->entity;
+
+            if (!$user || $user->get('field_job')->isEmpty()) {
+                continue;
+            }
+
+            $job = $user->get('field_job')->value;
+
+            if (in_array($job, [
+                'directeur_general_dg',
+                'president_directeur_general_pdg',
+            ])) {
+                $dirigeants_ids[] = $item->target_id;
+            }
+            else {
+                $autres_ids[] = $item->target_id;
+            }
+        }
+
+        $view_builder = \Drupal::entityTypeManager()->getViewBuilder('user');
+
+        if (!empty($dirigeants_ids)) {
+            $dirigeants_users = \Drupal\user\Entity\User::loadMultiple($dirigeants_ids);
+            $variables['content']['dirigeants'] = $view_builder->viewMultiple($dirigeants_users, 'representant');
+        }
+
+        if (!empty($autres_ids)) {
+            $autres_users = \Drupal\user\Entity\User::loadMultiple($autres_ids);
+            $variables['content']['representants'] = $view_builder->viewMultiple($autres_users, 'representant');
+        }
+
+        unset($variables['content']['field_representants']);
+    }
+}

@@ -2,7 +2,335 @@
     cursor: pointer;
 }
 
+
 .button, .button:not(:focus), .form-actions .button, .project__action_button, .action-link--icon-trash.action-link{
     padding: 14px 34px 14px 34px;
     border-radius: 50px;
+}
+
+/* Position flottante */
+/* Conteneur principal, juste position fixe */
+.messages-list {
+  position: fixed;
+  top: 60px;
+  right: 0;
+  z-index: 9999;
+}
+
+/* Chaque message individuel */
+.messages-list__item {
+  min-width: 320px;
+  max-width: 420px;
+  margin-bottom: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  border-radius: 6px;
+
+  /* Animation d'entrée */
+  animation: slideInRight .4s ease forwards;
+
+  /* Pour la disparition */
+  transition: opacity .5s ease, transform .5s ease;
+}
+
+/* Animation entrée */
+@keyframes slideInRight {
+  from {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.private-message-add-form > div {
+    display: flex;
+    flex: 0 0 calc(80% - 5px);
+    gap: 10px;
+}
+
+.private-message-add-form div.field--widget-string-textarea {
+  flex: 0 0 85%;
+}
+
+.private-message-add-form .js-form-type-textarea {
+  margin: 0;
+  position: relative;
+}
+
+.private-message-add-form .js-form-type-textarea label {
+  position: absolute;
+  top: -20px;
+}
+
+.pm-thread-form  .js-form-type-managed-file.form-type--managed-file {
+    margin: 0 !important;
+}
+
+.pm-thread-form input.js-form-submit {
+    border-radius: 3px !important;
+    flex: 0 0 calc(20% - 5px);
+}  
+
+.pm-thread-form .form-item__error-message {
+  position: absolute;
+  margin: 0;
+}
+
+.pm-thread-form .ajax-progress--throbber {
+  position: absolute !important;
+  top: 15px;
+}
+
+.pm-thread-form span.file.file--mime-image-jpeg.file--image {
+    display: none;
+}
+
+.pm-thread-form .form-managed-file__meta {
+    margin: 0;
+}
+
+.pm-thread-form .form-managed-file__image-preview.image-preview {
+    margin: 0;
+}
+
+.private-message-form .pm-thread-form .button--extrasmall.remove-button.js-form-submit.form-submit,
+.private-message-form .image-widget .remove-button,
+.private-message-form .form-managed-file .remove-button {
+    position: absolute;
+    background-image: url('trash3.svg');
+    color: transparent !important;
+    max-width: 33px;
+    background-color: var(--gin-color-primary);
+    background-repeat: no-repeat;
+    z-index: 99;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    padding: 5px !important;    
+    background-position: center;
+    border-radius: 5px  !important;
+}
+
+.pm-thread-form .button--extrasmall.remove-button.js-form-submit.form-submit:hover,
+.image-widget .remove-button:hover {
+  color: transparent !important;
+}
+
+.private-message-thread.private-message-thread-full .form-managed-file.no-upload {
+    display: block;
+    max-height: 45px;
+    position: relative;
+}
+
+.private-message-thread.private-message-thread-full .form-managed-file.no-upload .image-style-thumbnail {
+  width: 45px;
+  max-height: 45px;
+}
+
+.private-message-thread.private-message-thread-full span.file.file--mime-image-png.file--image {
+    display: none;
+}
+
+.private-message-thread.private-message-thread-full .form-managed-file__meta {
+    display: block;
+}
+
+/* Typing indicator container */
+.private-message-thread.private-message-thread-inbox .contextual-region .user-status .field.field--name-field-message .chat-bubble,
+.private-message-thread.private-message-thread-inbox .contextual-region .user-status.typing .field.field--name-field-message .field__item {
+  display:none;
+}
+
+.private-message-thread.private-message-thread-inbox.unread-thread .contextual-region .field.field--name-field-message .field__item {
+  font-weight: 700;
+}
+
+.private-message-thread.private-message-thread-inbox .contextual-region .field.field--name-field-message .field__item {
+  font-weight: 100;
+}
+
+.private-message-thread.private-message-thread-inbox .contextual-region .user-status .field.field--name-field-message .field__item{
+  display: block;
+}
+
+.private-message-thread.private-message-thread-inbox .contextual-region .user-status.typing .field.field--name-field-message .chat-bubble {
+  display: inline-block;
+}
+
+.private-message-thread.private-message-thread-inbox .contextual-region .field.field--name-field-message .typing {
+  align-items: center;
+  display: flex;
+  height: 17px;
+}
+
+.private-message-thread.private-message-thread-inbox .contextual-region .field.field--name-field-message .typing .dot {
+  animation: mercuryTypingAnimation 1.8s infinite ease-in-out;
+  background-color: #CCCCCC ; 
+  border-radius: 50%;
+  height: 7px;
+  margin-right: 4px;
+  vertical-align: middle;
+  width: 7px;
+  display: inline-block;
+}
+
+.private-message-thread.private-message-thread-inbox .contextual-region .field.field--name-field-message .typing .dot:nth-child(1) {
+  animation-delay: 200ms;
+}
+
+.private-message-thread.private-message-thread-inbox .contextual-region .field.field--name-field-message .typing .dot:nth-child(2) {
+  animation-delay: 300ms;
+}
+
+.private-message-thread.private-message-thread-inbox .contextual-region .field.field--name-field-message .typing .dot:nth-child(3) {
+  animation-delay: 400ms;
+}
+
+.private-message-thread.private-message-thread-inbox .contextual-region .field.field--name-field-message .typing .dot:last-child {
+  margin-right: 0;
+}
+
+@keyframes mercuryTypingAnimation {
+  0% {
+    transform: translateY(0);
+    background-color: #CCCCCC;
+  }
+  28% {
+    transform: translateY(-7px);
+    background-color: #B7D3C8;
+  }
+  44% {
+    transform: translateY(0);
+    background-color: #9ECAB9;
+  }
+}
+
+.private-message-add-form .claro-details__wrapper .js-form-item {
+  margin: 0;
+}
+
+#private-message-page .field--name-field-image .form-managed-file__main {
+  width: 40px;
+  height: 40px;
+}
+
+.private-message-form .form-managed-file__meta {
+  margin: 0 !important;
+  position: absolute;
+  top: 0;
+  width: 40px;
+  height: 40px;
+}
+
+.private-message-form .form-managed-file.no-upload {
+  position: relative;
+}
+
+.image-widget .file.file,
+.private-message-form .file a,
+.private-message-form .file span,
+.ajax-progress--throbber {
+  display: none;
+}
+
+.private-message-form .file {
+  padding-left: 0 !important;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: contain !important;
+  margin: 0 !important;
+  width: 40px;
+  height: 40px;
+  color: transparent;
+}
+
+.private-message-form .file:hover {
+  color: transparent;
+}
+
+.private-message-thread-messages .private-message.private-message-default.private-message-author-other.contextual-region ._user-infos,
+.private-message.private-message-default.private-message-author-self .user-home ,
+#private-message-page .private-message-thread-messages .private-message.private-message-default.private-message-author-other.contextual-region .field--name-created {
+    display: none;
+}
+
+#private-message-page .private-message-thread-messages .private-message.private-message-default.private-message-author-other.contextual-region .contextual-region{
+  display: flex;
+}
+#private-message-page .private-message-thread-messages .private-message.private-message-default.private-message-author-other.contextual-region .contextual-region .user-and-created{
+  display: inline-block;
+}
+#block-gin-custom-content .private-message-author-self .message-content{
+  margin-right: 0 !important;
+}
+
+#private-message-page .private-message-thread-full .field--name-private-messages .private-message .field--name-created {
+    position: initial;
+}
+
+#block-gin-custom-content .private-message-author-other .message-content{
+  margin-left: 10px !important;
+}
+
+#block-gin-custom-content .private-message{
+  width: fit-content !important;
+  max-width: 70%;           
+  min-width: 30px;
+}
+
+.image-in-private-message img{
+  max-width: 300px;
+}
+
+.field.field--name-private-messages.field--type-entity-reference .private-message-wrapper.field__item:last-child .private-message.private-message-default.private-message-author-other.contextual-region .field--name-created{
+  display: block !important;
+  position: absolute !important;
+  top: -25px;
+}
+
+.path-private-messages .layout-container #block-gin-custom-content .back-to-boitedereceptiondeprivatemessage{
+  display: none;
+  display: inline-block;
+  position: absolute;
+  left: 0;
+  top: 25px;
+  font-size: 20px;
+}
+
+.path-private-messages .layout-container #block-gin-custom-content .back-to-boitedereceptiondeprivatemessage i{
+  font-weight: 700;
+}
+
+#admin-toolbar-user-menu .toolbar-button--collapsible{
+      padding: 0 !important;
+}
+
+#admin-toolbar-user-menu .toolbar-button--collapsible.toolbar-button--icon--user::before{
+  width: 45px !important;
+  height: 45px !important;
+}
+  
+@media (max-width: 1024px) {
+    .path-private-messages .layout-container #block-gin-custom-content,
+    .path-private-messages #block-gin-custom-boitedereceptiondeprivatemessage{
+      display: none;
+    }
+    .path-private-messages main .region.region-content {
+      display: block !important;
+    }
+    .path-private-messages #block-gin-custom-boitedereceptiondeprivatemessage ,
+    .path-private-messages .layout-container #block-gin-custom-content{
+        width: 100% !important;
+    }
+    .path-private-messages #block-gin-custom-boitedereceptiondeprivatemessage.showblock-mobil,
+    .path-private-messages .layout-container #block-gin-custom-content.showblock-mobil,
+    .path-private-messages .layout-container #block-gin-custom-content .back-to-boitedereceptiondeprivatemessage{
+      display: block;
+    }  
+
+    #block-gin-custom-content .pm-thread-header .pm-thread-users{
+      margin-left: 30px;
+    }
 }

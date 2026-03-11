@@ -1,0 +1,121 @@
+<?php
+
+use Drupal\Core\Breadcrumb\Breadcrumb;
+use Drupal\Core\Link;
+use Drupal\Core\Routing\RouteMatchInterface;
+
+function custom_breadcrumb_system_breadcrumb_alter(
+  Breadcrumb &$breadcrumb,
+  RouteMatchInterface $route_match,
+  array $context
+) {
+  $route_name = $route_match->getRouteName();
+  if (
+    $route_name === 'entity.taxonomy_term.canonical' &&
+    $route_match->getParameter('taxonomy_term')->bundle() === 'categorie_membre'
+  ) {
+
+    $links = $breadcrumb->getLinks();
+
+    $current = array_pop($links);
+
+    $links[] = Link::createFromRoute(
+      t('Sector activity'),
+      'view.secteur_d_activite.page_1'
+    );
+
+    // On remet le dernier item (label seulement)
+    $term = $route_match->getParameter('taxonomy_term');
+
+    $links[] = Link::createFromRoute(
+      $term->label(),
+      '<nolink>'
+    );
+
+    // On remplace l'objet breadcrumb complet
+    $new = new Breadcrumb();
+    foreach ($links as $link) {
+      $new->addLink($link);
+    }
+
+    $new->addCacheContexts(['route']);
+    $new->addCacheableDependency($term);
+
+    $breadcrumb = $new;
+  }
+  elseif($route_name === 'entity.user.canonical') {
+    $links = $breadcrumb->getLinks();
+
+    $current = array_pop($links);
+
+    $links[] = Link::createFromRoute(
+      t('Users'),
+      'view.representants.page_1'
+    );
+
+    // On remet le dernier item (label seulement)
+    $user = $route_match->getParameter('user');
+
+    $links[] = Link::createFromRoute(
+      $user->getAccountName(),
+      '<nolink>'
+    );
+
+    // On remplace l'objet breadcrumb complet
+    $new = new Breadcrumb();
+    foreach ($links as $link) {
+      $new->addLink($link);
+    }
+
+    $new->addCacheContexts(['route']);
+    $new->addCacheableDependency($user);
+
+    $breadcrumb = $new;
+  }
+}
+
+
+function custom_breadcrumb_preprocess_page(&$variables)
+{
+  if (!empty($variables['node'])) {
+    $node = $variables['node'];
+    $label = $node->type->entity->label();
+    
+    if ($node->bundle() == 'article') {
+      $variables['link_page_view'] = Link::createFromRoute(
+        t('Articles'),
+        'view.article.page_1'
+      );
+    } elseif ($node->bundle() == 'event') {
+      $variables['link_page_view'] = Link::createFromRoute(
+        t('Events'),
+        'view.evenements.page_1'
+      );
+    } elseif ($node->bundle() == 'formation') {
+      $variables['link_page_view'] = Link::createFromRoute(
+        t('Formations'),
+        'view.formations.page_1'
+      );
+    } elseif ($node->bundle() == 'appel_d_offre') {
+      $variables['link_page_view'] = Link::createFromRoute(
+        t('Calls for tenders'),
+        'view.apple_d_offre.page_1'
+      );
+    } elseif ($node->bundle() == 'webform') {
+      $variables['link_page_view'] = Link::createFromRoute(
+        t('Surveys'),
+        'view.sondage.page_1'
+      );
+    } elseif ($node->bundle() == 'member') {
+      $variables['link_page_view'] = Link::createFromRoute(
+        t('Members'),
+        'view.membres.page_1'
+      );
+    } else {
+      $variables['link_page_view'] = Link::createFromRoute(
+        $label,
+        '<nolink>'
+      );
+    }
+  }
+}
