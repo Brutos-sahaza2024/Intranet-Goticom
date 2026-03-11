@@ -8,8 +8,8 @@ function send_a_private_message_preprocess_views_view_fields(array &$variables) 
   $view = $variables['view'];
 
   // On cible UNIQUEMENT la view "representants"
-  if ($view->id() !== 'representants') {
-    return;
+  if (!in_array($view->id(), ['representants', 'who_s_online'])) {
+  return;
   }
 
   /** @var \Drupal\views\ResultRow $row */
@@ -48,6 +48,8 @@ function send_a_private_message_form_private_message_form_alter(
   $form_id
 ) {
   if ($form_id === 'private_message_add_form') {
+    $form['actions']['#type'] = 'button';
+    $form['actions']['#weight'] = 10;
     $form['#attached']['library'][] = 'send_a_private_message/file_icon_upload';
   }
 }

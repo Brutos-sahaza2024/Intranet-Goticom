@@ -223,7 +223,7 @@ job_title_position:
   '#type': textfield
   '#title': 'Job title / Position'
   '#placeholder': 'e.g. Project Manager'
-  '#default_value': '[current-user:field_jobtitle]'
+  '#default_value': '[current-user:field_job]'
 comments_or_questions:
   '#type': textarea
   '#title': 'Comments or questions'

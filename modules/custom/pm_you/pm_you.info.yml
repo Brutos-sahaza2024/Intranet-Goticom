@@ -1,0 +1,5 @@
+name: PM You
+type: module
+description: Add "Vous" label in user field group for private messages
+core_version_requirement: ^9 || ^10
+package: Custom

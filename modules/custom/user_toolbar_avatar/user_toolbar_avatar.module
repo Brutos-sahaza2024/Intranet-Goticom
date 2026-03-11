@@ -88,7 +88,8 @@ function user_toolbar_avatar_preprocess_navigation(&$variables) {
         background-size: cover !important;
         border-radius: 100%;
         width: 50px !important;
-        height: 50px !important;
+        height: 50px !important;        
+        background-position: center !important;
       }
       .toolbar-button--icon--user::before {
           --icon: none !important;

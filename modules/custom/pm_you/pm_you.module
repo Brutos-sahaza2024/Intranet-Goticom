@@ -1,0 +1,45 @@
+<?php
+use Drupal\user\Entity\User;
+/**
+ * Implements hook_preprocess_field_group_html_element().
+ */
+function pm_you_preprocess_field_group_html_element(array &$variables) {
+ // Vérifie le group exact
+  if (
+    isset($variables['element']['#group_name']) &&
+    $variables['element']['#group_name'] === 'group_user_infos'
+  ) {
+
+    // Vérifie si un des champs contient l'objet user
+    foreach ($variables['element'] as $key => $item) {
+      if (is_array($item) && isset($item['#object']) && $item['#object'] instanceof \Drupal\user\UserInterface) {
+        $user = $item['#object'];
+        break;
+      }
+      // Certains champs utilisent #items[0]['entity']
+      if (is_array($item) && isset($item['#items'][0]['entity']) && $item['#items'][0]['entity'] instanceof \Drupal\user\UserInterface) {
+        $user = $item['#items'][0]['entity'];
+        break;
+      }
+    }
+
+      $variables['test_11'] = 'test 11';
+    // Si on a trouvé l'objet user, on injecte dans Twig
+    if ($user instanceof \Drupal\user\UserInterface) {
+      $variables['displayed_uid'] = $user->id();
+      $variables['displayed_name'] = $user->getDisplayName(); // prénom + nom
+      $variables['displayed_mail'] = $user->getEmail(); // email si besoin
+    }
+  }  
+}
+
+
+/**
+ * Implements hook_preprocess_private_message_thread().
+ */  
+function pm_you_preprocess_private_message_thread(array &$variables) {
+    $variables['logged_in_teest'] = 'logged_in_teest';
+    $current_user = \Drupal::currentUser();
+    $variables['logged_in'] = !$current_user->isAnonymous();
+    $variables['current_uid'] = $current_user->id();   
+}  
