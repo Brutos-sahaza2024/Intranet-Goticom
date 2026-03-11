@@ -2,9 +2,12 @@ global:
   css:
     theme:
       css/global.css: {}
+      css/lightbox.css: {}
   js:
     js/global.js: {}
+    js/lightbox.js: {}
+    js/private-message-search.js: {}
   dependencies:
     - core/drupal
     - core/once
-    - core/jquery
+    - core/jquery  
