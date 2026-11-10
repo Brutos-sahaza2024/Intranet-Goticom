@@ -1,0 +1,48 @@
+/* Container */
+.vote-like a {
+  display: inline-flex;
+  align-items: center;
+  font-size: 22px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+/* Disabled state */
+.vote-like a.disable-status {
+  cursor: default;
+  opacity: .5;
+}
+
+/* Icon (Bootstrap icon) */
+.vote-like a i {
+  pointer-events: none;
+  color: #000; /* gris par défaut */
+  transition: 
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+/* Hover state when NOT voted */
+.vote-like a:not(.voted):hover i {
+  transform: scale(1.25);
+  color: var(--gin-primary-color); /* rouge hover */
+}
+
+/* Voted state : rouge + effet pop */
+.vote-like a.voted i {
+  color: var(--gin-primary-color); /* rouge permanent */
+  transform: scale(1.15);
+}
+
+/* Petite animation heartbeat */
+@keyframes votedPop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.35); }
+  70%  { transform: scale(1.10); }
+  100% { transform: scale(1.15); }
+}
+
+/* Jouer l’animation uniquement quand ça vient d’être voté */
+.vote-like a.voted.voted-animated i {
+  animation: votedPop 0.35s ease-out;
+}

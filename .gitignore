@@ -56,3 +56,4 @@ sites/*.dd
 /.gitattributes
 
 vendor/
+/autoload_runtime.php

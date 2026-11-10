@@ -1,6 +1,7 @@
 <?php
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\user\Entity\User;
 
 function send_a_private_message_preprocess_views_view_fields(array &$variables) {
@@ -8,8 +9,8 @@ function send_a_private_message_preprocess_views_view_fields(array &$variables) 
   $view = $variables['view'];
 
   // On cible UNIQUEMENT la view "representants"
-  if (!in_array($view->id(), ['representants', 'who_s_online'])) {
-  return;
+  if (!in_array($view->id(), ['representants', 'who_s_online']) || $view->current_display !== 'page_1') {
+    return;
   }
 
   /** @var \Drupal\views\ResultRow $row */
@@ -47,9 +48,47 @@ function send_a_private_message_form_private_message_form_alter(
   FormStateInterface $form_state,
   $form_id
 ) {
+
   if ($form_id === 'private_message_add_form') {
     $form['actions']['#type'] = 'button';
     $form['actions']['#weight'] = 10;
     $form['#attached']['library'][] = 'send_a_private_message/file_icon_upload';
+
+    if(!array_key_exists('members', $form)) {
+      return;
+    }
+    
+    unset($form['members']['widget'][0]['_weight']);
+    unset($form['members']['widget'][0]['_actions']);
+    unset($form['members']['widget']['#prefix']);
+    unset($form['members']['widget']['#suffix']);
+    unset($form['members']['widget']['add_more']);
+    unset($form['members']['widget']['description']);
+    $form['members']['widget']['#cardinality'] = 1;
+    $form['members']['widget']['#cardinality_multiple'] = false;
+    $form['members']['widget']['#required'] = true;
+    $form['members']['widget'][0]['target_id']['#required'] = true;
+    $form['members']['widget'][0]['target_id']['#title'] = new TranslatableMarkup('To');
+    $form['members']['widget']['#title'] = new TranslatableMarkup('To');
+
+    $form['members']['widget'][0]['target_id']['#title_display'] = 'before';
+    $form['members']['widget'][0]['target_id']['#selection_handler'] = 'views';
+    $form['members']['widget'][0]['target_id']['#selection_settings']['view'] = [
+      'view_name' => "representants",
+      'display_name' => "entity_reference_1",
+    ];
+    $form['members']['widget'][0]['target_id']['#selection_settings']['match_operator'] = 'CONTAINS';
+    $form['members']['widget'][0]['target_id']['#selection_settings']['match_limit'] = 10;
+    $form['members']['widget'][0]['target_id']['#selection_settings']['arguments'] = [];
+    $form['members']['widget']['#after_build'][0] = [
+      "Drupal\Core\Field\Plugin\Field\FieldWidget\EntityReferenceAutocompleteWidget",
+      "afterBuild"
+    ];
+
+    $request = \Drupal::request();
+    $uid = $request->query->get('recipient');
+    if ($uid) {
+      $form['members']['widget'][0]['target_id']['#default_value'] = User::load($uid);
+    }
   }
 }

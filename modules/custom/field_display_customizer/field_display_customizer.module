@@ -15,3 +15,33 @@ function field_display_customizer_preprocess_field(&$variables)
         }
     }
 }
+
+function field_display_customizer_form_alter(&$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id)
+{
+    // Si le node forme commence par "webform_submission_contact_node_" et se termine par "_add_form", alors on ajoute notre fonction de submit.
+    if (strpos($form_id, "webform_submission_contact_node_") === 0 && strpos($form_id, "_add_form") === strlen($form_id) - strlen("_add_form")) {
+        //on recupere le champs field_email du node et on l'ajoute dans form['elements']['email_membre'], id est dans $form_id , ex = "webform_submission_contact_node_274_add_form"
+        $node_id = str_replace(["webform_submission_contact_node_", "_add_form"], "", $form_id);
+        $node = \Drupal\node\Entity\Node::load($node_id);
+        if ($node && $node->hasField('field_email')) {
+            $email = $node->get('field_email')->value;
+            $form['elements']['email_membre']['#default_value'] = $email;
+        }
+
+        if($form['elements']['name']['#title']){
+           $form['elements']['name']['#title'] = t($form['elements']['name']['#title']); 
+        }
+        if($form['elements']['email']['#title']){
+            $form['elements']['email']['#title'] = t($form['elements']['email']['#title']);
+        }
+        if($form['elements']['subject']['#title']){
+            $form['elements']['subject']['#title'] = t($form['elements']['subject']['#title']);
+        }
+        if($form['elements']['message']['#title']){
+            $form['elements']['message']['#title'] = t($form['elements']['message']['#title']);
+        }
+        if($form['elements']['actions']['#submit__label']){
+            $form['elements']['actions']['#submit__label'] = t($form['elements']['actions']['#submit__label']);
+        }
+    }
+}

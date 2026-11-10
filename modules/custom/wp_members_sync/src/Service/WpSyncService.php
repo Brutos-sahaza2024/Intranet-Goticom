@@ -5,6 +5,7 @@ namespace Drupal\wp_members_sync\Service;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\file\Entity\File;
 use Drupal\media\Entity\Media;
+use Drupal\paragraphs\Entity\Paragraph;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use Psr\Log\LoggerInterface;
@@ -57,7 +58,7 @@ class WpSyncService
             'page' => $page,
             'hide_empty' => FALSE,
           ],
-          'timeout' => 120,        
+          'timeout' => 120,
           'connect_timeout' => 30,
         ]);
 
@@ -106,13 +107,13 @@ class WpSyncService
 
     if (!$node) {
       $node = $this->entityTypeManager->getStorage('node')->create([
-      'type' => 'member',
-      'title' => $this->clean_title($wp['title']['rendered']),
-      'field_id_membre_wp' => $wp['id'],
-    ]);
+        'type' => 'member',
+        'title' => $this->clean_title($wp['title']['rendered']),
+        'field_id_membre_wp' => $wp['id'],
+      ]);
+      $this->inserted++;
       #return;
-    }
-    else {
+    } else {
       $this->updated++;
     }
 
@@ -120,11 +121,9 @@ class WpSyncService
     $this->mapFields($node, $wp);
     $this->mapTaxonomies($node, $wp);
     $node->save();
-
-    $this->inserted++;
   }
 
-    function format_phone_and_leader($string_numbers)
+  function format_phone_and_leader($string_numbers)
   {
     if (empty($string_numbers)) {
       return [];
@@ -142,6 +141,124 @@ class WpSyncService
     }
 
     return $result;
+  }
+
+  private function parseLeaders($string): array
+  {
+    if (empty($string)) {
+      return [];
+    }
+
+    $people = explode('/', $string);
+    $result = [];
+
+    foreach ($people as $person) {
+      $person = trim(preg_replace('/\s+/', ' ', $person)); // clean espaces
+
+      if (!$person) {
+        continue;
+      }
+
+      $parts = explode(' ', $person);
+
+      if (count($parts) < 2) {
+        // cas bizarre : un seul mot → on skip ou fallback
+        continue;
+      }
+
+      $nom = strtoupper(array_shift($parts)); // NOM
+      $prenom = implode(' ', $parts);         // reste = prénom(s)
+
+      // Optionnel : format propre
+      $prenom = ucwords(strtolower($prenom));
+
+      $result[] = [
+        'nom' => $nom,
+        'prenom' => $prenom,
+      ];
+    }
+
+    return $result;
+  }
+
+  public function syncOneMember(int $wp_id): array
+  {
+    $url = "https://goticom.org.mg/wp-json/wp/v2/membre/$wp_id";
+
+    $this->inserted = 0;
+    $this->updated = 0;
+    $this->skipped = 0;
+    $this->totalApi = 1;
+
+    try {
+
+      $response = $this->httpClient->request('GET', $url, [
+        'headers' => [
+          'Accept' => 'application/json',
+        ],
+        'timeout' => 120,
+        'connect_timeout' => 30,
+      ]);
+
+      $member = json_decode($response->getBody(), TRUE);
+
+      if (empty($member)) {
+        $this->logger->warning("Membre WP vide pour ID $wp_id");
+        return $this->getStats();
+      }
+
+      $this->importMember($member);
+    } catch (\Exception $e) {
+
+      $this->logger->error('Erreur sync membre WP @id : @message', [
+        '@id' => $wp_id,
+        '@message' => $e->getMessage(),
+      ]);
+    }
+
+    return $this->getStats();
+  }
+
+  private function getOrCreateUser($nom, $prenom, $email = NULL)
+  {
+    $storage = $this->entityTypeManager->getStorage('user');
+
+    // Priorité : email
+    if ($email) {
+      $users = $storage->loadByProperties(['mail' => $email]);
+    } else {
+      $username = strtolower($nom . '.' . $prenom);
+      $username = str_replace(' ', '.', $username);
+      $users = $storage->loadByProperties(['name' => $username]);
+    }
+
+    if ($users) {
+      return reset($users);
+    }
+
+    // Création
+    $username = strtolower($nom . '.' . $prenom);
+    $username = str_replace(' ', '.', $username);
+
+    $user = $storage->create([
+      'name' => $username,
+      'status' => 1,
+    ]);
+    $user->setPassword('membre.goticom2026');
+
+    // Si tu as des champs custom
+    if ($user->hasField('field_lastname')) {
+      $user->set('field_lastname', $nom);
+    }
+    if ($user->hasField('field_firstname')) {
+      $user->set('field_firstname', $prenom);
+    }
+
+    $user->addRole('manager');
+    $user->addRole('leader');
+    $user->save();
+
+    return $user;
   }
 
   private function mapTaxonomies($node, array $wp): void
@@ -195,7 +312,7 @@ class WpSyncService
     }
   }
 
-    public function getStats(): array
+  public function getStats(): array
   {
     return [
       'total_api' => $this->totalApi,
@@ -222,6 +339,62 @@ class WpSyncService
       'format' => 'full_html',
     ]);
     $node->set('field_adresse', $wp['addresse']);
+
+    $leaders = $this->parseLeaders($wp['nom_et_prenom']);
+
+    $newUserIds = [];
+
+    foreach ($leaders as $leader) {
+      $user = $this->getOrCreateUser(
+        $leader['nom'],
+        $leader['prenom']
+      );
+
+      $newUserIds[] = $user->id();
+    }
+
+    if ($node->hasField('field_representant')) {
+
+      $items = $node->get('field_representant');
+
+      $existing_user_ids = [];
+
+      // 1. Récupérer les users déjà liés
+      foreach ($items as $item) {
+        if ($paragraph = $item->entity) {
+          if ($user = $paragraph->get('field_utilisateur')->entity) {
+            $existing_user_ids[] = $user->id();
+          }
+        }
+      }
+
+      // 2. Filtrer les nouveaux users (éviter doublons)
+      $new_ids = array_diff($newUserIds, $existing_user_ids);
+
+      // 3. Créer les nouveaux paragraphes
+      $new_paragraphs = [];
+
+      foreach ($new_ids as $uid) {
+        $paragraph = Paragraph::create([
+          'type' => 'representants',
+          'field_utilisateur' => [
+            'target_id' => $uid,
+          ],
+        ]);
+
+        $paragraph->save();
+
+        $new_paragraphs[] = $paragraph;
+      }
+
+      // 4. Ajouter au champ sans écraser
+      foreach ($new_paragraphs as $paragraph) {
+        $items->appendItem($paragraph);
+      }
+
+      // 5. Sauvegarder le node si nécessaire
+      $node->save();
+    }
   }
 
   function clean_title($title)

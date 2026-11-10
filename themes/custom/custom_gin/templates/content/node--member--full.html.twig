@@ -190,11 +190,21 @@
 ================================ */
     .member-company_address {
       display: flex;
-      gap: 20px;
+      gap: 10px;
+    }
+
+    .member-company_address a {
+      background: var(--gin-color-primary);
     }
 
     .member-company_address a i {
-      font-size: 30px;
+      font-size: 20px;
+      color: #fff;
+      padding: 10px 10px;
+    }
+
+    .member-company_address a._facebook-lc i {
+      padding: 10px 15px;
     }
 
     /* ===============================
@@ -206,7 +216,7 @@
 
     /* ===============================
    RESPONSIVE
-================================ */   
+================================ */
 
     @media (max-width: 992px) {
       .member-company__container {
@@ -236,10 +246,6 @@
         padding: 30px;
       }
     }
-
-
-
-
   </style>
 
   <div class="member-company__container">
@@ -263,21 +269,22 @@
           {% endif %}
 
           <div class="card-infos">
-            {% if node.field_dirigeants.value %}
+            {% if content.dirigeants %}
+            {% set dirigeant_count = content.dirigeants|length %}
             <div class="info-item">
-            {% if content.field_dirigeants[1] %}
-            <div class="icon"><i class="bi bi-people-fill"></i></div>
-            <div class='info-dirigeant'>
-            <div class="field__label">{{ 'Executives'|t }}</div>
-            {{ content.field_dirigeants }}
-            </div>
-            {% else %}
-            <div class="icon"><i class="bi bi-person-fill"></i></div>
-            <div class='info-dirigeant'>
-            <div class="field__label">{{ 'Executive'|t }}</div>
-            {{ content.field_dirigeants }}
-            </div>
-            {% endif %}
+              {% if dirigeant_count > 3 %}
+              <div class="icon"><i class="bi bi-people-fill"></i></div>
+              <div class='info-dirigeant'>
+                <div class="field__label">{{ 'Executives'|t }}</div>
+                {{ content.dirigeants }}
+              </div>
+              {% else %}
+              <div class="icon"><i class="bi bi-person-fill"></i></div>
+              <div class='info-dirigeant'>
+                <div class="field__label">{{ 'Executive'|t }}</div>
+                {{ content.dirigeants }}
+              </div>
+              {% endif %}
             </div>
             {% endif %}
 
@@ -304,9 +311,23 @@
 
             {% if node.field_adresse.value %}
             <div class="info-item">
-              
               <div class="icon"><i class="bi bi-geo-alt-fill"></i></div>
               <div class="text">{{ content.field_adresse }}</div>
+            </div>
+            {% endif %}
+
+            {% if content.field_facebook[0] or content.field_linkedin[0] or content.field_instagram[0] %}
+            <div class='member-company_address'>
+              {% if content.field_facebook[0] %}
+              <a href={{ facebook_url }} target="_blank" class="_facebook-lc"><i class="fa-brands fa-facebook-f"></i></a>
+              {% elseif content.field_linkedin[0] %}
+              <a href={{ linkedin_url }} target="_blank" class="_linkedin-lc"><i class="fa-brands fa-linkedin"></i></a>
+              {% elseif content.field_instagram[0] %}
+              <a href={{ instagram_url }} target="_blank" class="_instagram-lc"><i class="fa-brands fa-instagram"></i></a>
+              {% endif %}
+              {#{ content.field_facebook }}
+              {{ content.field_linkedin }}
+              {{ content.field_instagram }#}
             </div>
             {% endif %}
 
@@ -327,6 +348,13 @@
           {{ content.field_galerie }}
         </div>
         {% endif %}
+
+        {% if content.field_email[0] %}
+        <div class="member-company__card member-company__corps ">
+          <h3>{{ "Contact the company" | t}} {{ label }}</h3>
+          {{ content.field_contact }}
+        </div>
+        {% endif %}
       </div>
 
     </div>
@@ -335,51 +363,19 @@
     <aside class="member-company__sidebar">
       {% if content.field_categorie_membre[0] %}
       <div class="member-company__card member-category">
-      <h3>{{ 'Industry sector'|t }}</h3>
-          {{ content. field_categorie_membre }}      
-      </div>
-      {% endif %}
-
-      {% if content.field_facebook[0] or content.field_linkedin[0] or content.field_instagram[0] %}
-      <div class="member-company__card member-company__member">
-        <h3>{{ 'Social media' | t }}</h3>
-        <div class='member-company_address'>
-          {% if content.field_facebook[0] %}
-          <a href={{ facebook_url }} target="_blank" class="_facebook-lc"><i class="fa-brands fa-facebook"></i></a>
-          {% elseif content.field_linkedin[0] %}
-          <a href={{ linkedin_url }} target="_blank" class="_linkedin-lc"><i class="fa-brands fa-linkedin"></i></a>
-          {% elseif content.field_instagram[0] %}
-          <a href={{ instagram_url }} target="_blank" class="_instagram-lc"><i class="fa-brands fa-instagram"></i></a>
-          {% endif %}
-          {#{ content.field_facebook }}
-          {{ content.field_linkedin }}
-          {{ content.field_instagram }#}
-        </div>
-      </div>
-      {% endif %}
-
-      {% set dirigeant_count = content.dirigeants|length %}
-      {% set representants_count = content.representants|length %}
-
-      {% if content.dirigeants %}
-      <div class="member-company__card member-company__corps ">
-        {% if dirigeant_count > 3 %}
-        <h3>{{ "Directors" | t}}</h3>
-        {{ content.dirigeants }}
-        {% else %}
-        <h3>{{ "Director" | t}}</h3>
-        {{ content.dirigeants }}
-        {% endif %}
+        <h3>{{ 'Industry sector'|t }}</h3>
+        {{ content. field_categorie_membre }}
       </div>
       {% endif %}
 
       {% if content.representants %}
-      <div class="member-company__card member-company__corps ">
+      {% set representants_count = content.representants|length %}
+      <div class="member-company__card member-company__ressources ">
         {% if representants_count > 3 %}
-        <h3>{{ "Our contacts" | t}}</h3>
+        <h3>{{ "Resource persons" | t}}</h3>
         {{ content.representants }}
         {% else %}
-        <h3>{{ "Our contact" | t}}</h3>
+        <h3>{{ "Resource person" | t}}</h3>
         {{ content.representants }}
         {% endif %}
       </div>

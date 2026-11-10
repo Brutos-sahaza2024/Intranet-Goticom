@@ -25,8 +25,11 @@ function webform_survey_sync_form_webform_add_form_alter(&$form, FormStateInterf
     // Si le champ "category" existe dans le formulaire, on le remplit.
     if (isset($form['categories'])) {
       $form['categories']['#default_value'] = ['survey'];
+      $form['categories']['#disabled'] = TRUE;
+      $form['status']['#access'] = FALSE; 
+      $form['langcode']['#access'] = FALSE;
     }
-
+    $form['categories'];
     // On ajoute un petit message d'info pour l'utilisateur.
     \Drupal::messenger()->addMessage(t('This webform will be created as a Survey.'));
   }
@@ -198,12 +201,11 @@ function _webform_survey_sync_maybe_unlink_node(Webform $webform)
     try {
       $nid = $node->id();
       // Ici, au choix : soit on supprime le node, soit on le délie.
-      // Exemple : on le délie sans suppression.
-      $node->set('webform', NULL);
-      $node->save();
+      // Exemple : on le supprime complètement
+      $node->delete();
 
       \Drupal::logger('webform_survey_sync')->notice(
-        'Node @nid délié car le webform %id n\'est plus une survey.',
+        'Node @nid supprimé car le webform %id n\'est plus une survey.',
         ['@nid' => $nid, '%id' => $webform->id()]
       );
     } catch (\Exception $e) {

@@ -64,3 +64,16 @@ function gin_custom_toolbar() {
 
   return $items;
 }
+
+/**
+ * Implements hook_preprocess_navigation().
+ */
+function gin_custom_preprocess_navigation_block(&$variables) {
+  // Ajouter un élément personnalisé à la barre de contrôle
+  $variables['top_bar']['mon_bouton_message'] = [
+    '#type' => 'html_tag',
+    '#tag' => 'div',
+    '#value' => '<span>1</span>',
+    '#attributes' => ['class' => ['mon-badge-notif']],
+  ];
+}

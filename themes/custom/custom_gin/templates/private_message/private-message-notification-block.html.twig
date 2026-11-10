@@ -1,4 +1,11 @@
 <div class="private-message-notification-wrapper {{ unread_notification_class }}">
-  <img src="{{ notification_image_path }}" class="private-message-notification-image" />
+  <div class="private-message-notification-icon">
+    {#
+      url absolute link to the private message page is used here to prevent issues with the toolbar's AJAX loading and the path function not working as expected.
+    #}
+    <a href="{{ path('private_message.private_message_page') }}" class="private-message-page">
+      <i class="bi bi-chat-dots-fill"></i>
+    </a>
+  </div>
   {{ private_message_page_link }}
 </div>

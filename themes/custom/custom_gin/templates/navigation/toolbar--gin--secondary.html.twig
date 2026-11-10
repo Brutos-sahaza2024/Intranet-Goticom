@@ -38,9 +38,13 @@
 <div{{ attributes.addClass('toolbar', 'toolbar-secondary').setAttribute('id', 'toolbar-administration-secondary') }}>
   <nav{{ toolbar_attributes.addClass('toolbar-bar', 'clearfix').setAttribute('id', 'toolbar-bar') }}>
     <h2 class="visually-hidden">{{ toolbar_heading }}</h2>
-    {{ drupal_block('private_message_notification_block') }}
-    {{ drupal_block('notification_system_notifications') }}
-    {% for key, tab in tabs %}
+      {% set is_admin = path('<current>') matches '/^\\/admin/' %}
+      {% if not is_admin %}
+        {{ drupal_block('private_message_notification_block') }}
+        {{ drupal_block('notification_system_notifications', { empty_message: 'No notifications' }) }}
+      {% endif %}
+      {% for key, tab in tabs %}
+
       {% set tray = trays[key] %}
       {% set user_menu = tray.links['user_links'] ? 'user-menu' : false %}
       {% set item_id = [] %}

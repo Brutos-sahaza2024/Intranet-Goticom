@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for Override private message module.
+ */
+function override_private_message_library_info_alter(&$libraries, $extension)
+{
+
+  if ($extension === 'private_message') {
+    if (isset($libraries['notification_block_style']['css']['theme'])) {
+
+      $new_css = [];
+
+      foreach ($libraries['notification_block_style']['css']['theme'] as $source => $options) {
+        $new_css['/modules/custom/override_private_message/css/' . basename($source)] = $options;
+      }
+      $libraries['notification_block_style']['css']['theme'] = $new_css;
+    }
+    if (isset($libraries['notification_block_script']['js'])) {
+      $new_js = [];
+
+      foreach ($libraries['notification_block_script']['js'] as $source => $options) {
+        $new_js['/modules/custom/override_private_message/js/' . basename($source)] = $options;
+      }
+      $libraries['notification_block_script']['js'] = $new_js;
+    }
+  }
+}

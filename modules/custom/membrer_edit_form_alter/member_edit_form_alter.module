@@ -1,15 +1,15 @@
 <?php
-use Drupal\Core\Form\FormStateInterface;
-use Drupal\node\NodeInterface;
 
-
-function member_edit_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+function member_edit_form_alter_form_alter(&$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id)
+{
+  if ($form_id !== "user_form") {
+    return;
+  }
   $current_user = \Drupal::currentUser();
-
-  if (!$current_user->hasPermission('administer nodes')) {
-    // Cache le champ representants
-    if (isset($form['field_representants'])) {
-      $form['field_representants']['#access'] = FALSE;
+  if (!$current_user->hasRole('administrator') && !$current_user->hasPermission('administer users')) {
+    // Cache le champ societe
+    if ($form['field_societe']) {
+      $form['field_societe']['#access'] = FALSE;
     }
   }
 }

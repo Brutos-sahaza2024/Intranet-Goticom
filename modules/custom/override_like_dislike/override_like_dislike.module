@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for Override Like&amp;dislike module.
+ */
+function override_like_dislike_library_info_alter(&$libraries, $extension) {
+
+  if ($extension === 'like_and_dislike') {
+
+    if (isset($libraries['icons']['css']['theme'])) {
+
+      $new_css = [];
+
+      foreach ($libraries['icons']['css']['theme'] as $source => $options) {
+          $new_css['/modules/custom/override_like_dislike/css/' . basename($source)] = $options;
+      }
+
+      $libraries['icons']['css']['theme'] = $new_css;
+    }
+
+    if (isset($libraries['behavior']['js'])) {
+
+      $new_js = [];
+
+      foreach ($libraries['behavior']['js'] as $source => $options) {
+          $new_js['/modules/custom/override_like_dislike/js/' . basename($source)] = $options;
+      }
+      $libraries['behavior']['js'] = $new_js;
+    }
+  }
+}

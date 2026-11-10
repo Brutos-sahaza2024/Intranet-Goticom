@@ -1,0 +1,5 @@
+name: 'Override Like&amp;dislike'
+type: module
+description: 'todo'
+package: Custom
+core_version_requirement: ^10 || ^11

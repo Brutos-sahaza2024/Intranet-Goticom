@@ -96,17 +96,17 @@ function pm_read_status_entity_presave(EntityInterface $entity) {
       $recept_id = $member->id();  
     }
   }
-  
-  $connection->insert('pm_read_status')
-  ->fields([
-    'id_user_send_message' => $sender_id,
-    'id_user_recept_message' => $recept_id, 
-    'thread_id' => $entity->id(),
-    'is_read' => 0,
-    'updated' => \Drupal::time()->getRequestTime(),
-  ])
-  ->execute();
-
+  if($entity->id() !== null){
+    $connection->insert('pm_read_status')
+    ->fields([
+      'id_user_send_message' => $sender_id,
+      'id_user_recept_message' => $recept_id, 
+      'thread_id' => $entity->id(),
+      'is_read' => 0,
+      'updated' => \Drupal::time()->getRequestTime(),
+    ])
+    ->execute();
+  }
 }
 
 

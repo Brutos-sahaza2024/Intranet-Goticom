@@ -1,9 +1,7 @@
 <?php
 
 use Drupal\Core\Entity\EntityInterface;
-use Drupal\node\Entity\Node;
 use Drupal\user\Entity\User;
-use Drupal\Core\Entity\EntityStorageException;
 
 /**
  * Implémentation de hook_entity_presave().
@@ -14,24 +12,27 @@ use Drupal\Core\Entity\EntityStorageException;
  */
 function member_representant_auto_entity_presave(EntityInterface $entity) {
 
-  // On cible uniquement les nodes de type "member"
   if ($entity->getEntityTypeId() !== 'node' || $entity->bundle() !== 'member') {
     return;
   }
 
-  if (!$entity->hasField('field_representants')) {
+  if (!$entity->hasField('field_representant')) {
     return;
   }
 
-  // Récupérer les représentants AVANT modification
+  // ===============================
+  // AVANT
+  // ===============================
   $original_reps = [];
+
   if (!$entity->isNew()) {
     $original = \Drupal::entityTypeManager()
       ->getStorage('node')
       ->loadUnchanged($entity->id());
 
-    if ($original && $original->hasField('field_representants')) {
-      foreach ($original->get('field_representants')->referencedEntities() as $user) {
+    if ($original && $original->hasField('field_representant')) {
+      foreach ($original->get('field_representant')->referencedEntities() as $p) {
+        $user = $p->get('field_utilisateur')->entity;
         if ($user instanceof User) {
           $original_reps[$user->id()] = $user;
         }
@@ -39,9 +40,13 @@ function member_representant_auto_entity_presave(EntityInterface $entity) {
     }
   }
 
-  // Récupérer les représentants APRÈS modification (nouvelle valeur)
+  // ===============================
+  // APRÈS
+  // ===============================
   $new_reps = [];
-  foreach ($entity->get('field_representants')->referencedEntities() as $user) {
+
+  foreach ($entity->get('field_representant')->referencedEntities() as $p) {
+    $user = $p->get('field_utilisateur')->entity;
     if ($user instanceof User) {
       $new_reps[$user->id()] = $user;
     }
@@ -50,7 +55,7 @@ function member_representant_auto_entity_presave(EntityInterface $entity) {
   $member_id = $entity->id();
 
   // ===============================
-  // 1️⃣ GESTION DES AJOUTS
+  // AJOUTS
   // ===============================
   foreach ($new_reps as $uid => $user) {
 
@@ -58,50 +63,36 @@ function member_representant_auto_entity_presave(EntityInterface $entity) {
       continue;
     }
 
-    $current_societe = $user->get('field_societe')->getValue();
-
-    // Si l'utilisateur est nouveau dans la liste (présent maintenant mais pas avant)
     if (!isset($original_reps[$uid])) {
 
-      // S'il a déjà une société, on bloque
-      if (!empty($current_societe)) {
-        \Drupal::messenger()->addError(
-          t('L’utilisateur @name est déjà rattaché à une société. Rattachement impossible.',
-            ['@name' => $user->getDisplayName()]
-          )
-        );
+      $values = $user->get('field_societe')->getValue();
+      $ids = array_column($values, 'target_id');
 
-        throw new EntityStorageException(
-          "Rattachement impossible pour l'utilisateur {$user->getDisplayName()}."
-        );
+      if (!in_array($member_id, $ids)) {
+        $values[] = ['target_id' => $member_id];
+        $user->set('field_societe', $values);
+        $user->save();
       }
-
-      // Sinon on lui assigne ce member
-      $user->set('field_societe', [
-        'target_id' => $member_id,
-      ]);
-      $user->save();
     }
   }
 
   // ===============================
-  // 2️⃣ GESTION DES DÉTACHEMENTS
+  // DÉTACHEMENTS
   // ===============================
   foreach ($original_reps as $uid => $user) {
 
-    // Si l'utilisateur était avant, mais n'est PLUS dans la nouvelle liste → il a été détaché
     if (!isset($new_reps[$uid])) {
 
       if ($user->hasField('field_societe')) {
-        // On vide uniquement son champ field_societe
-        $user->set('field_societe', NULL);
-        $user->save();
 
-        \Drupal::messenger()->addMessage(
-          t('L’utilisateur @name a été détaché du member et son champ société a été vidé.',
-            ['@name' => $user->getDisplayName()]
-          )
-        );
+        $values = $user->get('field_societe')->getValue();
+
+        $filtered = array_filter($values, function ($item) use ($member_id) {
+          return $item['target_id'] != $member_id;
+        });
+
+        $user->set('field_societe', $filtered);
+        $user->save();
       }
     }
   }

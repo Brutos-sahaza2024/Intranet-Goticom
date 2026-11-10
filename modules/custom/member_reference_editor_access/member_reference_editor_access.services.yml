@@ -1,0 +1,5 @@
+services:
+  member_reference_editor_access.route_subscriber:
+    class: Drupal\member_reference_editor_access\Routing\RouteSubscriber
+    tags:
+      - { name: event_subscriber }

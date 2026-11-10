@@ -915,6 +915,15 @@ div:has(> .user-acc-info) {
   color: var(--gin-color-primary, #395f8c) !important;
 }
 
+
+.profile .__representants-mod {
+  display: flex;
+}
+
+.profile .__representants-mod .field--name-user-picture{
+  margin-right: 5px;
+}
+
 /*
  * ========================================
  * Fin user
@@ -1173,6 +1182,7 @@ div:has(> .user-acc-info) {
     margin-top: 12px;
     display: flex;
     gap: 10px;
+    flex-wrap: wrap;
 }
 
 .sondage-item .sondage-end-date {
@@ -1599,7 +1609,7 @@ div:has(> .user-acc-info) {
   background: #fff;
   border-radius: 18px;
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
-  padding: 0;
+  padding: 10px;
   overflow-y: scroll;
 }
 
@@ -1652,15 +1662,6 @@ div:has(> .user-acc-info) {
    position: relative;
 }
 
-
-.notification-dropdown .p-relative-notif i {
-  font-size: 25px;
-}
-
-.notification-dropdown .p-relative-notif .notification-counter {
-  position: absolute;
-  top: -15%;
-}
 
 .notification-block .notification-dropdown__content .more-link a {
   display: inline-block;
@@ -2081,6 +2082,10 @@ display: block;
   margin-bottom: 10px;
 }
 
+.member-company__card.member-company__corps input:not(#edit-actions-submit) {
+  width: 100%;
+}
+
 @media (max-width: 416px) {
   .page-view-membre .views-view-responsive-grid__item-inner .members-image-template, ._listing-membre-par-cat {
     min-height: 231px !important;
@@ -2134,6 +2139,11 @@ display: block;
     margin-top: 35px !important;
   }
 
+
+  #private-message-page .private-message-thread-messages .private-message.private-message-default.private-message-author-other.contextual-region .contextual-region {
+    margin-top: 20px;
+  }
+
   .user-profile__wrapper {
     flex-wrap: wrap;
   }
@@ -2144,6 +2154,10 @@ display: block;
 
   .image-in-private-message img {
     max-width: 100% !important;
+  }
+
+  #webform-submission-demande-de-labellisation-excelia-form-ajax .webform-section-wrapper > div {
+    margin-bottom: 20px;
   }
 }
 
@@ -2427,6 +2441,21 @@ div:has(> .user-acc-info) {
     transition: all .3s;
 }
 
+.sondage-item .sondage-actions a:hover,
+.more-link a:hover,
+#block-gin-custom-creerunnouveausondage .field--name-field-lien a:hover,
+.view-filters .button.js-form-submit.form-submit:hover,
+#edit-gin-sticky-actions .button.js-form-submit.form-submit:hover,
+.formation__container .button.js-form-submit.form-submit:hover,
+.event__container .button.js-form-submit.form-submit:hover,
+.article__content  .button.js-form-submit.form-submit:hover,
+.appel-offre__container .button.js-form-submit.form-submit:hover,
+#load-previous-messages-button-wrapper a:hover,
+#block-gin-custom-privatemessageactions a:hover {
+  background-color: var(--gin-color-primary) !important;
+  color: var(--pm-bubble-other) !important;
+}
+
 #load-previous-messages-button-wrapper {
   display: flex;
   justify-content: center
@@ -2471,6 +2500,9 @@ div:has(> .user-acc-info) {
  * Sondage
  * ========================================
 */
+#webform-submission-demande-de-labellisation-excelia-form-ajax section:not([data-webform-key]),
+#webform-submission-demande-de-labellisation-excelia-form-ajax .webform-section-wrapper > fieldset,
+#webform-submission-demande-de-labellisation-excelia-form-ajax .webform-section-wrapper > div,
 .node--type-webform.node--view-mode-full form > fieldset.form-item,
 .node--type-webform.node--view-mode-full form > div.form-item {
   margin-block-start: 0;
@@ -3020,15 +3052,6 @@ div:has(> .user-acc-info) {
  *  Notification
  * ========================================
 */
-.notification-dropdown__content {
-  width: 380px;
-  background: #fff;
-  border-radius: 18px;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
-  padding: 0;
-  overflow-y: scroll;
-}
-
 .notification-item__timestamp {
   font-size: 13px;
   color: #8a94a6;
@@ -3078,15 +3101,6 @@ div:has(> .user-acc-info) {
    position: relative;
 }
 
-
-.notification-dropdown .p-relative-notif i {
-  font-size: 25px;
-}
-
-.notification-dropdown .p-relative-notif .notification-counter {
-  position: absolute;
-  top: -15%;
-}
 
 .notification-block .notification-dropdown__content .more-link a {
   display: inline-block;
@@ -3486,6 +3500,7 @@ display: block;
 /* Wrapper message */
 .private-message-wrapper {
   display: flex;
+  margin-top: 20px;
 }
 
 /* ===============================
@@ -3970,10 +3985,22 @@ display: block;
   color: #000;
 }
 
-.member-company__card .profile > div {
+.member-company__card .profile {
   display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
+  gap: 5px;
+}
+
+.member-company__card .profile > div {
+  margin-bottom: 5px;
+}
+
+.member-company__card .profile > div.field--name-field-lastname a {
+  font-size: 16px;
+  line-height: 16px;
+}
+
+.member-company__card .profile > div.field--name-field-firstname a {
+  font-weight: 400;
 }
 
 /*
@@ -4037,4 +4064,13 @@ display: block;
 
 .paragraphs-tabs-wrapper .paragraph-top .paragraphs-actions > input {
   background-color: var(--gin-color-primary) !important;
+}
+
+body.gin-login .user-login-form .button {
+  padding: 10px !important;
+}
+
+body.gin-login .user-form-page .forgot-password-link {
+  text-decoration: none !important;
+  margin-top: 10px !important;
 }

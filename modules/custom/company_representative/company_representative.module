@@ -1,5 +1,7 @@
 <?php
 
+use Drupal\user\Entity\User;
+
 /**
  * @file
  * Primary module hooks for Company representative module.
@@ -9,29 +11,27 @@ function company_representative_preprocess_node(&$variables)
     if ($variables['view_mode'] === 'full' && $variables['node']->getType() === 'member') {
 
         $node = $variables['node'];
-        $items = $node->get('field_representants');
+        $items = $node->get('field_representant');
 
         $dirigeants_ids = [];
         $autres_ids = [];
 
         foreach ($items as $delta => $item) {
 
-            $user = $item->entity;
+            $paragraphe = $item->entity;
+            $user = $paragraphe->get('field_utilisateur')->entity;
 
-            if (!$user || $user->get('field_job')->isEmpty()) {
+            if (!$user) {
                 continue;
             }
+            //has role dirigeant
+            $is_leader = $user->hasRole('leader');
 
-            $job = $user->get('field_job')->value;
-
-            if (in_array($job, [
-                'directeur_general_dg',
-                'president_directeur_general_pdg',
-            ])) {
-                $dirigeants_ids[] = $item->target_id;
+            if ($is_leader) {
+                $dirigeants_ids[] = $user->id();
             }
             else {
-                $autres_ids[] = $item->target_id;
+                $autres_ids[] = $user->id();
             }
         }
 
@@ -39,7 +39,7 @@ function company_representative_preprocess_node(&$variables)
 
         if (!empty($dirigeants_ids)) {
             $dirigeants_users = \Drupal\user\Entity\User::loadMultiple($dirigeants_ids);
-            $variables['content']['dirigeants'] = $view_builder->viewMultiple($dirigeants_users, 'representant');
+            $variables['content']['dirigeants'] = $view_builder->viewMultiple($dirigeants_users, 'leader');
         }
 
         if (!empty($autres_ids)) {
@@ -47,6 +47,6 @@ function company_representative_preprocess_node(&$variables)
             $variables['content']['representants'] = $view_builder->viewMultiple($autres_users, 'representant');
         }
 
-        unset($variables['content']['field_representants']);
+        unset($variables['content']['field_representant']);
     }
 }

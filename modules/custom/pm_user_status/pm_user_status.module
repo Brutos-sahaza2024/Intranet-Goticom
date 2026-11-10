@@ -63,15 +63,20 @@ pm_user_status_ensure_table_exists();
  * Ajout du JS sur toutes les pages.
  */
 function pm_user_status_page_attachments(array &$attachments) {
+  $route_name = \Drupal::routeMatch()->getRouteName();
+
+  if ($route_name !== 'private_message.private_message_page') {
+    return;
+  }
+
   $attachments['#attached']['library'][] = 'pm_user_status/pm_user_status';
-  //pm_user_status_update_9001();
+
   $attachments['#attached']['drupalSettings']['pmUserStatus'] = [
     'pingUrl' => Url::fromRoute('pm_user_status.ping')->toString(),
     'activeUsersUrl' => Url::fromRoute('pm_user_status.active_users')->toString(),
     'typingUrl' => Url::fromRoute('pm_user_status.typing')->toString(),
   ];
 }
-
 /**
  * Injecte l'ID de l'interlocuteur dans le thread.
  */

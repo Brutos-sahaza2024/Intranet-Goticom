@@ -1,7 +1,6 @@
 <?php
 
 use Drupal\Core\Entity\EntityInterface;
-use Drupal\Core\Render\Markup;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 use Drupal\notification_system_database\Entity\Notification;
@@ -9,31 +8,31 @@ use Drupal\notification_system_database\Entity\Notification;
 /**
  * Implements hook_ENTITY_TYPE_insert() pour les nodes.
  */
-function intranet_notifications_node_insert(NodeInterface $node) {
+function intranet_notifications_node_insert(NodeInterface $node)
+{
 
   // Envoyer seulement si publié à la création
   if ($node->isPublished()) {
     _intranet_notifications_send_notification($node);
   }
-
 }
 
 /**
  * Implements hook_node_update().
  */
-function intranet_notifications_node_update(NodeInterface $node) {
+function intranet_notifications_node_update(NodeInterface $node)
+{
 
   if ($node->isPublished()) {
 
     if (!_intranet_notifications_has_previous_published_revision($node)) {
       _intranet_notifications_send_notification($node);
     }
-
   }
-
 }
 
-function _intranet_notifications_has_previous_published_revision(NodeInterface $node) {
+function _intranet_notifications_has_previous_published_revision(NodeInterface $node)
+{
 
   $storage = \Drupal::entityTypeManager()->getStorage('node');
 
@@ -50,7 +49,6 @@ function _intranet_notifications_has_previous_published_revision(NodeInterface $
     if ($revision->isPublished()) {
       return TRUE;
     }
-
   }
 
   return FALSE;
@@ -58,7 +56,8 @@ function _intranet_notifications_has_previous_published_revision(NodeInterface $
 /**
  * Envoi de la notification.
  */
-function _intranet_notifications_send_notification(NodeInterface $node) {
+function _intranet_notifications_send_notification(NodeInterface $node)
+{
 
   $notification_types = [
     'article' => 'new_article',
@@ -74,7 +73,7 @@ function _intranet_notifications_send_notification(NodeInterface $node) {
     return;
   }
 
-  $user_ids = _intranet_notifications_get_target_users();
+  $user_ids = _intranet_notifications_get_target_users($node->getOwnerId());
 
   if (empty($user_ids)) {
     return;
@@ -159,15 +158,18 @@ function intranet_notifications_vote_insert(EntityInterface $entity)
 
       $notification = Notification::create([
         'user_id' => [$author_id],
-        'provider_id' => 'content_notifications',
-        'notification_type' => $vote_type == 'like' ? 'new_like' : 'new_dislike',
+        'provider_id' => 'content_notifications_vote_' . $vote->id(),
+        'notification_type' => 'new_like',
         'created' => $vote->getCreatedTime(),
-        'title' => _intranet_notifications_build_title_html($vote_type == 'like' ? 'new_like' : 'new_dislike', [
+        'title' => _intranet_notifications_build_title_html('new_like', [
           'author' => $vote->getOwner()->getDisplayName(),
           'title' => $voted_entity->label(),
         ]),
         'link' => [
-          'uri' => Url::fromRoute('entity.' . $voted_entity->getEntityTypeId() . '.canonical', [$voted_entity->getEntityTypeId() => $voted_entity->id()])->toUriString()
+          'uri' => Url::fromRoute(
+            'entity.' . $voted_entity->getEntityTypeId() . '.canonical',
+            [$voted_entity->getEntityTypeId() => $voted_entity->id()]
+          )->toUriString()
         ],
       ]);
 
@@ -176,21 +178,164 @@ function intranet_notifications_vote_insert(EntityInterface $entity)
   }
 }
 
+function intranet_notifications_entity_delete(EntityInterface $entity) {
 
-/**
- * Helper: Récupérer les utilisateurs qui doivent recevoir la notification.
- */
-function _intranet_notifications_get_target_users()
-{
-  // Option 1: Tous les utilisateurs authentifiés
+  if ($entity->getEntityTypeId() !== 'vote') {
+    return;
+  }
+
+  $vote_id = $entity->id();
+
+  $nids = \Drupal::entityQuery('notification')
+    ->condition('provider_id', 'content_notifications_vote_' . $vote_id)
+    ->accessCheck(FALSE)
+    ->execute();
+
+  if (!empty($nids)) {
+    $notifications = \Drupal::entityTypeManager()
+      ->getStorage('notification')
+      ->loadMultiple($nids);
+
+    foreach ($notifications as $notification) {
+      $notification->delete();
+    }
+  }
+}
+
+function intranet_notifications_webform_submission_insert(EntityInterface $entity) {
+
+  if ($entity->getEntityTypeId() !== 'webform_submission') {
+    return;
+  }
+
+  /** @var \Drupal\webform\WebformSubmissionInterface $submission */
+  $submission = $entity;
+
+  // 🔹 Auteur de la soumission
+  $account = $submission->getOwner();
+  $author_name = $account ? $account->getDisplayName() : 'Quelqu’un';
+
+  $webform_id = $submission->getWebform()->id();
+
+  $source_entity = $submission->getSourceEntity();
+
+  if (!$source_entity) {
+    return;
+  }
+
+  $node_id = $source_entity->id();
+
+  // 🔹 URL du node
+  $url = Url::fromRoute('entity.node.canonical', [
+    'node' => $node_id
+  ]);
+
+  // 🔹 Construire message selon webform_id
+  $message = _intranet_notifications_get_webform_message($webform_id, $author_name);
+
+  // 🔹 Rôles ciblés
+  $roles = ['administrator', 'administrator_goticom', 'staff'];
+
+  $user_ids = _intranet_notifications_get_users_by_roles($roles, $submission->getOwnerId());
+
+  if (empty($user_ids)) {
+    return;
+  }
+
+  // 🔹 Création notification
+  $notification = Notification::create([
+    'user_id' => array_values(array_unique($user_ids)), // sécurité anti doublons
+    'provider_id' => 'webform_notifications',
+    'notification_type' => 'webform_submission',
+    'entity_id' => $node_id, // 🔥 IMPORTANT pour lien
+    'created' => $submission->getCreatedTime(),
+    'title' => $message,
+    'link' => [
+      'uri' => $url->toUriString(),
+    ],
+  ]);
+
+  $notification->save();
+}
+
+function _intranet_notifications_get_webform_message($webform_id, $author_name) {
+
+  // Exemple: appel_d_offre_a195d0b0 → appel_d_offre
+  if (str_starts_with($webform_id, 'appel_d_offre')) {
+    return t('@author est intéressé par l’appel d’offre', [
+      '@author' => $author_name,
+    ]);
+  }
+  else if (str_starts_with($webform_id, 'contact')) {
+    return t('@author a soumis un formulaire de contact', [
+      '@author' => $author_name,
+    ]);
+  }
+  else if (str_starts_with($webform_id, 'formation')) {
+    return t('@author est intéressé par la formation', [
+      '@author' => $author_name,
+    ]);
+  }
+  else if (str_starts_with($webform_id, 'event')) {
+    return t('@author a soumis un formulaire d’inscription à un événement', [
+      '@author' => $author_name,
+    ]);
+  }
+  else if (str_starts_with($webform_id, 'Webform')) {
+    return t('@author a soumis un formulaire d’inscription à un événement', [
+      '@author' => $author_name,
+    ]);
+  }
+  else {  
+    return t('@author a soumis un formulaire ' . str_replace('_', ' ', $webform_id), [
+    '@author' => $author_name,
+  ]);
+  }
+}
+
+
+function _intranet_notifications_get_users_by_roles(array $roles, $exclude_uid = NULL) {
+
   $query = \Drupal::entityQuery('user')
     ->accessCheck(FALSE)
     ->condition('status', 1)
     ->condition('uid', 0, '!=');
 
-  return $query->execute();
+  if ($exclude_uid) {
+    $query->condition('uid', $exclude_uid, '!=');
+  }
+
+  $group = $query->orConditionGroup();
+
+  foreach ($roles as $role) {
+    $group->condition('roles', $role);
+  }
+
+  $query->condition($group);
+
+  $uids = $query->execute();
+
+  return array_values(array_unique($uids));
 }
 
+/**
+ * Helper: Récupérer les utilisateurs qui doivent recevoir la notification.
+ */
+function _intranet_notifications_get_target_users($exclude_uid = NULL)
+{
+
+  $query = \Drupal::entityQuery('user')
+    ->accessCheck(FALSE)
+    ->condition('status', 1)
+    ->condition('uid', 0, '!=');
+
+  // Exclure l'auteur du contenu
+  if ($exclude_uid) {
+    $query->condition('uid', $exclude_uid, '!=');
+  }
+
+  return $query->execute();
+}
 
 /**
  * Génère un titre HTML pour les notifications.
@@ -271,55 +416,5 @@ function _intranet_notifications_build_title_html(string $type, array $context =
 
     default:
       return t('Vous avez une nouvelle notification');
-  }
-}
-function _intranet_notifications_build_body_html(
-  string $type,
-  array $context = []
-) {
-  switch ($type) {
-    case 'new_article':
-      return t(
-        '@author a publié un nouvel article : @title',
-        [
-          '@author' => $context['author'] ?? t('Quelqu’un'),
-          '@title' => $context['title'] ?? '',
-        ]
-      );
-
-    case 'new_event':
-      return t(
-        'Nouvel événement :  @title',
-        [
-          '@title' => $context['title'] ?? '',
-        ]
-      );
-
-    case 'new_comment':
-      return t(
-        '@author a commenté votre contenu',
-        [
-          '@author' => $context['author'] ?? t('Quelqu’un'),
-        ]
-      );
-
-    case 'new_like':
-      return t(
-        '@author a aimé votre contenu',
-        [
-          '@author' => $context['author'] ?? t('Quelqu’un'),
-        ]
-      );
-
-    case 'new_dislike':
-      return t(
-        '@author n’a pas aimé votre contenu',
-        [
-          '@author' => $context['author'] ?? t('Quelqu’un'),
-        ]
-      );
-
-    default:
-      return t('Nouvelle notification');
   }
 }

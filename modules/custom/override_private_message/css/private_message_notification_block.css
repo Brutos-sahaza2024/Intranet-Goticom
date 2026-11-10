@@ -1,0 +1,50 @@
+.block-private-message-notification-block {
+  position: relative;
+}
+.block-private-message-notification-block .private-message-notification-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 65.5px;
+  max-width: none;
+  height: 30px;
+}
+
+.block-private-message-notification-block .private-message-page-link {
+    position: absolute;
+    top: -10px;
+    left: 15px;
+    width: 18px;
+    height: 18px;
+    background: var(--gin-color-primary);
+    text-align: center;
+    border-radius: 50%;
+    color: #f2f2f2;
+    border: 2px solid;
+}
+
+.block-private-message-notification-block
+  .unread-threads
+  .private-message-notification-image {
+  right: 0;
+  left: auto;
+}
+
+.block-private-message-notification-block .private-message-notification-icon {
+    font-size: 22px;
+    color: #000000;
+}
+
+.block-private-message-notification-block .unread-threads .private-message-page-link {
+    display: block;
+}
+
+.block-private-message-notification-block .private-message-page-link {
+    display: none;
+}
+
+.block-private-message-notification-block a.private-message-page
+{
+    color: rgb(0 0 0);
+    text-decoration-style: var(--gin-link-decoration-style);
+}

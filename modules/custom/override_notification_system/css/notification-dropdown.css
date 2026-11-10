@@ -1,0 +1,85 @@
+.notification-dropdown {
+  position: relative;
+}
+
+.notification-dropdown>div:first-child,
+.notification-dropdown {
+  display: inline-block;
+}
+
+.notification-dropdown__content {
+  opacity: 0;
+  visibility: hidden;
+  background-color: #fff;
+  box-shadow: 0 0 5px rgba(0, 0, 0, .24);
+  padding: 1em;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 499;
+  min-width: 250px;
+  max-width: 600px;
+  max-height: 500px;
+}
+
+.notification-dropdown__content.is-hidden {
+  display: none;
+}
+
+.notification-dropdown__trigger:hover .notification-dropdown__content {
+  opacity: 1;
+  visibility: visible;
+}
+
+.notification-block__empty {
+  display: none;
+}
+
+.notification-dropdown__content.is-empty .notification-block__empty {
+  display: block;
+}
+
+.notification-dropdown .p-relative-notif i {
+  font-size: 22px;
+}
+
+#toolbar-administration-secondary .block-notification-system {
+    color: black;
+    margin: 0 25px;
+}
+
+.notification-dropdown .p-relative-notif .notification-counter
+ {
+    position: absolute;
+    top: -5px;
+    left: 12px;
+    width: 18px;
+    height: 18px;
+    background: var(--gin-color-primary);
+    text-align: center;
+    border-radius: 50%;
+    color: #f2f2f2;
+    border: 2px solid;
+    line-height: 1.1;
+}
+
+.notification-dropdown .p-relative-notif {
+    position: relative;
+}
+
+.notification-item {
+    padding: 16px 20px;
+    border-bottom: 1px solid #eef1f6;
+    position: relative;
+}
+
+.notification-dropdown__content
+ {
+    width: 380px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    padding: 0;
+    overflow-y: scroll;
+}
+

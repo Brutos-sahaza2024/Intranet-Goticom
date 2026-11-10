@@ -11,3 +11,10 @@ wp_taxonomy_sync.admin:
   parent: system.admin_config_search
   route_name: wp_taxonomy_sync.sync_form
   weight: 101
+
+wp_member_sync.admin:
+  title: 'Synchroniser un membre WP'
+  description: "Formulaire de synchronisation d'un membre WordPress"
+  parent: system.admin_config_search
+  route_name: wp_members_sync.sync_member_form
+  weight: 102

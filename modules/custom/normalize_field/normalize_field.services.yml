@@ -1,0 +1,9 @@
+services:
+  normalize_field.custom_entity_reference_normalizer:
+    class: Drupal\normalize_field\Normalizer\CustomEntityReferenceNormalizer
+    arguments: 
+      - '@entity_type.manager'
+      - '@entity_type.repository'
+      - '@entity_field.manager'
+    tags:
+      - { name: normalizer, priority: 20 }

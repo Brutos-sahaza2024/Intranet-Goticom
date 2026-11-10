@@ -13,3 +13,11 @@ wp_taxonomy_sync.sync_form:
     _title: 'Synchronisation Taxonomies WordPress'
   requirements:
     _permission: 'administer taxonomy'
+
+wp_members_sync.sync_member_form:
+  path: '/admin/wp-sync/member'
+  defaults:
+    _form: '\Drupal\wp_members_sync\Form\WpSyncMemberForm'
+    _title: 'Synchroniser un membre WordPress'
+  requirements:
+    _permission: 'administer site configuration'
