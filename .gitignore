@@ -57,3 +57,5 @@ sites/*.dd
 
 vendor/
 /autoload_runtime.php
+/modules/redirect/
+goticomo_intranet_*.sql
