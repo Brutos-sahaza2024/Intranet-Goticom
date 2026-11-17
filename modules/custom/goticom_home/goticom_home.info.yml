@@ -1,0 +1,11 @@
+name: 'GOTICOM Home'
+type: module
+description: "Refonte de la page d'accueil : indicateurs, cartes et blocs aux couleurs de la charte GOTICOM."
+core_version_requirement: ^10
+package: Custom
+dependencies:
+  - drupal:node
+  - drupal:user
+  - drupal:views
+  - drupal:taxonomy
+  - webform:webform

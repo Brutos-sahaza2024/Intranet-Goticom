@@ -1,0 +1,44 @@
+{#
+  Catégories membres : liste compacte (icône, libellé complet, nombre).
+  Pas de barre de progression (réservées au bloc Formations).
+  La pagination (extra.pager) remplace le mini-pager de Views ; js/home.js
+  charge la page suivante sans recharger l'accueil.
+#}
+<div class="gc-paged" id="{{ extra.pager.id ?? 'gc-categories' }}" data-gc-paged>
+  <p class="gc-sub">{{ summary }}</p>
+  <ul class="gc-cats">
+    {% for item in items %}
+      <li>
+        <a class="gc-cat{{ not item.count ? ' is-empty' }}" href="{{ item.url }}">
+          <span class="gc-ico">{% if item.icon %}<i class="{{ item.icon }}" aria-hidden="true"></i>{% endif %}</span>
+          <span class="gc-cat__label">{{ item.title }}</span>
+          <b class="gc-cat__count">{{ item.count }}</b>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if extra.pager %}
+    {% set p = extra.pager %}
+    <nav class="gc-pager" aria-label="Pagination des catégories">
+      <span class="gc-pager__info" aria-live="polite"><b>{{ p.from }}–{{ p.to }}</b> sur {{ p.total }}</span>
+      <span class="gc-pager__dots" aria-hidden="true">
+        {% for i in 1..p.pages %}<span class="{{ i == p.page ? 'is-active' }}"></span>{% endfor %}
+      </span>
+      <span class="gc-pager__nav">
+        {% if p.prev %}
+          <a class="gc-pager__btn" href="{{ p.prev }}" data-gc-page rel="prev" title="Page précédente"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span class="visually-hidden">Page précédente</span></a>
+        {% else %}
+          <span class="gc-pager__btn is-disabled" aria-hidden="true"><i class="fa-solid fa-chevron-left"></i></span>
+        {% endif %}
+        {% if p.next %}
+          <a class="gc-pager__btn" href="{{ p.next }}" data-gc-page rel="next" title="Page suivante"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><span class="visually-hidden">Page suivante</span></a>
+        {% else %}
+          <span class="gc-pager__btn is-disabled" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></span>
+        {% endif %}
+      </span>
+    </nav>
+  {% endif %}
+  {% if extra.dominant %}
+    <p class="gc-dominant"><i class="fa-solid fa-crown" aria-hidden="true"></i> Dominant <b>{{ extra.dominant.label }}</b> <span>{{ extra.dominant.percent }}%</span></p>
+  {% endif %}
+</div>

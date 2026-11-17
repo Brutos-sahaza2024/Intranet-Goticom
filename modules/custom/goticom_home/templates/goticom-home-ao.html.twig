@@ -1,0 +1,44 @@
+{#
+  Appels d'offres (ni budget ni établissement).
+  - Ouverts / urgents : cartes avec date de clôture et jours restants.
+  - Clôturés : liste compacte sous les cartes.
+#}
+{% set active = items|filter(i => i.status != 'closed') %}
+{% set closed = items|filter(i => i.status == 'closed') %}
+<p class="gc-sub">{{ summary }}</p>
+
+{% if active|length %}
+  <div class="gc-ao">
+    {% for item in active %}
+      <article class="gc-ao__card is-{{ item.status }}">
+        <header class="gc-ao__head">
+          <span class="gc-ao__ref"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> {{ item.reference ?: '—' }}</span>
+          <span class="gc-badge is-{{ item.status }}"><span class="gc-dot"></span>{{ item.status_label }}</span>
+        </header>
+        <a class="gc-ao__title gc-clamp" href="{{ item.url }}">{{ item.title }}</a>
+        <footer class="gc-ao__foot">
+          <span class="gc-ao__date"><small>Clôture</small>{{ item.closing }}</span>
+          <span class="gc-ao__left"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> {{ item.days }} j</span>
+        </footer>
+      </article>
+    {% endfor %}
+  </div>
+{% elseif not closed|length %}
+  <p class="gc-empty">Aucun appel d'offres.</p>
+{% else %}
+  <p class="gc-empty">Aucun appel d'offres ouvert pour le moment.</p>
+{% endif %}
+
+{% if closed|length %}
+  <p class="gc-ao__sep">Clôturés</p>
+  <ul class="gc-ao__closed">
+    {% for item in closed %}
+      <li>
+        <a href="{{ item.url }}">
+          <span class="gc-ao__closed-title">{{ item.title }}</span>
+          <span class="gc-ao__closed-meta">{{ item.reference ?: '—' }}{% if item.closing_date != '—' %} · clos le {{ item.closing_date }}{% endif %}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

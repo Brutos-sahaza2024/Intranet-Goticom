@@ -51,63 +51,107 @@ class StatsDashboardBlock extends BlockBase implements ContainerFactoryPluginInt
    */
  public function build() {
   $user_storage = $this->entityTypeManager->getStorage('user');
+  $tz = new \DateTimeZone(date_default_timezone_get());
+  $now = \Drupal::time()->getRequestTime();
 
-  $active_count = (int) $user_storage->getQuery()->accessCheck(FALSE)->condition('status', 1)->count()->execute();
-  $inactive_count = (int) $user_storage->getQuery()->accessCheck(FALSE)->condition('status', 0)->count()->execute();
-  $total = $active_count + $inactive_count;
-
+  // 1. Croissance sur 12 mois : inscriptions du mois (barres) et nombre total
+  // de membres en fin de mois (courbe).
   $months = [];
-  $monthly_counts = [];
-  $now = new \DateTime('now', new \DateTimeZone(date_default_timezone_get()));
-
-  for ($i = 5; $i >= 0; $i--) {
-    $dt = clone $now;
-    $dt->modify("-{$i} months");
-    $months[] = $dt->format('Y-m');
-
-    $start = new \DateTime($dt->format('Y-m-01 00:00:00'), new \DateTimeZone(date_default_timezone_get()));
-    $end = clone $start;
-    $end->modify('last day of this month')->setTime(23, 59, 59);
-
-    $count = (int) $user_storage->getQuery()
-      ->accessCheck(FALSE)
-      ->condition('created', [$start->getTimestamp(), $end->getTimestamp()], 'BETWEEN')
-      ->count()
-      ->execute();
-
-    $monthly_counts[] = $count;
+  $signups = [];
+  $cumulative = [];
+  $first = new \DateTime('first day of this month 00:00:00', $tz);
+  $first->modify('-11 months');
+  for ($i = 0; $i < 12; $i++) {
+    $start = (clone $first)->modify("+{$i} months");
+    $end = (clone $start)->modify('+1 month');
+    $months[] = $start->format('Y-m');
+    $signups[] = (int) $user_storage->getQuery()->accessCheck(FALSE)
+      ->condition('uid', 0, '>')
+      ->condition('created', [$start->getTimestamp(), $end->getTimestamp() - 1], 'BETWEEN')
+      ->count()->execute();
+    $cumulative[] = (int) $user_storage->getQuery()->accessCheck(FALSE)
+      ->condition('uid', 0, '>')
+      ->condition('created', $end->getTimestamp(), '<')
+      ->count()->execute();
   }
 
+  // 2. Engagement : dernière connexion des comptes actifs.
+  $buckets = [
+    'week' => ['Cette semaine', 7 * 86400],
+    'month' => ['Ce mois-ci', 30 * 86400],
+    'quarter' => ['1 à 3 mois', 90 * 86400],
+    'older' => ['Plus de 3 mois', NULL],
+  ];
+  $engagement = [];
+  $previous = $now;
+  foreach ($buckets as $key => [$label, $age]) {
+    $query = $user_storage->getQuery()->accessCheck(FALSE)
+      ->condition('uid', 0, '>')
+      ->condition('status', 1)
+      ->condition('access', 0, '>')
+      ->condition('access', $previous, '<=');
+    if ($age !== NULL) {
+      $query->condition('access', $now - $age, '>');
+      $previous = $now - $age;
+    }
+    $engagement[] = ['label' => $label, 'value' => (int) $query->count()->execute()];
+  }
+  $engagement[] = [
+    'label' => 'Jamais connecté',
+    'value' => (int) $user_storage->getQuery()->accessCheck(FALSE)
+      ->condition('uid', 0, '>')->condition('status', 1)->condition('access', 0)
+      ->count()->execute(),
+  ];
+  $active = array_sum(array_column($engagement, 'value'));
+  // Part des comptes actifs connectés au cours des 30 derniers jours.
+  $recent = $active ? (int) round(($engagement[0]['value'] + $engagement[1]['value']) * 100 / $active) : 0;
+
+  // 3. Profils complétés : part des comptes actifs ayant rempli chaque champ.
+  $fields = [
+    'user_picture' => 'Photo',
+    'field_job' => 'Fonction',
+    'field_societe' => 'Société',
+    'field_phonenumber' => 'Tél.',
+    'field_linkedin' => 'LinkedIn',
+    'field_sur_moi' => 'À propos',
+  ];
+  $definitions = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('user');
+  $profile = [];
+  foreach ($fields as $field => $label) {
+    if (!isset($definitions[$field])) {
+      continue;
+    }
+    $filled = (int) $user_storage->getQuery()->accessCheck(FALSE)
+      ->condition('uid', 0, '>')->condition('status', 1)
+      ->exists($field)
+      ->count()->execute();
+    $profile[] = ['label' => $label, 'value' => $active ? (int) round($filled * 100 / $active) : 0];
+  }
+  usort($profile, fn($a, $b) => $b['value'] <=> $a['value']);
+
   return [
-    '#theme' => 'stats_dashboard', // le nom du fichier Twig (stats-dashboard.html.twig)
-    '#active' => $active_count,
-    '#inactive' => $inactive_count,
-    '#total' => $total,
-    '#months' => $months,
-    '#monthly_counts' => $monthly_counts,
-    '#hist' => [
-      'labels' => $months,
-      'data' => $monthly_counts,
-    ],
+    '#theme' => 'stats_dashboard',
+    '#recent' => $recent,
+    '#engagement' => $engagement,
     '#attached' => [
       'library' => ['statistiques_membres/charts'],
       'drupalSettings' => [
         'statistiquesMembres' => [
-          'active' => $active_count,
-          'inactive' => $inactive_count,
-          'total' => $total,
           'months' => $months,
-          'monthly_counts' => $monthly_counts,
-          'hist' => [
-            'labels' => $months,
-            'data' => $monthly_counts,
-          ],
+          'signups' => $signups,
+          'cumulative' => $cumulative,
+          'engagement' => $engagement,
+          'profile' => $profile,
         ],
       ],
     ],
+    // Les tranches « cette semaine / ce mois » dépendent de l'heure.
+    '#cache' => [
+      'tags' => ['user_list'],
+      'max-age' => 3600,
+    ],
   ];
 }
-
 
   /**
    * {@inheritdoc}

@@ -1,0 +1,35 @@
+<p class="gc-sub">{{ summary }}</p>
+{% for item in items %}
+  {% if loop.first %}
+    <a class="gc-feature" href="{{ item.url }}"{% if item.image %} style="--gc-feature-img: url('{{ item.image }}')"{% endif %}>
+      <span class="gc-feature__tags">
+        {% if item.tag %}<span class="gc-chip"><i class="fa-solid fa-tag" aria-hidden="true"></i> {{ item.tag }}</span>{% endif %}
+        <span class="gc-feature__une">À la une</span>
+      </span>
+      <span class="gc-feature__title">{{ item.title }}</span>
+      {% if item.summary %}<span class="gc-feature__text">{{ item.summary }}</span>{% endif %}
+      <span class="gc-feature__meta">
+        <span class="gc-chip"><i class="fa-regular fa-heart" aria-hidden="true"></i> {{ item.likes }}</span>
+        <span class="gc-chip"><i class="fa-regular fa-comment" aria-hidden="true"></i> {{ item.comments }}</span>
+        <span class="gc-feature__time"><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ item.reading }} min · {{ item.date }}</span>
+      </span>
+    </a>
+    {% if items|length > 1 %}<ul class="gc-list gc-list--news">{% endif %}
+  {% else %}
+    <li class="gc-row gc-row--compact">
+      <span class="gc-ico"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></span>
+      <div class="gc-row__body">
+        <a class="gc-row__title gc-ellipsis" href="{{ item.url }}">{{ item.title }}</a>
+        <p class="gc-meta">
+          {% if item.tag %}<span class="gc-kicker">{{ item.tag }}</span>{% endif %}
+          <span><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ item.date }}</span>
+          <span><i class="fa-regular fa-comment" aria-hidden="true"></i> {{ item.comments }}</span>
+        </p>
+      </div>
+      <span class="gc-like"><i class="fa-regular fa-heart" aria-hidden="true"></i> {{ item.likes }}</span>
+    </li>
+    {% if loop.last %}</ul>{% endif %}
+  {% endif %}
+{% else %}
+  <p class="gc-empty">Aucune actualité.</p>
+{% endfor %}

@@ -1,0 +1,18 @@
+<p class="gc-sub">{{ summary }}</p>
+<span class="gc-live"><span class="gc-dot"></span>En direct</span>
+{% if extra.me %}
+  <div class="gc-me">
+    {% include '@goticom_home/_avatar.html.twig' with {u: extra.me, online: true} only %}
+    <div class="gc-row__body">
+      <p class="gc-row__title">Vous {% if extra.me.badge %}<span class="gc-role">{{ extra.me.badge }}</span>{% endif %}</p>
+      <p class="gc-meta"><span>{{ extra.me.name }}</span></p>
+    </div>
+  </div>
+{% endif %}
+{% if items %}
+<p class="gc-stack-foot">
+  <span class="gc-stack">{% for u in items %}{% include '@goticom_home/_avatar.html.twig' with {u: u, small: true, online: true} only %}{% endfor %}</span>
+  {% if extra.more %}<b>+{{ extra.more }}</b>{% endif %}
+  <span><i class="fa-regular fa-user" aria-hidden="true"></i> actifs maintenant</span>
+</p>
+{% endif %}

@@ -1,0 +1,40 @@
+{#
+  Événements à venir : frise verticale (date en capitales, titre, lieu).
+  Horaires, participants et inscription restent affichés sous chaque titre.
+#}
+<p class="gc-sub">{{ summary }}</p>
+{% if items|length %}
+  <ol class="gc-timeline">
+    {% for item in items %}
+      <li class="gc-timeline__item">
+        <p class="gc-timeline__date">
+          {{ item.date ?: (item.day ~ ' ' ~ item.month) }}
+          {% if item.type %}<span class="gc-timeline__type">{{ item.type }}</span>{% endif %}
+        </p>
+        <a class="gc-timeline__title" href="{{ item.url }}">{{ item.title }}</a>
+        {% if item.place %}
+          <p class="gc-timeline__meta"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ item.place }}</p>
+        {% endif %}
+        {% if item.when %}
+          <p class="gc-timeline__meta"><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ item.when }}</p>
+        {% endif %}
+        {% if item.count or item.register %}
+          <div class="gc-timeline__actions">
+            {% if item.count %}
+              <span class="gc-stack">
+                {% for u in item.people %}{% include '@goticom_home/_avatar.html.twig' with {u: u, small: true} only %}{% endfor %}
+                <b>{{ item.count }} inscrit{{ item.count > 1 ? 's' }}</b>
+              </span>
+            {% endif %}
+            {% if item.register %}
+              <a class="gc-timeline__cta" href="{{ item.register }}"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> S'inscrire</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <p class="gc-empty">Aucun événement.</p>
+{% endif %}
+<a class="gc-timeline__all" href="/evenements">Agenda complet <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>

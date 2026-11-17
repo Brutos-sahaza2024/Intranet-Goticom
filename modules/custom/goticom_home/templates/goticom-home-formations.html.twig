@@ -1,0 +1,32 @@
+{# Formations : seule carte avec une barre de progression (remplissage). #}
+<p class="gc-sub">{{ summary }}</p>
+<ul class="gc-list gc-list--formations">
+  {% for item in items %}
+    <li class="gc-row">
+      <span class="gc-date"><b>{{ item.day }}</b>{{ item.month }}</span>
+      <div class="gc-row__body">
+        <a class="gc-row__title gc-clamp" href="{{ item.url }}">{{ item.title }}</a>
+        {% if item.percent is not null %}
+          <div class="gc-progress-row">
+            <div class="gc-progress" role="progressbar" aria-valuenow="{{ item.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Remplissage">
+              <span style="width: {{ item.percent }}%"></span>
+            </div>
+            <b>{{ item.percent }}%</b>
+          </div>
+        {% endif %}
+        <p class="gc-meta">
+          {% if item.place %}<span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ item.place }}</span>{% endif %}
+          <span><i class="fa-regular fa-user" aria-hidden="true"></i> {% if item.limit %}{{ item.registered }}/{{ item.limit }}{% else %}{{ item.registered }} inscrit{{ item.registered > 1 ? 's' }}{% endif %}</span>
+        </p>
+      </div>
+    </li>
+  {% else %}
+    <li class="gc-empty">Aucune formation.</li>
+  {% endfor %}
+</ul>
+{% if items %}
+  <p class="gc-foot">
+    <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ extra.city ? extra.city ~ ' · ' }}{{ extra.locations }} lieu{{ extra.locations > 1 ? 'x' }}</span>
+    {% if extra.places %}<span class="gc-foot__strong"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> {{ extra.places }} places</span>{% endif %}
+  </p>
+{% endif %}

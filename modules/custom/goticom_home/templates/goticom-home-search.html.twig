@@ -1,0 +1,45 @@
+{# Page « Recherche » : contenus puis membres. #}
+<div class="gc-searchpage">
+  <form class="gc-search gc-search--page" action="" method="get" role="search">
+    <label class="visually-hidden" for="gc-search-page-q">Rechercher</label>
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input id="gc-search-page-q" type="search" name="q" value="{{ summary }}" placeholder="Rechercher une actualité, un membre, une offre…" autocomplete="off">
+    <button type="submit" class="gc-search__btn">Rechercher</button>
+  </form>
+
+  {% if not extra.searched %}
+    <p class="gc-empty">Saisissez au moins 2 caractères.</p>
+  {% else %}
+    <p class="gc-searchpage__count">
+      {{ items|length }} contenu{{ items|length > 1 ? 's' }}{% if extra.people %} · {{ extra.people|length }} membre{{ extra.people|length > 1 ? 's' }}{% endif %} pour « {{ summary }} »
+    </p>
+
+    {% if extra.people %}
+      <h2 class="gc-searchpage__h">Membres</h2>
+      <ul class="gc-searchpage__people">
+        {% for p in extra.people %}
+          <li>
+            <a href="{{ p.url }}">
+              {% include '@goticom_home/_avatar.html.twig' with {u: p, small: true} only %}
+              <span>{{ p.name }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <h2 class="gc-searchpage__h">Contenus</h2>
+    {% if items %}
+      <ul class="gc-searchpage__list">
+        {% for item in items %}
+          <li>
+            <a href="{{ item.url }}">{{ item.title }}</a>
+            <span class="gc-searchpage__meta"><span class="gc-badge">{{ item.type }}</span> {{ item.date }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="gc-empty">Aucun contenu trouvé.</p>
+    {% endif %}
+  {% endif %}
+</div>

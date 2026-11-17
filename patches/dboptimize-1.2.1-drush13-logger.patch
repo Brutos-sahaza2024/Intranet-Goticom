@@ -1,0 +1,65 @@
+--- a/src/Commands/DbOptimizeDrushCommands.php
++++ b/src/Commands/DbOptimizeDrushCommands.php
+@@ -28,11 +28,16 @@
+   protected $state;
+ 
+   /**
+-   * PSR logger (compatible with parent DrushCommands).
++   * Logger du module dboptimize.
+    *
+-   * @var \Psr\Log\LoggerInterface|null
++   * Ne pas utiliser $this->logger : depuis Drush 13, cette propriété héritée
++   * de DrushCommands est réservée au DrushLoggerManager de Drush. Y ranger
++   * un LoggerChannel Drupal fait échouer toutes les commandes Drush
++   * (TypeError dans DrushCommands::logger()).
++   *
++   * @var \Psr\Log\LoggerInterface
+    */
+-  protected ?LoggerInterface $logger;
++  protected LoggerInterface $dbOptimizeLogger;
+ 
+   /**
+    * Constructs the command class.
+@@ -48,7 +53,7 @@
+     parent::__construct();
+     $this->container = $container;
+     $this->state = $state;
+-    $this->logger = $logger;
++    $this->dbOptimizeLogger = $logger;
+   }
+ 
+   /**
+@@ -161,7 +166,7 @@
+ 
+       if (!$this->container->has($service_name)) {
+         $msg = "Service {$service_name} not found.";
+-        $this->logger->error($msg);
++        $this->dbOptimizeLogger->error($msg);
+         $this->output()->writeln("<error>{$msg}</error>");
+         return 1;
+       }
+@@ -212,13 +217,13 @@
+       }
+       else {
+         $msg = "Service {$service_name} is not invokable.";
+-        $this->logger->warning($msg);
++        $this->dbOptimizeLogger->warning($msg);
+         $this->output()->writeln("<comment>{$msg}</comment>");
+         return 1;
+       }
+ 
+       $msg = sprintf('Operation %s executed via Drush.', $op);
+-      $this->logger->info($msg);
++      $this->dbOptimizeLogger->info($msg);
+       $this->output()->writeln("<info>{$msg}</info>");
+ 
+       $last_run = $this->state->get("dboptimize.last_run.{$op}");
+@@ -233,7 +238,7 @@
+     }
+     catch (\Throwable $e) {
+       $msg = "Error running {$op} via Drush: " . $e->getMessage();
+-      $this->logger->error($msg);
++      $this->dbOptimizeLogger->error($msg);
+       $this->output()->writeln("<error>{$msg}</error>");
+       return 1;
+     }

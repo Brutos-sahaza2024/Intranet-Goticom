@@ -1,30 +1,41 @@
+{#
+  Statistiques des membres — uniquement des graphiques (les chiffres clés
+  sont déjà dans le bandeau d'indicateurs de l'accueil) :
+  1. Croissance sur 12 mois : inscriptions (barres) + total des membres (courbe).
+  2. Engagement : dernière connexion des comptes actifs (anneau).
+  3. Profils complétés : part des comptes actifs ayant rempli chaque champ.
+#}
+<p class="gc-sub">Mis à jour à {{ 'now'|date('H:i') }}</p>
 <div class="stm-container">
+  <section class="stm-card stm-card--growth">
+    <header class="stm-card-top">
+      <h3 class="stm-h">Croissance <small>12 mois</small></h3>
+      <ul class="stm-keys" aria-hidden="true">
+        <li><span class="stm-key stm-key--bar"></span>Inscriptions</li>
+        <li><span class="stm-key stm-key--line"></span>Total membres</li>
+      </ul>
+    </header>
+    <div class="stm-chart stm-chart--growth"><canvas id="stmGrowth" role="img" aria-label="Inscriptions par mois et nombre total de membres sur 12 mois"></canvas></div>
+  </section>
+
   <div class="stm-grid">
-    <div class="stm-card">
-      <div class="stm-card-header">
-        <h3>Répartition des Statuts</h3>
+    <section class="stm-card">
+      <header class="stm-card-top"><h3 class="stm-h">Engagement <small>dernière connexion</small></h3></header>
+      <div class="stm-engage">
+        <div class="stm-donut">
+          <canvas id="stmEngagement" role="img" aria-label="Dernière connexion des comptes actifs"></canvas>
+          <span class="stm-donut__label"><b>{{ recent }} %</b><small>actifs sur 30 j</small></span>
+        </div>
+        <ul class="stm-legend">
+          {% for row in engagement %}
+            <li><span class="stm-swatch stm-swatch--{{ loop.index }}"></span>{{ row.label }}</li>
+          {% endfor %}
+        </ul>
       </div>
-      <div class="stm-card-body">
-        <canvas id="stmPie"></canvas>
-      </div>
-    </div>
-
-    <div class="stm-card">
-      <div class="stm-card-header">
-        <h3>Évolution du Nombre de Membres</h3>
-      </div>
-      <div class="stm-card-body">
-        <canvas id="stmLine"></canvas>
-      </div>
-    </div>
-
-    <div class="stm-card">
-      <div class="stm-card-header">
-        <h3>Histogramme des Inscriptions</h3>
-      </div>
-      <div class="stm-card-body">
-        <canvas id="stmBar"></canvas>
-      </div>
-    </div>
+    </section>
+    <section class="stm-card">
+      <header class="stm-card-top"><h3 class="stm-h">Profils complétés <small>% des membres</small></h3></header>
+      <div class="stm-chart stm-chart--profile"><canvas id="stmProfile" role="img" aria-label="Part des membres ayant complété chaque champ de profil"></canvas></div>
+    </section>
   </div>
 </div>

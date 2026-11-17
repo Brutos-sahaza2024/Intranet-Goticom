@@ -1,0 +1,38 @@
+{#
+  Nouveaux membres : les comptes les plus récents (vue who_s_new).
+  - Point vert uniquement si la personne est réellement en ligne.
+  - Poste, sinon société.
+  - Lien vers le profil seulement si l'utilisateur courant peut le voir.
+#}
+<p class="gc-sub">{{ summary }}</p>
+<ul class="gc-list">
+  {% for u in items %}
+    <li class="gc-row gc-row--compact">
+      {% include '@goticom_home/_avatar.html.twig' with {u: u, online: u.online} only %}
+      <div class="gc-row__body">
+        {% set name %}{{ u.first ?: u.name }} <span class="gc-upper">{{ u.last }}</span>{% endset %}
+        {% if u.url %}
+          <a class="gc-row__title gc-ellipsis" href="{{ u.url }}">{{ name }}</a>
+        {% else %}
+          <span class="gc-row__title gc-ellipsis">{{ name }}</span>
+        {% endif %}
+        {% if u.job or u.company %}
+          <p class="gc-meta"><span class="gc-ellipsis">{{ u.job ?: u.company }}</span></p>
+        {% endif %}
+      </div>
+      {% if u.is_new %}
+        <span class="gc-new"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> New</span>
+      {% else %}
+        <span class="gc-when">{{ u.ago }}</span>
+      {% endif %}
+    </li>
+  {% else %}
+    <li class="gc-empty">Aucun nouveau membre.</li>
+  {% endfor %}
+</ul>
+{% if extra.others %}
+  <p class="gc-stack-foot">
+    <span class="gc-stack">{% for u in extra.stack %}{% include '@goticom_home/_avatar.html.twig' with {u: u, small: true, online: u.online} only %}{% endfor %}</span>
+    <span><b>+{{ extra.others }}</b> depuis {{ extra.since }}</span>
+  </p>
+{% endif %}

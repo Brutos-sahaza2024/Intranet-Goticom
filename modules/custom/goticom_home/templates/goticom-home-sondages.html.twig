@@ -1,0 +1,66 @@
+{#
+  Sondages : résultats en texte, sans barre de progression.
+
+  - Statut réel du formulaire Webform (ouvert, à venir, clôturé).
+  - Question affichée : première question à choix ayant reçu des réponses.
+  - Si l'utilisateur peut voter, chaque option ouvre le sondage avec cette
+    réponse pré-cochée ; il complète ensuite les autres questions.
+  - S'il a déjà voté (un vote par compte), sa réponse est mise en évidence.
+#}
+<p class="gc-sub">{{ summary }}</p>
+<div class="gc-polls">
+  {% for item in items %}
+    {% set q = item.question %}
+    <article class="gc-poll is-{{ item.status }}{{ item.voted ? ' is-voted' }}">
+      <header class="gc-poll__head">
+        <span class="gc-ico"><i class="fa-solid fa-square-poll-vertical" aria-hidden="true"></i></span>
+        <div class="gc-row__body">
+          <a class="gc-row__title" href="{{ item.url }}">{{ q and q.title ? q.title : item.title }}</a>
+          {% if q and q.title %}<p class="gc-poll__survey">{{ item.title }}</p>{% endif %}
+        </div>
+      </header>
+
+      {% if q %}
+        <ul class="gc-poll__opts">
+          {% for opt in q.options|slice(0, 4) %}
+            <li>
+              {% if opt.url %}
+                <a class="gc-poll__opt" href="{{ opt.url }}" title="Répondre « {{ opt.label }} »">
+              {% else %}
+                <span class="gc-poll__opt{{ opt.mine ? ' is-mine' }}">
+              {% endif %}
+                <span class="gc-radio{{ q.multiple ? ' is-square' }}{{ opt.mine ? ' is-checked' }}" aria-hidden="true"></span>
+                <span class="gc-poll__label">{{ opt.label }}{% if opt.mine %}<span class="visually-hidden"> (votre réponse)</span>{% endif %}</span>
+                <b>{{ opt.percent }}%</b>
+              {% if opt.url %}</a>{% else %}</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+        {% if q.options|length > 4 %}
+          <p class="gc-poll__more">+{{ q.options|length - 4 }} autre{{ q.options|length - 4 > 1 ? 's' }} option{{ q.options|length - 4 > 1 ? 's' }}</p>
+        {% endif %}
+      {% endif %}
+
+      <footer class="gc-poll__foot">
+        <span title="Participants"><i class="fa-regular fa-user" aria-hidden="true"></i> {{ item.votes }}</span>
+        {% if item.when %}<span><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ item.when }}</span>{% endif %}
+        <span class="gc-poll__actions">
+          {% if item.stats %}
+            <a class="gc-poll__stats" href="{{ item.stats }}" title="Statistiques"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span class="visually-hidden">Statistiques</span></a>
+          {% endif %}
+          {% if item.voted %}
+            <span class="gc-btn gc-btn--done gc-poll__vote"><i class="fa-solid fa-check" aria-hidden="true"></i> Voté</span>
+          {% elseif item.status == 'open' %}
+            <a class="gc-btn gc-btn--primary gc-poll__vote" href="{{ item.url }}">Voter</a>
+          {% elseif item.status == 'upcoming' %}
+            <span class="gc-btn gc-btn--disabled gc-poll__vote">Bientôt</span>
+          {% else %}
+            <span class="gc-btn gc-btn--disabled gc-poll__vote">Clôturé</span>
+          {% endif %}
+        </span>
+      </footer>
+    </article>
+  {% else %}
+    <p class="gc-empty">Aucun sondage.</p>
+  {% endfor %}
+</div>

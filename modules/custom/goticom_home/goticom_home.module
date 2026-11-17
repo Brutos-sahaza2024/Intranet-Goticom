@@ -1,0 +1,1361 @@
+<?php
+
+/**
+ * @file
+ * Refonte de la page d'accueil GOTICOM.
+ *
+ * Tout est fait en code (aucune modification de configuration) :
+ * - un bandeau d'indicateurs est ajouté en haut du nœud d'accueil ;
+ * - le rendu des blocs Views déjà placés dans la mise en page est remplacé
+ *   par des gabarits « carte » ;
+ * - une feuille de style limitée à la page d'accueil applique la charte.
+ */
+
+use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Element;
+use Drupal\Core\Url;
+use Drupal\image\Entity\ImageStyle;
+use Drupal\node\NodeInterface;
+use Drupal\user\UserInterface;
+use Drupal\views\ViewExecutable;
+use Drupal\webform\WebformInterface;
+use Drupal\webform\WebformSubmissionInterface;
+
+/**
+ * Blocs de la page d'accueil : plugin id => clé de carte.
+ */
+function goticom_home_blocks(): array {
+  return [
+    'color_calendar_block' => 'calendar',
+    'statistiques_membres_dashboard' => 'stats',
+    'views_block:formations-block_1' => 'formations',
+    'views_block:who_s_new-block_1' => 'newusers',
+    'views_block:article-block_1' => 'news',
+    'views_block:accueil_membre-block_1' => 'companies',
+    'views_block:apple_d_offre-block_1' => 'ao',
+    'views_block:evenements-block_1' => 'events',
+    'views_block:who_s_online-who_s_online_block' => 'online',
+    'views_block:categorie_membre-block_1' => 'categories',
+    'views_block:sondage-block_1' => 'sondages',
+  ];
+}
+
+/**
+ * Libellés corrigés (affichage uniquement).
+ */
+function goticom_home_labels(): array {
+  return [
+    'calendar' => 'Calendrier',
+    'ao' => "Appels d'offres",
+    'categories' => 'Catégories membres',
+    'online' => 'En ligne',
+  ];
+}
+
+/**
+ * Indique si la requête courante est la page d'accueil.
+ */
+function goticom_home_is_front(): bool {
+  return \Drupal::service('path.matcher')->isFrontPage();
+}
+
+/**
+ * Implements hook_theme().
+ */
+function goticom_home_theme(): array {
+  $hooks = [];
+  foreach (['kpis', 'directory', 'footer', 'formations', 'ao', 'events', 'news', 'companies', 'newusers', 'online', 'categories', 'sondages', 'search'] as $key) {
+    $hooks['goticom_home_' . $key] = [
+      'variables' => ['items' => [], 'summary' => NULL, 'extra' => []],
+      'template' => 'goticom-home-' . $key,
+    ];
+  }
+  return $hooks;
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function goticom_home_page_attachments(array &$attachments): void {
+  if (goticom_home_is_front()) {
+    $attachments['#attached']['library'][] = 'goticom_home/home';
+  }
+  $attachments['#cache']['contexts'][] = 'url.path.is_front';
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for block.
+ */
+function goticom_home_preprocess_block(array &$variables): void {
+  $key = goticom_home_blocks()[$variables['plugin_id'] ?? ''] ?? NULL;
+  if (!$key) {
+    return;
+  }
+  $variables['attributes']['class'][] = 'gc-card';
+  $variables['attributes']['class'][] = 'gc-card--' . $key;
+  if (isset(goticom_home_labels()[$key])) {
+    $variables['label'] = goticom_home_labels()[$key];
+  }
+  // Sous-titre du calendrier : événements et échéances du mois.
+  if ($key === 'calendar') {
+    $variables['title_suffix']['gc_sub'] = [
+      '#markup' => '<p class="gc-sub">' . goticom_home_calendar_summary() . '</p>',
+      '#weight' => -100,
+      '#cache' => ['tags' => ['node_list'], 'max-age' => 3600],
+    ];
+  }
+}
+
+/**
+ * « 3 événements · 2 échéances » pour le mois en cours.
+ */
+function goticom_home_calendar_summary(): string {
+  $nodes = \Drupal::entityTypeManager()->getStorage('node');
+  $start = new \DateTime('first day of this month 00:00:00');
+  $end = (clone $start)->modify('+1 month');
+  $range = [goticom_home_storage_date($start->getTimestamp()), goticom_home_storage_date($end->getTimestamp() - 1)];
+  $events = (int) $nodes->getQuery()->accessCheck(FALSE)->condition('type', 'event')->condition('status', 1)
+    ->condition('field_start_date', $range, 'BETWEEN')->count()->execute();
+  $deadlines = (int) $nodes->getQuery()->accessCheck(FALSE)->condition('type', 'appel_d_offre')->condition('status', 1)
+    ->condition('field_end_date', $range, 'BETWEEN')->count()->execute();
+  return $events . ' événement' . ($events > 1 ? 's' : '') . ' · ' . $deadlines . ' échéance' . ($deadlines > 1 ? 's' : '');
+}
+
+/**
+ * Implements hook_entity_view_alter().
+ *
+ * Ajoute le bandeau d'indicateurs au-dessus de la mise en page d'accueil.
+ */
+function goticom_home_entity_view_alter(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display): void {
+  if (!$entity instanceof NodeInterface || ($build['#view_mode'] ?? '') !== 'full') {
+    return;
+  }
+  $front = \Drupal::config('system.site')->get('page.front');
+  if ($front !== '/node/' . $entity->id()) {
+    return;
+  }
+  $cache = [
+    'tags' => ['node_list', 'user_list', 'webform_submission_list'],
+    'contexts' => ['user.permissions'],
+    'max-age' => 3600,
+  ];
+
+  // En-tête « Tableau de bord » : bannière d'accueil et indicateurs.
+  $build['goticom_kpis'] = [
+    '#theme' => 'goticom_home_kpis',
+    '#items' => goticom_home_kpis(),
+    '#summary' => goticom_home_today(),
+    '#extra' => goticom_home_banner($entity),
+    '#weight' => -100,
+    '#attached' => ['library' => ['goticom_home/home']],
+    // La salutation dépend de l'utilisateur connecté.
+    '#cache' => ['contexts' => ['user']] + $cache,
+  ];
+
+  // Carte « Annuaire des membres » en bas de la colonne de droite.
+  $directory = [
+    '#theme' => 'goticom_home_directory',
+    '#summary' => goticom_home_directory_summary(),
+    '#weight' => 1000,
+    '#cache' => $cache,
+  ];
+  // « Événements à venir » rejoint la colonne de gauche, entre Formations et
+  // Nouveaux membres : il complète le calendrier et rééquilibre les colonnes
+  // (la colonne centrale faisait près du double des colonnes latérales).
+  if (isset($build['_layout_builder'][0]['second'], $build['_layout_builder'][0]['first'])) {
+    foreach (Element::children($build['_layout_builder'][0]['second']) as $key) {
+      if (($build['_layout_builder'][0]['second'][$key]['#plugin_id'] ?? '') === 'views_block:evenements-block_1') {
+        $block = $build['_layout_builder'][0]['second'][$key];
+        unset($build['_layout_builder'][0]['second'][$key]);
+        // Les blocs sont triés par poids : 4.5 = entre Formations (4) et
+        // Nouveaux membres (5).
+        $block['#weight'] = 4.5;
+        // Insertion juste après le bloc Formations (ordre conservé sinon).
+        $first = [];
+        $placed = FALSE;
+        foreach ($build['_layout_builder'][0]['first'] as $k => $child) {
+          $first[$k] = $child;
+          if (!$placed && is_array($child) && ($child['#plugin_id'] ?? '') === 'views_block:formations-block_1') {
+            $first[$key] = $block;
+            $placed = TRUE;
+          }
+        }
+        if (!$placed) {
+          $first[$key] = $block;
+        }
+        $build['_layout_builder'][0]['first'] = $first;
+      }
+    }
+  }
+
+  if (isset($build['_layout_builder'][0]['third'])) {
+    $build['_layout_builder'][0]['third']['goticom_directory'] = $directory;
+  }
+  else {
+    $build['goticom_directory'] = $directory;
+  }
+
+  // Pied de page.
+  $build['goticom_footer'] = [
+    '#theme' => 'goticom_home_footer',
+    '#summary' => goticom_home_format(\Drupal::time()->getRequestTime(), 'H:i'),
+    '#weight' => 1000,
+    '#cache' => ['max-age' => 300],
+  ];
+}
+
+/**
+ * Bannière d'accueil : salutation, accroche, recherche, photo et actions.
+ */
+function goticom_home_banner(NodeInterface $node): array {
+  $account = \Drupal::currentUser();
+  $name = $account->getDisplayName();
+  $user = \Drupal::entityTypeManager()->getStorage('user')->load($account->id());
+  if ($user instanceof UserInterface) {
+    $avatar = goticom_home_avatar($user);
+    $name = $avatar['first'] ?: $avatar['name'];
+  }
+  // Photo facultative déposée dans le module.
+  $image = NULL;
+  $path = \Drupal::service('extension.list.module')->getPath('goticom_home') . '/images/hero.jpg';
+  if (file_exists(DRUPAL_ROOT . '/' . $path)) {
+    $image = base_path() . $path . '?v=' . filemtime(DRUPAL_ROOT . '/' . $path);
+  }
+  return [
+    'name' => $name,
+    'tag' => 'Bienvenue sur votre espace membre',
+    'lead' => 'Votre espace d’échange et de collaboration entre membres GOTICOM',
+    'image' => $image,
+    'search' => Url::fromRoute('goticom_home.search')->toString(),
+    'actions' => goticom_home_actions($node),
+  ];
+}
+
+/**
+ * Actions de l'en-tête (selon les droits de l'utilisateur).
+ */
+function goticom_home_actions(NodeInterface $node): array {
+  $actions = [
+    ['label' => 'Voir', 'icon' => 'fa-regular fa-eye', 'url' => $node->toUrl()->toString(), 'active' => TRUE],
+  ];
+  $routes = [
+    ['Modifier', 'fa-solid fa-pen', 'entity.node.edit_form'],
+    ['Votes', 'fa-regular fa-thumbs-up', 'view.votingapi_votes.node_page'],
+  ];
+  foreach ($routes as [$label, $icon, $route]) {
+    try {
+      $url = Url::fromRoute($route, ['node' => $node->id()]);
+      if ($url->access()) {
+        $actions[] = ['label' => $label, 'icon' => $icon, 'url' => $url->toString()];
+      }
+    }
+    catch (\Exception $e) {
+      // Route absente : action ignorée.
+    }
+  }
+  $actions[] = ['label' => 'Agenda', 'icon' => 'fa-regular fa-calendar', 'url' => '/evenements'];
+
+  $layout = NULL;
+  try {
+    $url = Url::fromRoute('layout_builder.overrides.node.view', ['node' => $node->id()]);
+    if ($url->access()) {
+      $layout = $url->toString();
+    }
+  }
+  catch (\Exception $e) {
+  }
+  return ['links' => $actions, 'layout' => $layout];
+}
+
+/**
+ * Résumé de la carte « Annuaire des membres ».
+ */
+function goticom_home_directory_summary(): string {
+  $users = (int) \Drupal::entityTypeManager()->getStorage('user')->getQuery()->accessCheck(FALSE)
+    ->condition('uid', 0, '>')->condition('status', 1)->count()->execute();
+  $sectors = (int) \Drupal::entityTypeManager()->getStorage('taxonomy_term')->getQuery()->accessCheck(FALSE)
+    ->condition('vid', 'categorie_membre')->count()->execute();
+  return number_format($users, 0, ',', "\u{202F}") . ' profils · ' . $sectors . ' secteurs';
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for views_view.
+ *
+ * Remplace le rendu des lignes des blocs d'accueil. La sélection des
+ * contenus (filtres, tri, nombre) reste celle de la vue.
+ */
+function goticom_home_preprocess_views_view(array &$variables): void {
+  /** @var \Drupal\views\ViewExecutable $view */
+  $view = $variables['view'];
+  $key = goticom_home_blocks()['views_block:' . $view->id() . '-' . $view->current_display] ?? NULL;
+  $builders = [
+    'formations' => 'goticom_home_build_formations',
+    'ao' => 'goticom_home_build_ao',
+    'events' => 'goticom_home_build_events',
+    'news' => 'goticom_home_build_news',
+    'companies' => 'goticom_home_build_companies',
+    'newusers' => 'goticom_home_build_newusers',
+    'online' => 'goticom_home_build_online',
+    'categories' => 'goticom_home_build_categories',
+    'sondages' => 'goticom_home_build_sondages',
+  ];
+  if (!$key || !isset($builders[$key])) {
+    return;
+  }
+  $entities = [];
+  foreach ($view->result as $row) {
+    if (!empty($row->_entity)) {
+      $entities[] = $row->_entity;
+    }
+  }
+  $render = $builders[$key]($entities, $view);
+  $render['#attached']['library'][] = 'goticom_home/home';
+  $render['#cache']['max-age'] = $render['#cache']['max-age'] ?? 3600;
+  $variables['rows'] = $render;
+  if ($key === 'categories') {
+    // Pagination rendue par le gabarit (goticom_home_pager()).
+    $variables['pager'] = [];
+  }
+  // Pas de liste vide « Aucun résultat » : le gabarit gère le cas vide.
+  $variables['empty'] = [];
+}
+
+/* -------------------------------------------------------------------------
+ * Utilitaires
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Mois abrégés en français.
+ */
+function goticom_home_month(int $ts, bool $upper = TRUE): string {
+  $months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  $m = $months[(int) goticom_home_format($ts, 'n') - 1];
+  return $upper ? mb_strtoupper(rtrim($m, '.')) : $m;
+}
+
+/**
+ * Formate un timestamp dans le fuseau du site.
+ */
+function goticom_home_format(int $ts, string $format): string {
+  return \Drupal::service('date.formatter')->format($ts, 'custom', $format);
+}
+
+/**
+ * Date courte en français : « 28 nov. 2026 ».
+ */
+function goticom_home_date(int $ts): string {
+  return goticom_home_format($ts, 'j') . ' ' . goticom_home_month($ts, FALSE) . ' ' . goticom_home_format($ts, 'Y');
+}
+
+/**
+ * « Vendredi 13 novembre 2026 ».
+ */
+function goticom_home_today(): string {
+  return goticom_home_longdate(\Drupal::time()->getRequestTime());
+}
+
+/**
+ * Date longue en français : « Lundi 16 novembre 2026 » (année facultative).
+ */
+function goticom_home_longdate(int $ts, bool $year = TRUE): string {
+  $days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  $months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  $text = $days[(int) goticom_home_format($ts, 'w')] . ' ' . goticom_home_format($ts, 'j') . ' ' . $months[(int) goticom_home_format($ts, 'n') - 1];
+  return $year ? $text . ' ' . goticom_home_format($ts, 'Y') : $text;
+}
+
+/**
+ * Timestamp d'un champ date (datetime) d'une entité, ou NULL.
+ */
+function goticom_home_ts(EntityInterface $entity, string $field): ?int {
+  if (!$entity->hasField($field) || $entity->get($field)->isEmpty()) {
+    return NULL;
+  }
+  $date = $entity->get($field)->date;
+  return $date instanceof DrupalDateTime ? $date->getTimestamp() : NULL;
+}
+
+/**
+ * Valeur de stockage d'une date (UTC) pour comparer en requête.
+ */
+function goticom_home_storage_date(int $ts): string {
+  return gmdate('Y-m-d\TH:i:s', $ts);
+}
+
+/**
+ * Durée relative courte : « il y a 6 h », « hier », « 3 nov. ».
+ */
+function goticom_home_ago(int $ts): string {
+  $diff = \Drupal::time()->getRequestTime() - $ts;
+  if ($diff < 3600) {
+    return 'il y a ' . max(1, (int) floor($diff / 60)) . ' min';
+  }
+  if ($diff < 86400) {
+    return 'il y a ' . (int) floor($diff / 3600) . ' h';
+  }
+  if ($diff < 172800) {
+    return 'hier';
+  }
+  if ($diff < 7 * 86400) {
+    return 'il y a ' . (int) floor($diff / 86400) . ' j';
+  }
+  return goticom_home_format($ts, 'j') . ' ' . goticom_home_month($ts, FALSE);
+}
+
+/**
+ * Nombre de jours restants (arrondi supérieur), négatif si dépassé.
+ */
+function goticom_home_days_left(int $ts): int {
+  return (int) ceil(($ts - \Drupal::time()->getRequestTime()) / 86400);
+}
+
+/**
+ * Initiales d'un nom.
+ */
+function goticom_home_initials(string $name): string {
+  $parts = preg_split('/[\s\-]+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY);
+  $out = '';
+  foreach (array_slice($parts, 0, 2) as $p) {
+    $out .= mb_strtoupper(mb_substr($p, 0, 1));
+  }
+  return $out ?: '?';
+}
+
+/**
+ * Données d'avatar d'un utilisateur (photo de profil ou initiales colorées).
+ *
+ * La couleur des avatars est la seule exception à la charte : elle permet
+ * de distinguer les personnes.
+ */
+function goticom_home_avatar(UserInterface $account): array {
+  $first = $account->hasField('field_firstname') ? trim((string) $account->get('field_firstname')->value) : '';
+  $last = $account->hasField('field_lastname') ? trim((string) $account->get('field_lastname')->value) : '';
+  $name = trim($first . ' ' . $last) ?: $account->getDisplayName();
+  $picture = NULL;
+  if ($account->hasField('user_picture') && !$account->get('user_picture')->isEmpty() && $account->get('user_picture')->entity) {
+    $uri = $account->get('user_picture')->entity->getFileUri();
+    $style = ImageStyle::load('thumbnail');
+    $picture = \Drupal::service('file_url_generator')->transformRelative($style ? $style->buildUrl($uri) : \Drupal::service('file_url_generator')->generateAbsoluteString($uri));
+  }
+  return [
+    'name' => $name,
+    'first' => $first,
+    'last' => $last,
+    'initials' => goticom_home_initials($name),
+    'picture' => $picture,
+    'tone' => ((int) $account->id()) % 8,
+    // Lien vers le profil uniquement si l'utilisateur courant peut le voir.
+    'url' => $account->access('view') ? $account->toUrl()->toString() : NULL,
+    // En ligne : activité sur les 15 dernières minutes.
+    'online' => ((int) $account->getLastAccessedTime()) >= \Drupal::time()->getRequestTime() - 900,
+  ];
+}
+
+/* -------------------------------------------------------------------------
+ * Indicateurs
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Les 4 indicateurs du bandeau.
+ */
+function goticom_home_kpis(): array {
+  $etm = \Drupal::entityTypeManager();
+  $nodes = $etm->getStorage('node');
+  $users = $etm->getStorage('user');
+  $now = \Drupal::time()->getRequestTime();
+  $now_s = goticom_home_storage_date($now);
+  $month_start = (new \DateTime('first day of this month 00:00:00'))->getTimestamp();
+
+  // Membres actifs.
+  $active = (int) $users->getQuery()->accessCheck(FALSE)->condition('uid', 0, '>')->condition('status', 1)->count()->execute();
+  $new_month = (int) $users->getQuery()->accessCheck(FALSE)->condition('uid', 0, '>')->condition('created', $month_start, '>=')->count()->execute();
+
+  // Publications (articles publiés).
+  $articles = (int) $nodes->getQuery()->accessCheck(FALSE)->condition('type', 'article')->condition('status', 1)->count()->execute();
+  $articles_month = (int) $nodes->getQuery()->accessCheck(FALSE)->condition('type', 'article')->condition('status', 1)->condition('created', $month_start, '>=')->count()->execute();
+
+  // Appels d'offres ouverts.
+  $ao_open = (int) $nodes->getQuery()->accessCheck(FALSE)->condition('type', 'appel_d_offre')->condition('status', 1)->condition('field_end_date', $now_s, '>=')->count()->execute();
+  $ao_soon = (int) $nodes->getQuery()->accessCheck(FALSE)->condition('type', 'appel_d_offre')->condition('status', 1)
+    ->condition('field_end_date', [$now_s, goticom_home_storage_date($now + 7 * 86400)], 'BETWEEN')->count()->execute();
+
+  // Sondages ouverts (statut réel du formulaire) et votes reçus.
+  $survey_ids = [];
+  $votes = 0;
+  $published = $nodes->getQuery()->accessCheck(FALSE)->condition('type', 'webform')->condition('status', 1)->execute();
+  foreach ($nodes->loadMultiple($published) as $survey) {
+    $webform = $survey->hasField('webform') ? $survey->get('webform')->entity : NULL;
+    if ($webform && $webform->isOpen()) {
+      $survey_ids[] = $survey->id();
+      $votes += (int) $etm->getStorage('webform_submission')->getTotal($webform);
+    }
+  }
+
+  // Croissance du nombre de membres depuis le début du mois.
+  $before = (int) $users->getQuery()->accessCheck(FALSE)->condition('uid', 0, '>')->condition('created', $month_start, '<')->count()->execute();
+  $growth = $before ? ($new_month * 100 / $before) : 0;
+
+  $fmt = fn(int $n) => number_format($n, 0, ',', "\u{202F}");
+  return [
+    [
+      'label' => 'Membres actifs',
+      'value' => $fmt($active),
+      'note' => $new_month ? '+' . number_format($growth, 1, ',', '') . ' % ce mois' : NULL,
+      'icon' => 'fa-solid fa-user-group',
+      'tone' => 'blue',
+      'url' => '/membres',
+    ],
+    [
+      'label' => 'Publications',
+      'value' => $fmt($articles),
+      'note' => $articles_month ? '+' . $articles_month . ' ce mois' : NULL,
+      'icon' => 'fa-regular fa-newspaper',
+      'tone' => 'green',
+      'url' => '/articles',
+    ],
+    [
+      'label' => "Appels d'offres ouverts",
+      'value' => $fmt($ao_open),
+      'note' => $ao_soon ? $ao_soon . ' urgent' . ($ao_soon > 1 ? 's' : '') : NULL,
+      'strong' => $ao_soon > 0,
+      'icon' => 'fa-regular fa-file-lines',
+      'tone' => 'amber',
+      'url' => '/appels-d-offre',
+    ],
+    [
+      'label' => 'Sondages ouverts',
+      'value' => $fmt(count($survey_ids)),
+      'note' => $votes . ' vote' . ($votes > 1 ? 's' : ''),
+      'icon' => 'fa-solid fa-square-poll-vertical',
+      'tone' => 'teal',
+      'url' => '/sondages',
+    ],
+  ];
+}
+
+/* -------------------------------------------------------------------------
+ * Blocs
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Comptes utilisateurs ayant répondu à un formulaire (pour les avatars).
+ */
+function goticom_home_webform_people($webform, int $limit = 3): array {
+  $uids = \Drupal::database()->select('webform_submission', 's')
+    ->fields('s', ['uid'])
+    ->condition('s.webform_id', $webform->id())
+    ->condition('s.uid', 0, '>')
+    ->distinct()
+    ->range(0, $limit)
+    ->execute()
+    ->fetchCol();
+  $people = [];
+  foreach (\Drupal::entityTypeManager()->getStorage('user')->loadMultiple($uids) as $account) {
+    $people[] = goticom_home_avatar($account);
+  }
+  return $people;
+}
+
+/**
+ * Formations : la seule carte qui garde une barre de progression.
+ *
+ * La barre indique le remplissage : inscriptions / limite totale du
+ * formulaire d'inscription (Webform > Paramètres > Soumissions > Limite
+ * totale). Sans limite, seul le nombre d'inscrits est affiché.
+ */
+function goticom_home_build_formations(array $nodes, ViewExecutable $view): array {
+  $items = [];
+  $places = 0;
+  $locations = [];
+  $cities = [];
+  $years = [];
+  foreach ($nodes as $node) {
+    $start = goticom_home_ts($node, 'field_start_date');
+    if ($start) {
+      $years[goticom_home_format($start, 'Y')] = TRUE;
+    }
+    $registered = 0;
+    $limit = NULL;
+    if ($node->hasField('field_webform') && ($webform = $node->get('field_webform')->entity)) {
+      $registered = (int) \Drupal::entityTypeManager()->getStorage('webform_submission')->getTotal($webform);
+      $limit = $webform->getSetting('limit_total') ? (int) $webform->getSetting('limit_total') : NULL;
+    }
+    if ($limit) {
+      $places += max(0, $limit - $registered);
+    }
+    $place = (string) $node->get('field_place_name')->value;
+    if ($place) {
+      $locations[$place] = TRUE;
+    }
+    // Ville : avant-dernier segment de l'adresse (« Ivato, Antananarivo, Madagascar »).
+    $parts = array_map('trim', explode(',', (string) $node->get('field_address')->value));
+    if (count($parts) >= 2) {
+      $cities[$parts[count($parts) - 2]] = TRUE;
+    }
+    $items[] = [
+      'title' => $node->label(),
+      'url' => $node->toUrl()->toString(),
+      'day' => $start ? goticom_home_format($start, 'd') : '--',
+      'month' => $start ? goticom_home_month($start) : '',
+      'place' => $place,
+      'registered' => $registered,
+      'limit' => $limit,
+      'percent' => $limit ? min(100, (int) round($registered * 100 / $limit)) : NULL,
+    ];
+  }
+  ksort($years);
+  $summary = ($years ? 'Cycle ' . implode('-', array_keys($years)) . ' · ' : '') . count($items) . ' session' . (count($items) > 1 ? 's' : '');
+  return [
+    '#theme' => 'goticom_home_formations',
+    '#items' => $items,
+    '#summary' => $summary,
+    '#extra' => [
+      'city' => count($cities) === 1 ? array_key_first($cities) : NULL,
+      'locations' => count($locations),
+      'places' => $places,
+    ],
+    '#cache' => ['tags' => ['webform_submission_list']],
+  ];
+}
+
+/**
+ * Appels d'offres : sans budget ni établissement émetteur.
+ */
+function goticom_home_build_ao(array $nodes, ViewExecutable $view): array {
+  $items = [];
+  $open = 0;
+  $urgent = 0;
+  foreach ($nodes as $node) {
+    $end = goticom_home_ts($node, 'field_end_date');
+    $days = $end ? goticom_home_days_left($end) : NULL;
+    if ($days === NULL || $days < 0) {
+      $status = 'closed';
+    }
+    elseif ($days <= 7) {
+      $status = 'urgent';
+      $urgent++;
+    }
+    else {
+      $status = 'open';
+    }
+    $items[] = [
+      'title' => $node->label(),
+      'url' => $node->toUrl()->toString(),
+      'reference' => (string) $node->get('field_reference')->value,
+      'status' => $status,
+      'status_label' => ['open' => 'Ouvert', 'urgent' => 'Urgent', 'closed' => 'Clôturé'][$status],
+      'closing' => $status === 'closed' ? 'Clôturé' : goticom_home_date($end),
+      'closing_date' => $end ? goticom_home_date($end) : '—',
+      'days' => $status === 'closed' ? NULL : $days,
+    ];
+  }
+  $summary = count($items) . ' consultation' . (count($items) > 1 ? 's' : '') . ' · ' . $urgent . ' urgente' . ($urgent > 1 ? 's' : '');
+  return [
+    '#theme' => 'goticom_home_ao',
+    '#items' => $items,
+    '#summary' => $summary,
+  ];
+}
+
+/**
+ * Événements : date, type, horaires, lieu, participants, inscription.
+ */
+function goticom_home_build_events(array $nodes, ViewExecutable $view): array {
+  $items = [];
+  $now = \Drupal::time()->getRequestTime();
+  foreach ($nodes as $node) {
+    $start = goticom_home_ts($node, 'field_start_date');
+    $end = goticom_home_ts($node, 'field_end_date');
+    $when = '';
+    if ($start) {
+      $when = goticom_home_format($start, 'H:i');
+      if ($end && goticom_home_format($start, 'Ymd') === goticom_home_format($end, 'Ymd')) {
+        $when .= ' – ' . goticom_home_format($end, 'H:i');
+      }
+      elseif ($end) {
+        $when = 'jusqu’au ' . goticom_home_format($end, 'j') . ' ' . goticom_home_month($end, FALSE);
+      }
+    }
+    // Inscription : formulaire interne ou lien externe, tant que la date
+    // limite n'est pas dépassée.
+    $register = NULL;
+    $deadline = goticom_home_ts($node, 'field_deadline');
+    if ($node->get('field_check_registration')->value && (!$deadline || $deadline >= $now)) {
+      if ($node->get('field_formulaire_d_inscription')->value) {
+        $register = $node->toUrl()->toString();
+      }
+      elseif (!$node->get('field_registration_link')->isEmpty()) {
+        $register = $node->get('field_registration_link')->first()->getUrl()->toString();
+      }
+    }
+    $people = [];
+    $count = 0;
+    if ($node->hasField('field_webform') && ($webform = $node->get('field_webform')->entity)) {
+      $count = (int) \Drupal::entityTypeManager()->getStorage('webform_submission')->getTotal($webform);
+      $people = goticom_home_webform_people($webform);
+    }
+    $category = $node->get('field_categorie')->entity;
+    $items[] = [
+      'title' => $node->label(),
+      'url' => $node->toUrl()->toString(),
+      'date' => $start ? goticom_home_longdate($start, goticom_home_format($start, 'Y') !== goticom_home_format($now, 'Y')) : NULL,
+      'day' => $start ? goticom_home_format($start, 'd') : '--',
+      'month' => $start ? goticom_home_month($start) : '',
+      'type' => $category ? $category->label() : NULL,
+      'when' => $when,
+      'place' => (string) $node->get('field_place_name')->value,
+      'register' => $register,
+      'people' => $people,
+      'count' => $count,
+    ];
+  }
+  $n = count($items);
+  return [
+    '#theme' => 'goticom_home_events',
+    '#items' => $items,
+    '#summary' => $n . ' prochain' . ($n > 1 ? 's' : '') . ' rendez-vous',
+    '#cache' => ['tags' => ['webform_submission_list']],
+  ];
+}
+
+/**
+ * Nombre de « j'aime » d'un nœud (votingapi, type like).
+ */
+function goticom_home_likes(int $nid): int {
+  $db = \Drupal::database();
+  if (!$db->schema()->tableExists('votingapi_vote')) {
+    return 0;
+  }
+  return (int) $db->select('votingapi_vote', 'v')
+    ->condition('v.entity_type', 'node')
+    ->condition('v.entity_id', $nid)
+    ->condition('v.type', 'like')
+    ->countQuery()->execute()->fetchField();
+}
+
+/**
+ * Temps de lecture estimé (200 mots/min) à partir des textes de l'article.
+ */
+function goticom_home_reading_time(NodeInterface $node): int {
+  $text = (string) $node->get('field_resume')->value;
+  $collect = function ($entity) use (&$collect, &$text) {
+    foreach ($entity->getFields() as $field) {
+      $type = $field->getFieldDefinition()->getType();
+      if (in_array($type, ['text', 'text_long', 'text_with_summary', 'string_long'], TRUE)) {
+        foreach ($field as $item) {
+          $text .= ' ' . strip_tags((string) $item->value);
+        }
+      }
+      elseif ($type === 'entity_reference_revisions') {
+        foreach ($field->referencedEntities() as $child) {
+          $collect($child);
+        }
+      }
+    }
+  };
+  if ($node->hasField('field_paragraphes')) {
+    foreach ($node->get('field_paragraphes')->referencedEntities() as $paragraph) {
+      $collect($paragraph);
+    }
+  }
+  $words = count(preg_split('/\s+/u', trim($text), -1, PREG_SPLIT_NO_EMPTY));
+  return max(1, (int) ceil($words / 200));
+}
+
+/**
+ * Actualités : un article à la une, les autres en liste.
+ */
+function goticom_home_build_news(array $nodes, ViewExecutable $view): array {
+  $items = [];
+  foreach ($nodes as $index => $node) {
+    $image = NULL;
+    if ($index === 0 && $node->hasField('field_image') && !$node->get('field_image')->isEmpty() && $node->get('field_image')->entity) {
+      $uri = $node->get('field_image')->entity->getFileUri();
+      $style = ImageStyle::load('large');
+      $image = \Drupal::service('file_url_generator')->transformRelative($style ? $style->buildUrl($uri) : \Drupal::service('file_url_generator')->generateAbsoluteString($uri));
+    }
+    $tag = $node->get('field_etiquettes')->entity;
+    $created = (int) $node->getCreatedTime();
+    $items[] = [
+      'title' => $node->label(),
+      'url' => $node->toUrl()->toString(),
+      'summary' => (string) $node->get('field_resume')->value,
+      'tag' => $tag ? $tag->label() : NULL,
+      'date' => goticom_home_format($created, 'd') . ' ' . goticom_home_month($created, FALSE),
+      'comments' => $node->hasField('field_commentaires') ? (int) $node->get('field_commentaires')->comment_count : 0,
+      'likes' => goticom_home_likes((int) $node->id()),
+      'reading' => $index === 0 ? goticom_home_reading_time($node) : NULL,
+      'image' => $image,
+    ];
+  }
+  return [
+    '#theme' => 'goticom_home_news',
+    '#items' => $items,
+    '#summary' => 'Fil de la communauté',
+    '#cache' => ['tags' => ['vote_list']],
+  ];
+}
+
+/**
+ * Entreprises membres : logo, nom, secteur (bandeau défilant).
+ */
+function goticom_home_build_companies(array $nodes, ViewExecutable $view): array {
+  $items = [];
+  foreach ($nodes as $node) {
+    $logo = NULL;
+    if (!$node->get('field_logo_wp')->isEmpty()) {
+      $target = (string) $node->get('field_logo_wp')->first()->getValue()['target_id'];
+      if (preg_match('#^https?://#', $target)) {
+        $logo = $target;
+      }
+      elseif (str_contains($target, '://')) {
+        $logo = \Drupal::service('file_url_generator')->generateString($target);
+      }
+    }
+    $sector = $node->get('field_categorie_membre')->entity;
+    $items[] = [
+      'title' => $node->label(),
+      'url' => $node->toUrl()->toString(),
+      'logo' => $logo,
+      'initials' => goticom_home_initials($node->label()),
+      'sector' => $sector ? $sector->label() : NULL,
+    ];
+  }
+  $total = (int) \Drupal::entityTypeManager()->getStorage('node')->getQuery()->accessCheck(FALSE)
+    ->condition('type', 'member')->condition('status', 1)->count()->execute();
+  $q = \Drupal::database()->select('node__field_categorie_membre', 'c');
+  $q->addExpression('COUNT(DISTINCT c.field_categorie_membre_target_id)');
+  $sectors = (int) $q->execute()->fetchField();
+  return [
+    '#theme' => 'goticom_home_companies',
+    '#items' => $items,
+    '#summary' => $total . ' organisation' . ($total > 1 ? 's' : '') . ' · ' . $sectors . ' secteurs',
+  ];
+}
+
+/**
+ * Libellé du poste d'un utilisateur.
+ */
+function goticom_home_job(UserInterface $account): ?string {
+  if (!$account->hasField('field_job') || $account->get('field_job')->isEmpty()) {
+    return NULL;
+  }
+  $value = $account->get('field_job')->value;
+  $allowed = $account->get('field_job')->getFieldDefinition()->getSetting('allowed_values');
+  return $allowed[$value] ?? $value;
+}
+
+/**
+ * Nouveaux membres.
+ */
+function goticom_home_build_newusers(array $accounts, ViewExecutable $view): array {
+  $now = \Drupal::time()->getRequestTime();
+  $items = [];
+  $shown = [];
+  foreach ($accounts as $account) {
+    if (!$account instanceof UserInterface) {
+      continue;
+    }
+    $shown[] = (int) $account->id();
+    $company = $account->hasField('field_societe') ? $account->get('field_societe')->entity : NULL;
+    $items[] = goticom_home_avatar($account) + [
+      'job' => goticom_home_job($account),
+      'company' => $company ? $company->label() : NULL,
+      'ago' => goticom_home_ago((int) $account->getCreatedTime()),
+      'is_new' => ($now - (int) $account->getCreatedTime()) < 86400,
+    ];
+  }
+  $users = \Drupal::entityTypeManager()->getStorage('user');
+  $week = (int) $users->getQuery()->accessCheck(FALSE)
+    ->condition('uid', 0, '>')->condition('status', 1)->condition('created', $now - 7 * 86400, '>=')->count()->execute();
+
+  // Pied « +N depuis <mois> » : les autres arrivées récentes, hors membres
+  // déjà listés. Période : depuis le début du mois précédent ; s'il n'y a
+  // personne sur cette période, depuis le mois d'inscription du membre
+  // suivant le plus récent (pour que le pied reflète la dernière vague).
+  $months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  $base = $users->getQuery()->accessCheck(FALSE)->condition('uid', 0, '>')->condition('status', 1);
+  if ($shown) {
+    $base->condition('uid', $shown, 'NOT IN');
+  }
+  $since = new \DateTime('first day of last month 00:00:00');
+  $q = (clone $base)->condition('created', $since->getTimestamp(), '>=')->sort('created', 'DESC')->sort('uid', 'DESC');
+  $others = $q->execute();
+  if (!$others) {
+    $next = (clone $base)->sort('created', 'DESC')->sort('uid', 'DESC')->range(0, 1)->execute();
+    if ($next && ($account = $users->load(reset($next)))) {
+      $since = new \DateTime('@' . $account->getCreatedTime());
+      $since->setTimezone(new \DateTimeZone(date_default_timezone_get()));
+      $since->modify('first day of this month')->setTime(0, 0);
+      $others = (clone $base)->condition('created', $since->getTimestamp(), '>=')->sort('created', 'DESC')->sort('uid', 'DESC')->execute();
+    }
+  }
+  $stack = [];
+  foreach ($users->loadMultiple(array_slice($others, 0, 3)) as $account) {
+    $stack[] = goticom_home_avatar($account);
+  }
+  $label = $months[(int) $since->format('n') - 1];
+  if ($since->format('Y') !== date('Y')) {
+    $label .= ' ' . $since->format('Y');
+  }
+  return [
+    '#theme' => 'goticom_home_newusers',
+    '#items' => $items,
+    '#summary' => $week . ' arrivée' . ($week > 1 ? 's' : '') . ' cette semaine',
+    '#extra' => [
+      'stack' => $stack,
+      'others' => count($others),
+      'since' => $label,
+    ],
+    '#cache' => ['tags' => ['user_list'], 'contexts' => ['user.permissions']],
+  ];
+}
+
+/**
+ * Implements hook_views_query_alter().
+ *
+ * « Nouveaux membres » : la vue trie par date de création puis au hasard.
+ * Les comptes importés en lot ont la même date, ce qui rendait la liste
+ * aléatoire. On remplace le tri aléatoire par l'identifiant décroissant.
+ */
+function goticom_home_views_query_alter(ViewExecutable $view, $query): void {
+  if ($view->id() !== 'who_s_new' || $view->current_display !== 'block_1') {
+    return;
+  }
+  foreach ($query->orderby as $i => $order) {
+    if (stripos((string) ($order['field'] ?? ''), 'RAND') !== FALSE) {
+      unset($query->orderby[$i]);
+    }
+  }
+  $query->orderby[] = ['field' => 'users_field_data.uid', 'direction' => 'DESC'];
+}
+
+/**
+ * Utilisateurs en ligne : « Vous » mis en avant, puis les autres connectés.
+ */
+function goticom_home_build_online(array $accounts, ViewExecutable $view): array {
+  $current = \Drupal::currentUser();
+  $users = \Drupal::entityTypeManager()->getStorage('user');
+  $online = $users->getQuery()->accessCheck(FALSE)->condition('status', 1)
+    ->condition('access', \Drupal::time()->getRequestTime() - 900, '>=')->sort('access', 'DESC')->execute();
+
+  $me = NULL;
+  if ($current->isAuthenticated() && ($account = $users->load($current->id()))) {
+    $roles = $account->getRoles(TRUE);
+    $badge = NULL;
+    if (in_array('administrator', $roles, TRUE) || in_array('administrateur_goticom', $roles, TRUE)) {
+      $badge = 'Admin';
+    }
+    elseif ($roles) {
+      $role = \Drupal\user\Entity\Role::load(reset($roles));
+      $badge = $role ? $role->label() : NULL;
+    }
+    $me = goticom_home_avatar($account) + ['badge' => $badge];
+  }
+  $others = array_values(array_diff($online, [(string) $current->id(), (int) $current->id()]));
+  $stack = [];
+  foreach ($users->loadMultiple(array_slice($others, 0, 4)) as $account) {
+    $stack[] = goticom_home_avatar($account);
+  }
+  $count = count($online) ?: ($me ? 1 : 0);
+  return [
+    '#theme' => 'goticom_home_online',
+    '#items' => $stack,
+    '#summary' => $count . ' connecté' . ($count > 1 ? 's' : ''),
+    '#extra' => [
+      'me' => $me,
+      'more' => max(0, count($others) - count($stack)),
+    ],
+    '#cache' => ['contexts' => ['user'], 'max-age' => 300],
+  ];
+}
+
+/**
+ * Catégories membres : icône, nombre d'entreprises, libellé (sans barre).
+ */
+function goticom_home_build_categories(array $terms, ViewExecutable $view): array {
+  $nodes = \Drupal::entityTypeManager()->getStorage('node');
+  $items = [];
+  foreach ($terms as $term) {
+    $icon = '';
+    if ($term->hasField('field_icon') && preg_match('/class="([a-z0-9\- ]+)"/', (string) $term->get('field_icon')->value, $m)) {
+      $icon = $m[1];
+    }
+    $items[] = [
+      'title' => $term->label(),
+      'url' => $term->toUrl()->toString(),
+      'icon' => $icon,
+      'count' => (int) $nodes->getQuery()->accessCheck(FALSE)->condition('type', 'member')->condition('status', 1)
+        ->condition('field_categorie_membre', $term->id())->count()->execute(),
+    ];
+  }
+  // Secteur dominant parmi toutes les entreprises membres.
+  $q = \Drupal::database()->select('node__field_categorie_membre', 'c');
+  $q->join('node_field_data', 'n', 'n.nid = c.entity_id AND n.status = 1');
+  $q->addField('c', 'field_categorie_membre_target_id', 'tid');
+  $q->addExpression('COUNT(DISTINCT c.entity_id)', 'total');
+  $q->groupBy('c.field_categorie_membre_target_id');
+  $q->orderBy('total', 'DESC');
+  $counts = $q->execute()->fetchAllKeyed();
+  $sum = array_sum($counts);
+  $dominant = NULL;
+  if ($counts && ($term = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->load(array_key_first($counts)))) {
+    $dominant = ['label' => $term->label(), 'percent' => (int) round(reset($counts) * 100 / $sum)];
+  }
+  $members = (int) $nodes->getQuery()->accessCheck(FALSE)->condition('type', 'member')->condition('status', 1)->count()->execute();
+  $pager = goticom_home_pager($view, count($items));
+  return [
+    '#theme' => 'goticom_home_categories',
+    '#items' => $items,
+    '#summary' => number_format($members, 0, ',', "\u{202F}") . ' membres · ' . count($counts) . ' secteurs',
+    '#extra' => ['dominant' => $dominant, 'pager' => $pager],
+    '#cache' => [
+      'tags' => ['node_list:member', 'taxonomy_term_list'],
+      'contexts' => $pager ? ['url.query_args.pagers:' . $pager['element']] : [],
+    ],
+  ];
+}
+
+/**
+ * Pagination compacte d'une vue : « 1–6 sur 20 », précédent / suivant.
+ *
+ * Remplace le mini-pager de Views (« 1 › ») qui n'indiquait ni le nombre de
+ * pages ni la position. Les liens gardent les autres paramètres de pagination
+ * et ramènent sur la carte (#ancre) si le JavaScript est indisponible.
+ *
+ * @return array|null
+ *   NULL s'il n'y a qu'une page.
+ */
+function goticom_home_pager(ViewExecutable $view, int $shown): ?array {
+  if (!$view->pager || !$view->pager->usePager() || empty($view->build_info['count_query'])) {
+    return NULL;
+  }
+  $per = (int) $view->pager->getItemsPerPage();
+  if ($per < 1) {
+    return NULL;
+  }
+  try {
+    $total = (int) $view->build_info['count_query']->countQuery()->execute()->fetchField();
+  }
+  catch (\Exception $e) {
+    return NULL;
+  }
+  $pages = (int) ceil($total / $per);
+  if ($pages < 2) {
+    return NULL;
+  }
+  $element = (int) $view->pager->getPagerId();
+  $current = min((int) $view->pager->getCurrentPage(), $pages - 1);
+  $link = function (int $page) use ($element): string {
+    $query = \Drupal::service('pager.parameters')->getPagerQuery();
+    $query[$element] = $page;
+    $query += array_fill(0, $element + 1, 0);
+    ksort($query);
+    $params = \Drupal::request()->query->all();
+    $params['page'] = implode(',', $query);
+    return Url::fromRoute('<front>', [], ['query' => $params, 'fragment' => 'gc-' . $element . '-pager'])->toString();
+  };
+  return [
+    'element' => $element,
+    'id' => 'gc-' . $element . '-pager',
+    'from' => $current * $per + 1,
+    'to' => $current * $per + $shown,
+    'total' => $total,
+    'page' => $current + 1,
+    'pages' => $pages,
+    'prev' => $current > 0 ? $link($current - 1) : NULL,
+    'next' => $current < $pages - 1 ? $link($current + 1) : NULL,
+  ];
+}
+
+/* -------------------------------------------------------------------------
+ * Sondages
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Types d'éléments Webform considérés comme des questions à choix.
+ */
+function goticom_home_choice_types(): array {
+  return [
+    'radios' => FALSE,
+    'webform_radios_other' => FALSE,
+    'webform_buttons' => FALSE,
+    'webform_buttons_other' => FALSE,
+    'select' => FALSE,
+    'webform_select_other' => FALSE,
+    'checkboxes' => TRUE,
+    'webform_checkboxes_other' => TRUE,
+    'tableselect' => TRUE,
+  ];
+}
+
+/**
+ * Indique si une question à choix accepte plusieurs réponses.
+ */
+function goticom_home_choice_multiple(array $element): bool {
+  $types = goticom_home_choice_types();
+  $type = $element['#type'] ?? '';
+  return !empty($types[$type]) || !empty($element['#multiple']);
+}
+
+/**
+ * Timestamp d'une date de formulaire Webform (open / close), ou NULL.
+ */
+function goticom_home_webform_ts(?string $value): ?int {
+  if (!$value) {
+    return NULL;
+  }
+  try {
+    return (new DrupalDateTime($value))->getTimestamp();
+  }
+  catch (\Exception $e) {
+    return NULL;
+  }
+}
+
+/**
+ * Statut réel d'un sondage, d'après son formulaire (et non les dates du
+ * contenu, que la synchronisation remplit par défaut à « +30 jours »).
+ *
+ * @return array
+ *   - status : open | upcoming | closed
+ *   - open / close : timestamps du formulaire (ou NULL)
+ */
+function goticom_home_survey_state(WebformInterface $webform): array {
+  $now = \Drupal::time()->getRequestTime();
+  $open = goticom_home_webform_ts($webform->get('open'));
+  $close = goticom_home_webform_ts($webform->get('close'));
+  if ($webform->isOpen()) {
+    $status = 'open';
+  }
+  elseif ($webform->get('status') === WebformInterface::STATUS_SCHEDULED && $open && $open > $now) {
+    $status = 'upcoming';
+  }
+  else {
+    $status = 'closed';
+  }
+  return ['status' => $status, 'open' => $open, 'close' => $close];
+}
+
+/**
+ * Question à afficher pour un sondage, avec la répartition des réponses.
+ *
+ * On retient la première question à choix qui a reçu des réponses (à
+ * défaut, la première question à choix). Les pourcentages sont calculés
+ * sur le nombre de répondants à cette question ; les réponses vides ne
+ * comptent pas.
+ */
+function goticom_home_survey_question(WebformInterface $webform, int $uid): ?array {
+  $db = \Drupal::database();
+  $types = goticom_home_choice_types();
+  $fallback = NULL;
+  foreach ($webform->getElementsInitializedFlattenedAndHasValue() as $key => $element) {
+    $type = $element['#type'] ?? '';
+    if (!isset($types[$type]) || empty($element['#options']) || !is_array($element['#options'])) {
+      continue;
+    }
+    // Options à plat (les groupes d'options sont aplatis).
+    $options = [];
+    foreach ($element['#options'] as $value => $label) {
+      if (is_array($label)) {
+        foreach ($label as $sub_value => $sub_label) {
+          $options[(string) $sub_value] = trim(strip_tags((string) $sub_label));
+        }
+      }
+      elseif ((string) $value !== '') {
+        $options[(string) $value] = trim(strip_tags((string) $label));
+      }
+    }
+    if (!$options) {
+      continue;
+    }
+
+    $q = $db->select('webform_submission_data', 'd');
+    $q->addField('d', 'value');
+    $q->addExpression('COUNT(DISTINCT d.sid)', 'total');
+    $counts = $q->condition('d.webform_id', $webform->id())
+      ->condition('d.name', $key)
+      ->condition('d.value', '', '<>')
+      ->groupBy('d.value')
+      ->execute()
+      ->fetchAllKeyed();
+    $r = $db->select('webform_submission_data', 'd');
+    $r->addExpression('COUNT(DISTINCT d.sid)');
+    $respondents = (int) $r->condition('d.webform_id', $webform->id())
+      ->condition('d.name', $key)
+      ->condition('d.value', '', '<>')
+      ->execute()
+      ->fetchField();
+
+    // Réponse(s) de l'utilisateur courant, pour la mettre en évidence.
+    $mine = [];
+    if ($uid) {
+      $m = $db->select('webform_submission_data', 'd');
+      $m->join('webform_submission', 's', 's.sid = d.sid');
+      $mine = $m->fields('d', ['value'])
+        ->condition('d.webform_id', $webform->id())
+        ->condition('d.name', $key)
+        ->condition('s.uid', $uid)
+        ->execute()
+        ->fetchCol();
+    }
+
+    $question = [
+      'key' => $key,
+      'title' => trim(strip_tags((string) ($element['#title'] ?? ''))),
+      'multiple' => goticom_home_choice_multiple($element),
+      'respondents' => $respondents,
+      'options' => [],
+    ];
+    foreach ($options as $value => $label) {
+      $question['options'][] = [
+        'value' => $value,
+        'label' => $label,
+        'percent' => $respondents ? (int) round(($counts[$value] ?? 0) * 100 / $respondents) : 0,
+        'mine' => in_array($value, $mine, TRUE),
+      ];
+    }
+    if ($respondents > 0) {
+      return $question;
+    }
+    $fallback = $fallback ?? $question;
+  }
+  return $fallback;
+}
+
+/**
+ * Sondages : question, répartition des réponses (en texte, sans barre),
+ * participation et action selon la situation de l'utilisateur.
+ */
+function goticom_home_build_sondages(array $nodes, ViewExecutable $view): array {
+  $now = \Drupal::time()->getRequestTime();
+  $account = \Drupal::currentUser();
+  $uid = (int) $account->id();
+  $submissions = \Drupal::entityTypeManager()->getStorage('webform_submission');
+  $items = [];
+  $open = 0;
+  $tags = ['webform_submission_list'];
+  $max_age = 3600;
+  $order = ['open' => 0, 'upcoming' => 1, 'closed' => 2];
+
+  foreach ($nodes as $node) {
+    $webform = $node->hasField('webform') ? $node->get('webform')->entity : NULL;
+    if (!$webform instanceof WebformInterface) {
+      continue;
+    }
+    $tags = array_merge($tags, $webform->getCacheTags());
+    $state = goticom_home_survey_state($webform);
+    if ($state['status'] === 'open') {
+      $open++;
+    }
+    // Le bloc doit changer d'état à l'ouverture ou à la fermeture.
+    foreach ([$state['open'], $state['close']] as $ts) {
+      if ($ts && $ts > $now) {
+        $max_age = min($max_age, $ts - $now);
+      }
+    }
+
+    $voted = $uid && (int) $submissions->getQuery()->accessCheck(FALSE)
+      ->condition('webform_id', $webform->id())
+      ->condition('uid', $uid)
+      ->count()->execute() > 0;
+    $can_vote = $state['status'] === 'open' && !$voted && $webform->access('submission_create', $account);
+
+    $question = goticom_home_survey_question($webform, $uid);
+    $url = $node->toUrl();
+    if ($question) {
+      foreach ($question['options'] as &$option) {
+        // Clic sur une option : ouvre le sondage avec cette réponse
+        // pré-cochée (voir goticom_home_webform_submission_prepare_form()).
+        $option['url'] = $can_vote
+          ? $node->toUrl('canonical', ['query' => ['gc_q' => $question['key'], 'gc_v' => $option['value']]])->toString()
+          : NULL;
+      }
+      unset($option);
+    }
+
+    // Date : clôture prévue, ouverture à venir, ou sans limite.
+    $when = NULL;
+    if ($state['status'] === 'upcoming' && $state['open']) {
+      $when = 'Ouvre le ' . goticom_home_format($state['open'], 'j') . ' ' . goticom_home_month($state['open'], FALSE);
+    }
+    elseif ($state['close']) {
+      $when = ($state['status'] === 'closed' ? 'Clos le ' : 'Jusqu’au ') . goticom_home_format($state['close'], 'j') . ' ' . goticom_home_month($state['close'], FALSE);
+    }
+    elseif ($state['status'] === 'open') {
+      $when = 'Sans date limite';
+    }
+
+    $stats = NULL;
+    if ($webform->access('submission_view_any', $account)) {
+      $stats = Url::fromRoute('entity.webform.results_submissions', ['webform' => $webform->id()])->toString();
+    }
+
+    $items[] = [
+      'title' => $node->label(),
+      'url' => $url->toString(),
+      'question' => $question,
+      'votes' => (int) $submissions->getTotal($webform),
+      'status' => $state['status'],
+      'voted' => $voted,
+      'can_vote' => $can_vote,
+      'when' => $when,
+      'stats' => $stats,
+      'weight' => $order[$state['status']],
+    ];
+  }
+
+  // Sondages ouverts d'abord.
+  usort($items, fn($a, $b) => $a['weight'] <=> $b['weight']);
+
+  return [
+    '#theme' => 'goticom_home_sondages',
+    '#items' => $items,
+    '#summary' => $open . ' consultation' . ($open > 1 ? 's' : '') . ' ouverte' . ($open > 1 ? 's' : ''),
+    '#cache' => [
+      'tags' => array_unique($tags),
+      'contexts' => ['user'],
+      'max-age' => max(60, $max_age),
+    ],
+  ];
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_prepare_form() for webform_submission.
+ *
+ * Pré-coche la réponse choisie depuis le bloc Sondages de l'accueil
+ * (?gc_q=<clé de la question>&gc_v=<valeur>). La valeur n'est appliquée que
+ * si elle fait partie des options de la question : rien d'autre n'est
+ * accepté depuis l'URL.
+ */
+function goticom_home_webform_submission_prepare_form(WebformSubmissionInterface $submission, $operation, FormStateInterface $form_state): void {
+  if (!$submission->isNew()) {
+    return;
+  }
+  $query = \Drupal::request()->query;
+  $key = $query->get('gc_q');
+  $value = $query->get('gc_v');
+  if (!is_string($key) || !is_string($value) || $key === '' || $value === '') {
+    return;
+  }
+  $element = $submission->getWebform()->getElement($key);
+  if (!$element || !isset(goticom_home_choice_types()[$element['#type'] ?? '']) || empty($element['#options']) || !is_array($element['#options'])) {
+    return;
+  }
+  $allowed = [];
+  foreach ($element['#options'] as $option_value => $label) {
+    if (is_array($label)) {
+      $allowed = array_merge($allowed, array_map('strval', array_keys($label)));
+    }
+    else {
+      $allowed[] = (string) $option_value;
+    }
+  }
+  if (!in_array($value, $allowed, TRUE)) {
+    return;
+  }
+  $submission->setElementData($key, goticom_home_choice_multiple($element) ? [$value] : $value);
+}

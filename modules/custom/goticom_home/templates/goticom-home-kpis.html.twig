@@ -1,0 +1,52 @@
+{#
+  En-tête « Tableau de bord » : bannière d'accueil (salutation, recherche,
+  actions) puis cartes d'indicateurs.
+
+  La photo de fond est facultative : déposer modules/custom/goticom_home/images/hero.jpg
+  (format paysage, ~1600 px de large). Sans photo, la bannière garde le dégradé
+  de la charte.
+#}
+<section class="gc-hero" aria-label="Tableau de bord">
+  <div class="gc-banner{{ extra.image ? ' has-image' }}"{% if extra.image %} style="--gc-hero-img: url('{{ extra.image }}')"{% endif %}>
+    <div class="gc-banner__tools">
+      {% if extra.actions.links|length > 1 %}
+        <nav class="gc-pills gc-pills--glass" aria-label="Actions">
+          {% for a in extra.actions.links %}
+            <a class="gc-pill{{ a.active ? ' is-active' }}" href="{{ a.url }}"><i class="{{ a.icon }}" aria-hidden="true"></i> {{ a.label }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+      <button type="button" class="gc-round gc-round--glass" data-gc-share title="Copier le lien de la page"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i><span class="visually-hidden">Partager</span></button>
+      {% if extra.actions.layout %}
+        <a class="gc-round gc-round--glass" href="{{ extra.actions.layout }}" title="Modifier la mise en page"><i class="fa-solid fa-pen" aria-hidden="true"></i><span class="visually-hidden">Modifier la mise en page</span></a>
+      {% endif %}
+    </div>
+
+    <div class="gc-banner__body">
+      <p class="gc-banner__tag">{{ extra.tag }}</p>
+      <h1 class="gc-banner__title">Bonjour, {{ extra.name }} <span class="gc-wave" aria-hidden="true">👋</span></h1>
+      <p class="gc-banner__lead">{{ extra.lead }}<span class="gc-banner__date"><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ summary }}</span></p>
+      <form class="gc-search" action="{{ extra.search }}" method="get" role="search">
+        <label class="visually-hidden" for="gc-search-q">Rechercher</label>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input id="gc-search-q" type="search" name="q" placeholder="Rechercher une actualité, un membre, une offre…" autocomplete="off">
+        <button type="submit" class="gc-search__btn">Rechercher</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="gc-kpis__grid">
+    {% for kpi in items %}
+      <a class="gc-kpi gc-kpi--{{ kpi.tone }}" href="{{ kpi.url }}">
+        <span class="gc-kpi__ico"><i class="{{ kpi.icon }}" aria-hidden="true"></i></span>
+        <span class="gc-kpi__text">
+          <span class="gc-kpi__row">
+            <span class="gc-kpi__value">{{ kpi.value }}</span>
+            {% if kpi.note %}<span class="gc-kpi__note{{ kpi.strong ? ' is-strong' }}">{{ kpi.note }}</span>{% endif %}
+          </span>
+          <span class="gc-kpi__label">{{ kpi.label }}</span>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+</section>

@@ -22,12 +22,8 @@ function statistiques_membres_theme($existing, $type, $theme, $path) {
   return [
     'stats_dashboard' => [
       'variables' => [
-        'active' => 0,
-        'inactive' => 0,
-        'total' => 0,
-        'months' => [],
-        'monthly_counts' => [],
-        'hist' => ['labels' => [], 'data' => []],
+        'recent' => 0,
+        'engagement' => [],
       ],
       'template' => 'stats-dashboard', // fichier Twig : stats-dashboard.html.twig
       'path' => $path . '/templates',

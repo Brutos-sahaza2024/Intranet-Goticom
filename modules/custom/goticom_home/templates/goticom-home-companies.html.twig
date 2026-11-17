@@ -1,0 +1,19 @@
+{# Bandeau défilant : la liste est dupliquée (masquée aux lecteurs d'écran) pour une boucle continue. #}
+<p class="gc-sub">{{ summary }}</p>
+<div class="gc-marquee">
+  {% for pass in 1..2 %}
+    <div class="gc-marquee__track"{% if pass == 2 %} aria-hidden="true"{% endif %}>
+      {% for item in items %}
+        <a class="gc-company" href="{{ item.url }}"{% if pass == 2 %} tabindex="-1"{% endif %}>
+          <span class="gc-company__logo">
+            {% if item.logo %}<img src="{{ item.logo }}" alt="" loading="lazy">{% else %}{{ item.initials }}{% endif %}
+          </span>
+          <span class="gc-company__text">
+            <span class="gc-company__name">{{ item.title }}</span>
+            {% if item.sector %}<span class="gc-kicker">{{ item.sector }}</span>{% endif %}
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>

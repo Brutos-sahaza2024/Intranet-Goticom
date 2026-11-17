@@ -1,0 +1,7 @@
+goticom_home.search:
+  path: '/recherche'
+  defaults:
+    _controller: '\Drupal\goticom_home\Controller\SearchController::page'
+    _title: 'Recherche'
+  requirements:
+    _permission: 'access content'
