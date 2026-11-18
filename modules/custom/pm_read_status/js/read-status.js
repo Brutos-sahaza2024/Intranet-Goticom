@@ -136,10 +136,8 @@
       */
 
       once('pm-typing',
-        context.querySelectorAll(
-          '.private-message-form.gin--has-sticky-form-actions ' +
-          '.form-textarea.form-element--type-textarea.form-element--api-textarea'
-        )
+        // Tout le formulaire (textarea ou éditeur CKEditor).
+        context.querySelectorAll('.private-message-form.gin--has-sticky-form-actions')
       ).forEach(function (chatInput) {
 
         let typingTimeout = null;
@@ -185,7 +183,7 @@
 
         });
 
-        chatInput.addEventListener('blur', () => {
+        chatInput.addEventListener('focusout', () => {
           sendTypingRead(0);
         });
 

@@ -1,0 +1,2040 @@
+/**
+ * Messagerie privée : habillage d'après les maquettes « mp » et « conv »,
+ * aux couleurs GOTICOM. Affichage seulement : aucun gabarit ni comportement
+ * modifié. Portée : <body class="gp-pm"> (goticom_pages_preprocess_html()).
+ */
+.gp-pm {
+  --pm-navy: #0c0d25;
+  --pm-primary: #395f8c;
+  --pm-primary-dark: #284f7c;
+  --pm-text: #1f2433;
+  --pm-muted: #6b7280;
+  --pm-border: #e6e9ef;
+  --pm-tint: #eef3f9;
+  --pm-tint-2: #f6f8fb;
+  --pm-red: #db2b33;
+  --pm-shadow: 0 1px 2px rgba(12, 13, 37, .04), 0 2px 8px rgba(12, 13, 37, .03);
+}
+
+/* ---------- En-tête de page ---------- */
+.gp-pm .page-title {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--pm-navy) !important;
+  font-size: clamp(24px, 2.4vw, 30px) !important;
+  font-weight: 700 !important;
+  letter-spacing: -.01em;
+}
+
+.gp-pm .page-title::before {
+  content: "\f4b6";
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--pm-tint);
+  color: var(--pm-primary);
+  font: 900 20px/1 "Font Awesome 6 Free";
+}
+
+.gp-pm .page-title::after {
+  content: "Échangez en toute confidentialité avec les autres membres de l’intranet.";
+  display: block;
+  flex-basis: 100%;
+  margin-top: 4px;
+  color: var(--pm-muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Le bouton « Envoyer » de la barre Gin reste présent (l'icône d'envoi du
+   thème le déclenche) mais n'est plus affiché : celui de la zone de saisie
+   suffit, comme sur la maquette. */
+.gp-pm .region-sticky .gin-sticky-form-actions {
+  display: none !important;
+}
+
+/* Actions : « Démarrer une conversation » (plein) et « Bloquer / Débloquer ». */
+.gp-pm .block-private-message-actions-block {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
+.gp-pm .block-private-message-actions-block>a {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 22px !important;
+  border: 1px solid var(--pm-primary) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  color: var(--pm-primary) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  transition: background .15s, color .15s;
+}
+
+.gp-pm .block-private-message-actions-block>a:first-of-type {
+  background: var(--pm-primary) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 16px rgba(57, 95, 140, .25);
+}
+
+.gp-pm .block-private-message-actions-block>a:first-of-type::before {
+  content: "\f055";
+  font: 900 15px/1 "Font Awesome 6 Free";
+}
+
+.gp-pm .block-private-message-actions-block>a:nth-of-type(2)::before {
+  content: "\f500";
+  font: 900 14px/1 "Font Awesome 6 Free";
+}
+
+.gp-pm .block-private-message-actions-block>a:hover {
+  background: var(--pm-tint) !important;
+}
+
+.gp-pm .block-private-message-actions-block>a:first-of-type:hover {
+  background: var(--pm-primary-dark) !important;
+}
+
+/* ---------- Deux colonnes ---------- */
+.gp-pm .region-content {
+  gap: 20px;
+  align-items: stretch;
+}
+
+.gp-pm .block-private-message-inbox-block,
+.gp-pm .pm-thread {
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+  box-shadow: var(--pm-shadow) !important;
+  overflow: hidden;
+}
+
+.gp-pm .block-system-main-block,
+.gp-pm .block-system-main-block .gin-layer-wrapper,
+.gp-pm #private-message-page {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.gp-pm .pm-thread {
+  display: flex;
+  flex-direction: column;
+  min-height: 600px;
+  margin: 0 !important;
+}
+
+/* ---------- Colonne « Mes conversations » ---------- */
+/* L'utilisateur courant n'apparaît pas sur la maquette : seule la recherche reste. */
+.gp-pm .current-user-info-messager-private {
+  display: none !important;
+}
+
+.gp-pm .cuurent-user-and-search {
+  padding: 14px 20px !important;
+  border: 0 !important;
+}
+
+.gp-pm .user-search {
+  position: relative !important;
+  margin: 0 !important;
+}
+
+.gp-pm .user-search input {
+  width: 100%;
+  height: 44px;
+  margin: 0 !important;
+  padding: 0 14px 0 40px !important;
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 12px !important;
+  background: var(--pm-tint-2) !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+}
+
+.gp-pm .user-search input:focus {
+  border-color: var(--pm-primary) !important;
+  background: #fff !important;
+  outline: none;
+}
+
+.gp-pm .user-search .bi-search {
+  position: absolute !important;
+  top: 50% !important;
+  left: 15px !important;
+  margin: 0 !important;
+  color: var(--pm-muted);
+  transform: translateY(-50%) !important;
+  pointer-events: none;
+}
+
+.gp-pm .private-message-thread--full-container {
+  padding: 4px 12px 12px !important;
+}
+
+.gp-pm .private-message-thread-inbox {
+  position: relative;
+  margin: 0 0 4px !important;
+  padding: 12px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  transition: background .15s;
+}
+
+.gp-pm .private-message-thread-inbox:hover {
+  background: var(--pm-tint-2) !important;
+}
+
+.gp-pm .private-message-thread-inbox.active-thread {
+  background: var(--pm-tint) !important;
+  box-shadow: inset 3px 0 0 var(--pm-primary) !important;
+}
+
+/* Ligne : avatar | nom + heure | aperçu. */
+.gp-pm .private-message-thread-inbox .user-status {
+  display: grid !important;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-areas: "av name time" "av msg msg";
+  column-gap: 12px;
+  row-gap: 2px;
+  align-items: center;
+}
+
+.gp-pm .private-message-thread-inbox :is(.private-message-recipients, article.profile, .user-home, .private-message-inbox, .private-message-inbox > .contextual-region) {
+  display: contents !important;
+}
+
+.gp-pm .private-message-thread-inbox .field--name-user-picture {
+  grid-area: av;
+}
+
+.gp-pm .private-message-thread-inbox .field--name-user-picture img {
+  display: block;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  object-fit: cover;
+}
+
+.gp-pm .private-message-thread-inbox ._user-infos,
+.gp-pm .private-message-thread-inbox .private-message-recipients>em {
+  grid-area: name;
+  display: flex;
+  gap: 5px;
+  overflow: hidden;
+  min-width: 0;
+  color: var(--pm-navy) !important;
+  font-size: 14px !important;
+  font-style: normal;
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+.gp-pm .private-message-thread-inbox ._user-infos .field {
+  color: inherit !important;
+  font: inherit !important;
+}
+
+.gp-pm .private-message-thread-inbox .field--name-field-lastname {
+  text-transform: uppercase;
+}
+
+.gp-pm .private-message-thread-inbox .private-message-recipients>em {
+  grid-column: 1 / 3;
+}
+
+.gp-pm .private-message-thread-inbox .field--name-created {
+  grid-area: time;
+  color: var(--pm-muted) !important;
+  font-size: 11px !important;
+  white-space: nowrap;
+}
+
+.gp-pm .private-message-thread-inbox .field--name-field-message {
+  grid-area: msg;
+  overflow: hidden;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+.gp-pm .private-message-thread-inbox .field--name-field-message .field__label {
+  display: none !important;
+}
+
+.gp-pm .private-message-thread-inbox .field--name-field-message .field__item {
+  overflow: hidden;
+  color: var(--pm-muted) !important;
+  font-size: 13px !important;
+  opacity: 1 !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gp-pm .private-message-thread-inbox .private-message-author-self .field--name-field-message .field__item::before {
+  content: "Vous : ";
+}
+
+.gp-pm .private-message-inbox-thread-link {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Conversation : en-tête ---------- */
+.gp-pm .pm-thread-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px !important;
+  border-bottom: 1px solid var(--pm-border) !important;
+  background: #fff !important;
+}
+
+.gp-pm .pm-thread-users,
+.gp-pm .pm-thread-users * {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+.gp-pm .pm-thread-users {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gp-pm .pm-thread-users .user-home {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gp-pm .pm-thread-users img {
+  display: block;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  object-fit: cover;
+}
+
+.gp-pm .pm-thread-users ._user-infos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 5px;
+  color: var(--pm-navy);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.gp-pm .pm-thread-users ._user-infos .field {
+  color: inherit !important;
+  font: inherit !important;
+}
+
+.gp-pm .pm-thread-users .field--name-field-lastname {
+  text-transform: uppercase;
+}
+
+.gp-pm .pm-thread-users ._user-infos::after {
+  content: "Conversation privée";
+  flex-basis: 100%;
+  color: var(--pm-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.gp-pm .back-to-boitedereceptiondeprivatemessage {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--pm-muted);
+  cursor: pointer;
+}
+
+.gp-pm .back-to-boitedereceptiondeprivatemessage:hover {
+  background: var(--pm-tint-2);
+  color: var(--pm-primary);
+}
+
+.gp-pm .pm-thread-header a:not([hreflang]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: none !important;
+  color: var(--pm-text) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+}
+
+.gp-pm .pm-thread-header a:not([hreflang]):hover {
+  background: var(--pm-tint-2) !important;
+}
+
+/* « Bloquer » : lien affiché à côté du nom. */
+.gp-pm .pm-thread-users a:not([hreflang]) {
+  border-color: rgba(219, 43, 51, .3) !important;
+  color: var(--pm-red) !important;
+}
+
+.gp-pm .pm-thread-users a:not([hreflang]):hover {
+  background: rgba(219, 43, 51, .06) !important;
+}
+
+.gp-pm .private_message_thread_clear_history_link_wrapper a::before {
+  content: "\f2ed";
+  font: 400 13px/1 "Font Awesome 6 Free";
+}
+
+/* ---------- Conversation : messages ---------- */
+.gp-pm .pm-thread-messages {
+  flex: 1 1 auto;
+  padding: 22px !important;
+  background: var(--pm-tint-2) !important;
+}
+
+.gp-pm #load-previous-messages {
+  display: inline-block;
+  padding: 6px 16px !important;
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  color: var(--pm-primary) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+.gp-pm .pm-thread-messages .private-message-wrapper {
+  margin: 0 0 14px !important;
+}
+
+.gp-pm .pm-thread-messages .private-message .field--name-created {
+  color: var(--pm-muted) !important;
+  font-size: 11px !important;
+}
+
+.gp-pm .pm-thread-messages .private-message .field--name-field-message .field__label {
+  display: none !important;
+}
+
+.gp-pm .pm-thread-messages .private-message .field--name-field-message {
+  padding: 10px 16px !important;
+  border-radius: 18px !important;
+  font-size: 14px !important;
+  line-height: 1.5;
+  box-shadow: var(--pm-shadow);
+}
+
+.gp-pm .pm-thread-messages .field--name-field-message * {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-self .field--name-field-message {
+  border: 0 !important;
+  border-bottom-right-radius: 6px !important;
+  background: var(--pm-primary) !important;
+  color: #fff !important;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-other .field--name-field-message {
+  border: 1px solid var(--pm-border) !important;
+  border-bottom-left-radius: 6px !important;
+  background: #fff !important;
+  color: var(--pm-text) !important;
+}
+
+/* ---------- Conversation : zone de saisie ---------- */
+.gp-pm .pm-thread-form {
+  padding: 16px 20px 20px !important;
+  border-top: 1px solid var(--pm-border) !important;
+  background: #fff !important;
+}
+
+.gp-pm .pm-thread-form form {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.gp-pm .pm-thread-form .required-fields {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gp-pm .pm-thread-form .field--name-field-message {
+  flex: 1 1 100%;
+}
+
+.gp-pm .pm-thread-form label,
+.gp-pm .pm-thread-form .form-item__label {
+  color: var(--pm-navy) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+.gp-pm .pm-thread-form textarea {
+  width: 100%;
+  min-height: 84px;
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 14px !important;
+  background: var(--pm-tint-2) !important;
+  box-shadow: none !important;
+  font-size: 14px !important;
+}
+
+.gp-pm .pm-thread-form textarea:focus {
+  border-color: var(--pm-primary) !important;
+  background: #fff !important;
+  outline: none;
+}
+
+.gp-pm .pm-thread-form .field--widget-image-image,
+.gp-pm .pm-thread-form .field--widget-file-generic {
+  flex: 0 0 auto;
+}
+
+.gp-pm .pm-thread-form [id^="edit-submit"] {
+  flex: 0 0 auto;
+  min-height: 46px;
+  margin: 0 0 0 auto !important;
+  padding: 0 28px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--pm-primary) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 16px rgba(57, 95, 140, .25) !important;
+}
+
+.gp-pm .pm-thread-form [id^="edit-submit"]:hover {
+  background: var(--pm-primary-dark) !important;
+}
+
+@media (max-width: 760px) {
+  .gp-pm .pm-thread {
+    min-height: 0;
+  }
+
+  .gp-pm .pm-thread-header {
+    flex-wrap: wrap;
+  }
+
+  .gp-pm .pm-thread-messages {
+    padding: 14px !important;
+  }
+
+  .gp-pm .pm-thread-form [id^="edit-submit"] {
+    width: 100%;
+  }
+}
+
+/* Zone de saisie : « Envoyer » sur la ligne des pièces jointes, à droite. */
+.gp-pm .pm-thread-form form {
+  position: relative;
+}
+
+.gp-pm .pm-thread-form [id^="edit-submit"] {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+.gp-pm .pm-thread-form .required-fields {
+  padding-right: 150px;
+}
+
+@media (max-width: 760px) {
+  .gp-pm .pm-thread-form [id^="edit-submit"] {
+    position: static;
+  }
+
+  .gp-pm .pm-thread-form .required-fields {
+    padding-right: 0;
+  }
+}
+
+
+/* ===================== Maquettes « vide » et « conversation » ===================== */
+
+/* En-tête « Mes conversations » + compteur (ajouté par js/messages.js). */
+.gp-pm .gp-pm-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 20px 0;
+}
+
+.gp-pm .gp-pm-head__title {
+  color: var(--pm-navy);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.gp-pm .gp-pm-head__count {
+  min-width: 26px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--pm-tint-2);
+  color: var(--pm-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* États vides illustrés. */
+.gp-pm .gp-pm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.gp-pm .gp-pm-empty__title {
+  margin: 18px 0 6px !important;
+  color: var(--pm-navy);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.gp-pm .gp-pm-empty__text {
+  max-width: 34ch;
+  margin: 0 !important;
+  color: var(--pm-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.gp-pm .gp-pm-art {
+  position: relative;
+  display: block;
+  width: 120px;
+  height: 90px;
+}
+
+.gp-pm .gp-pm-art i {
+  position: absolute;
+}
+
+.gp-pm .gp-pm-art i:first-child {
+  top: 6px;
+  left: 12px;
+  z-index: 1;
+  color: var(--pm-primary);
+  font-size: 62px;
+}
+
+.gp-pm .gp-pm-art i:last-child {
+  right: 8px;
+  bottom: 2px;
+  color: #dfe4ec;
+  font-size: 52px;
+}
+
+.gp-pm .gp-pm-art::before,
+.gp-pm .gp-pm-art::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: #7cc4ff;
+}
+
+.gp-pm .gp-pm-art::before {
+  left: -6px;
+  transform: rotate(35deg);
+}
+
+.gp-pm .gp-pm-art::after {
+  right: -2px;
+  transform: rotate(-35deg);
+}
+
+.gp-pm .gp-pm-empty--large {
+  justify-content: center;
+  min-height: 560px;
+}
+
+.gp-pm .gp-pm-empty--large .gp-pm-art {
+  transform: scale(1.35);
+  margin-bottom: 18px;
+}
+
+.gp-pm .gp-pm-empty--large .gp-pm-empty__title {
+  font-size: 22px;
+}
+
+.gp-pm .gp-pm-empty--large .gp-pm-empty__text {
+  max-width: 46ch;
+  font-size: 14px;
+}
+
+/* Texte d'origine « aucun message » remplacé par l'état illustré. */
+.gp-pm .gp-pm-is-empty .private-message-thread--full-container> :not(.gp-pm-empty) {
+  display: none !important;
+}
+
+.gp-pm .gp-pm-noselect {
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 20px !important;
+  background: linear-gradient(180deg, #fbfcfe 0%, var(--pm-tint-2) 100%) !important;
+  box-shadow: var(--pm-shadow) !important;
+}
+
+.gp-pm .gp-pm-noselect> :not(.gp-pm-empty) {
+  display: none !important;
+}
+
+/* En-tête de conversation : nom à gauche ; « Vider l'historique » et
+   « Bloquer » à droite (même liens, simplement replacés). */
+.gp-pm .pm-thread-header {
+  display: flex !important;
+}
+
+.gp-pm .pm-thread-users,
+.gp-pm .pm-thread-users>.private-message-recipients,
+.gp-pm .pm-thread-users article.profile {
+  display: contents !important;
+}
+
+.gp-pm .pm-thread-header .back-to-boitedereceptiondeprivatemessage {
+  order: 0;
+}
+
+.gp-pm .pm-thread-header .user-home {
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.gp-pm .pm-thread-header .pm-thread-actions {
+  order: 2;
+}
+
+.gp-pm .pm-thread-header .block-unblock {
+  order: 3;
+}
+
+.gp-pm .pm-thread-header .block-unblock a {
+  border: 1px solid rgba(219, 43, 51, .25) !important;
+  background: rgba(219, 43, 51, .06) !important;
+  color: var(--pm-red) !important;
+}
+
+.gp-pm .pm-thread-header .block-unblock a::before {
+  content: "\f05e";
+  font: 900 13px/1 "Font Awesome 6 Free";
+}
+
+.gp-pm .pm-thread-header .block-unblock a:hover {
+  background: rgba(219, 43, 51, .12) !important;
+}
+
+.gp-pm .pm-thread-actions a {
+  border-color: var(--pm-border) !important;
+}
+
+.gp-pm .private_message_thread_delete_link_wrapper a {
+  color: var(--pm-muted) !important;
+}
+
+.gp-pm .private_message_thread_delete_link_wrapper a::before {
+  content: "\f00d";
+  font: 900 12px/1 "Font Awesome 6 Free";
+}
+
+/* Messages : avatar de l'interlocuteur à gauche, heure dans la bulle. */
+.gp-pm .pm-thread-messages .private-message {
+  display: flex;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-self {
+  justify-content: flex-end;
+}
+
+.gp-pm .pm-thread-messages .private-message>.contextual-region {
+  display: grid !important;
+  grid-template-columns: 34px auto;
+  grid-template-areas: "av msg";
+  align-items: end;
+  column-gap: 10px;
+  max-width: min(78%, 560px);
+}
+
+.gp-pm .pm-thread-messages .private-message-author-self>.contextual-region {
+  grid-template-columns: auto;
+  grid-template-areas: "msg";
+}
+
+.gp-pm .pm-thread-messages .user-and-created {
+  display: contents !important;
+}
+
+.gp-pm .pm-thread-messages .field--name-owner {
+  grid-area: av;
+  align-self: start;
+}
+
+.gp-pm .pm-thread-messages .field--name-owner :is(._user-infos, .block-unblock) {
+  display: none !important;
+}
+
+.gp-pm .pm-thread-messages .field--name-owner img {
+  display: block;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  object-fit: cover;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-self .field--name-owner {
+  display: none !important;
+}
+
+.gp-pm .pm-thread-messages .private-message .field--name-field-message {
+  grid-area: msg;
+  padding: 10px 16px 24px !important;
+  min-width: 90px;
+}
+
+.gp-pm .pm-thread-messages .private-message .field--name-created {
+  z-index: 1;
+  grid-area: msg;
+  align-self: end;
+  justify-self: end;
+  margin: 0 14px 6px !important;
+  font-size: 10px !important;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-self .field--name-created {
+  color: rgba(255, 255, 255, .75) !important;
+}
+
+.gp-pm #load-previous-messages::before {
+  content: "\f077  ";
+  font: 900 10px/1 "Font Awesome 6 Free";
+}
+
+/* Zone de saisie : pièces jointes en carrés pleins, « Envoyer » avec icône. */
+.gp-pm .pm-thread-form .field--widget-image-image :is(label, .button, button, a, .file-icon, span[role=button]),
+.gp-pm .pm-thread-form .field--widget-file-generic :is(label, .button, button, a, .file-icon, span[role=button]) {
+  border-color: var(--pm-primary) !important;
+  background: var(--pm-primary) !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+}
+
+.gp-pm .pm-thread-form [id^="edit-submit"] {
+  padding-left: 46px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 2 11 13'/%3E%3Cpath d='M22 2 15 22l-4-9-9-4 20-7z'/%3E%3C/svg%3E") !important;
+  background-position: 20px center !important;
+  background-repeat: no-repeat !important;
+  background-size: 16px !important;
+}
+
+/* Corrections : le texte est dans .message-content ; les liens contextuels
+   ne prennent pas de place dans la grille. */
+.gp-pm .pm-thread-messages .private-message>.contextual-region {
+  position: relative;
+}
+
+.gp-pm .pm-thread-messages .private-message>.contextual-region>.contextual {
+  position: absolute !important;
+  top: 0;
+  right: 0;
+}
+
+.gp-pm .pm-thread-messages .message-content {
+  grid-area: msg;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.gp-pm .pm-thread-messages .message-content::before,
+.gp-pm .pm-thread-messages .message-content::after {
+  display: none !important;
+}
+
+.gp-pm .pm-thread-messages .private-message .field--name-created {
+  white-space: nowrap;
+}
+
+.gp-pm .page-title::before {
+  content: "\f086";
+}
+
+/* « Envoyer » aligné sur la ligne des pièces jointes. */
+.gp-pm .pm-thread-form [id^="edit-submit"] {
+  bottom: 0;
+}
+
+.gp-pm .pm-thread-form .required-fields {
+  align-items: center;
+}
+
+/* Disposition finale des messages (robuste) : bulle, puis avatar + heure
+   dessous ; vos messages à droite, ceux de l'interlocuteur à gauche. */
+.gp-pm .pm-thread-messages .private-message>.contextual-region {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: min(75%, 560px);
+  grid-template-areas: none !important;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-self>.contextual-region {
+  align-items: flex-end;
+  margin-left: auto;
+}
+
+.gp-pm .pm-thread-messages .message-content {
+  order: 1;
+  max-width: 100%;
+}
+
+.gp-pm .pm-thread-messages .user-and-created {
+  display: flex !important;
+  order: 2;
+  align-items: center;
+  gap: 8px;
+}
+
+.gp-pm .pm-thread-messages .field--name-owner img {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+.gp-pm .pm-thread-messages .private-message .field--name-created {
+  position: static !important;
+  margin: 0 !important;
+  color: var(--pm-muted) !important;
+  font-size: 11px !important;
+}
+
+.gp-pm .pm-thread-messages .private-message .field--name-field-message {
+  display: block;
+  padding: 10px 16px !important;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Messages en texte mis en forme (champ « message ») : même bulle. */
+.gp-pm .pm-thread-messages .private-message .field--name-message {
+  display: block;
+  min-width: 0;
+  padding: 10px 16px !important;
+  border-radius: 18px !important;
+  font-size: 14px !important;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  box-shadow: var(--pm-shadow);
+}
+
+.gp-pm .pm-thread-messages .field--name-message * {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.gp-pm .pm-thread-messages .field--name-message p+p {
+  margin-top: 6px !important;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-self .field--name-message {
+  border-bottom-right-radius: 6px !important;
+  background: var(--pm-primary) !important;
+  color: #fff !important;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-other .field--name-message {
+  border: 1px solid var(--pm-border) !important;
+  border-bottom-left-radius: 6px !important;
+  background: #fff !important;
+  color: var(--pm-text) !important;
+}
+
+/* Bulles : largeur selon le texte, coupure seulement des mots trop longs. */
+.gp-pm .pm-thread-messages .message-content {
+  width: max-content;
+  max-width: 100%;
+}
+
+.gp-pm .pm-thread-messages .private-message :is(.field--name-field-message, .field--name-message) {
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+
+.gp-pm .pm-thread-messages .user-and-created .field--name-created {
+  display: block !important;
+  visibility: visible !important;
+}
+
+.gp-pm .pm-thread-messages .private-message-wrapper {
+  margin-bottom: 10px !important;
+}
+
+/* ===================== Alignement sur la maquette « conv » ===================== */
+/* Respiration de l'en-tête de page. */
+.gp-pm .region-sticky {
+  padding-top: 18px !important;
+}
+
+.gp-pm .page-title::after {
+  margin-top: 8px;
+}
+
+.gp-pm .block-private-message-actions-block {
+  margin: 14px 0 22px !important;
+}
+
+/* Conversation active : fond teinté + barre à gauche, sans cadre. */
+.gp-pm .block-private-message-inbox-block .private-message-thread--full-container .private-message-thread-inbox,
+.gp-pm .block-private-message-inbox-block .private-message-thread--full-container .private-message-thread-inbox.active-thread {
+  border: 0 !important;
+  outline: 0 !important;
+}
+
+.gp-pm .block-private-message-inbox-block .private-message-thread--full-container .private-message-thread-inbox .field--name-field-message .field__item {
+  color: #6b7280 !important;
+  opacity: 1 !important;
+}
+
+/* Initiales à la place de l'image par défaut (ajoutées par js/messages.js). */
+.gp-pm .gp-pm-ini {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: hsl(var(--gp-h, 212) 45% 52%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.gp-pm .pm-thread-messages .gp-pm-ini {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+
+/* Boutons de l'en-tête de conversation encadrés, comme sur la maquette. */
+.gp-pm .pm-thread-header .pm-thread-actions a {
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+}
+
+.gp-pm .pm-thread-header .pm-thread-actions a:hover {
+  border-color: var(--pm-primary) !important;
+  color: var(--pm-primary) !important;
+}
+
+/* Bulles : largeur du texte (le mot n'est plus coupé). */
+.gp-pm .pm-thread-messages .private-message>.contextual-region {
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  max-width: min(75%, 560px) !important;
+}
+
+/* Chaque message occupe toute la ligne : la bulle prend la largeur du texte. */
+.gp-pm .pm-thread-messages .private-message-wrapper {
+  display: block !important;
+}
+
+.gp-pm .pm-thread-messages .private-message {
+  width: 100% !important;
+  padding: 0 !important;
+}
+
+/* Conversation active : la règle du thème cible l'identifiant du bloc. */
+.gp-pm #block-gin-custom-boitedereceptiondeprivatemessage .private-message-thread,
+.gp-pm #block-gin-custom-boitedereceptiondeprivatemessage .active-thread {
+  border: 0 !important;
+}
+
+.gp-pm .private-message-thread-inbox .field--name-field-message .field__item {
+  color: #4b5563 !important;
+}
+
+/* Sous-titre et boutons : plus d'espace (sans toucher à la barre Gin). */
+.gp-pm .region-sticky {
+  padding-top: 0 !important;
+}
+
+.gp-pm .block-private-message-actions-block {
+  margin-top: 22px !important;
+}
+
+.gp-pm .pm-thread-messages .private-message {
+  display: flex !important;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-self {
+  justify-content: flex-end !important;
+}
+
+.gp-pm .pm-thread-messages .private-message :is(.field--name-field-message, .field--name-message) {
+  width: max-content !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+/* Le conteneur reste celui du thème ; vos messages sont poussés à droite. */
+.gp-pm .pm-thread-messages .private-message-wrapper {
+  display: flex !important;
+}
+
+.gp-pm .pm-thread-messages .private-message {
+  width: auto !important;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-self {
+  margin-left: auto !important;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-other {
+  margin-right: auto !important;
+}
+
+.gp-pm #block-gin-custom-boitedereceptiondeprivatemessage.block-private-message-inbox-block .private-message-thread.private-message-thread-inbox,
+.gp-pm #block-gin-custom-boitedereceptiondeprivatemessage.block-private-message-inbox-block .private-message-thread.private-message-thread-inbox.active-thread {
+  border: 0 !important;
+}
+
+/* ===================== « Démarrer une conversation » (maquette « create ») =====================
+   Champs par défaut du message privé (destinataire, message, image, fichier),
+   seulement mis en forme. */
+.gp-pm--create .page-title::after {
+  content: "Envoyez un message privé à un membre.";
+}
+
+.gp-pm--create .block-system-main-block {
+  max-width: 1360px;
+  margin: 18px 0 0;
+  padding: 28px 30px !important;
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+  box-shadow: var(--pm-shadow) !important;
+}
+
+.gp-pm--create form.private-message-add-form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.gp-pm--create form .form-item__label {
+  display: block;
+  margin: 0 0 8px !important;
+  color: var(--pm-navy) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+/* Libellés de la maquette (le libellé d'origine reste lu par les lecteurs d'écran). */
+.gp-pm--create label[for^="edit-members-0-target-id"],
+.gp-pm--create [id^="edit-field-message-wrapper"]>.form-item>label,
+.gp-pm--create [id^="edit-field-message-wrapper"] label.form-item__label {
+  font-size: 0 !important;
+}
+
+.gp-pm--create label[for^="edit-members-0-target-id"]::before {
+  content: "Destinataire";
+  font-size: 15px;
+}
+
+.gp-pm--create [id^="edit-field-message-wrapper"] label.form-item__label::before {
+  content: "Votre message";
+  font-size: 15px;
+}
+
+.gp-pm--create label.form-required::after {
+  margin-left: 3px;
+  color: var(--pm-red);
+  font-size: 15px !important;
+}
+
+/* Destinataire : grand champ, icône personne à gauche, aide dessous. */
+.gp-pm--create [id^="edit-members-wrapper"] {
+  width: 100%;
+}
+
+.gp-pm--create [id^="edit-members-wrapper"] .claro-autocomplete {
+  width: 100%;
+}
+
+.gp-pm--create [id^="edit-members-0-target-id"] {
+  width: 100% !important;
+  max-width: none !important;
+  height: 52px;
+  padding-left: 50px !important;
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 14px !important;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%239aa3b2'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 20c0-4 4-6 8-6s8 2 8 6z'/%3E%3C/svg%3E") 16px center / 22px no-repeat !important;
+  box-shadow: none !important;
+  font-size: 15px !important;
+}
+
+.gp-pm--create [id^="edit-members-0-target-id"]:focus {
+  border-color: var(--pm-primary) !important;
+  box-shadow: 0 0 0 3px rgba(57, 95, 140, .12) !important;
+  outline: none;
+}
+
+.gp-pm--create [id^="edit-members-wrapper"] .form-item::after {
+  content: "Recherchez un membre par nom ou identifiant.";
+  display: block;
+  margin-top: 8px;
+  color: var(--pm-muted);
+  font-size: 13px;
+}
+
+/* Message : grande zone de saisie. */
+.gp-pm--create .required-fields {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 0 !important;
+}
+
+.gp-pm--create [id^="edit-field-message-wrapper"] {
+  flex: 1 1 100%;
+}
+
+.gp-pm--create [id^="edit-field-message-wrapper"] textarea {
+  width: 100% !important;
+  min-height: 220px !important;
+  padding: 16px !important;
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  font-size: 15px !important;
+}
+
+.gp-pm--create [id^="edit-field-message-wrapper"] textarea:focus {
+  border-color: var(--pm-primary) !important;
+  box-shadow: 0 0 0 3px rgba(57, 95, 140, .12) !important;
+  outline: none;
+}
+
+/* Pièces jointes : boutons avec texte (le champ fichier d'origine couvre le bouton). */
+.gp-pm--create :is([id^="edit-field-image-wrapper"], [id^="edit-field-file-wrapper"]) {
+  flex: 0 0 auto;
+}
+
+.gp-pm--create :is([id^="edit-field-image-wrapper"], [id^="edit-field-file-wrapper"]) .form-managed-file__main {
+  position: relative;
+}
+
+.gp-pm--create :is([id^="edit-field-image-wrapper"], [id^="edit-field-file-wrapper"]) [class*="icon-trigger"] {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 10px;
+  width: auto !important;
+  height: 46px !important;
+  padding: 0 18px !important;
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  color: var(--pm-navy) !important;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.gp-pm--create [id^="edit-field-image-wrapper"] [class*="icon-trigger"] {
+  border-color: rgba(57, 95, 140, .35) !important;
+  background: var(--pm-tint) !important;
+  color: var(--pm-primary) !important;
+}
+
+.gp-pm--create [id^="edit-field-image-wrapper"] [class*="icon-trigger"]::after {
+  content: "Ajouter une image";
+}
+
+.gp-pm--create [id^="edit-field-file-wrapper"] [class*="icon-trigger"]::after {
+  content: "Joindre un fichier";
+}
+
+.gp-pm--create :is([id^="edit-field-image-wrapper"], [id^="edit-field-file-wrapper"]) [class*="icon-trigger"] :is(i, svg, img) {
+  color: inherit !important;
+}
+
+.gp-pm--create :is([id^="edit-field-image-wrapper"], [id^="edit-field-file-wrapper"]) input.form-file {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Envoyer : à droite, sur la ligne des pièces jointes. */
+.gp-pm--create [id^="edit-submit"] {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-height: 50px;
+  margin: 0 !important;
+  padding: 0 28px 0 52px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--pm-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 2 11 13'/%3E%3Cpath d='M22 2 15 22l-4-9-9-4 20-7z'/%3E%3C/svg%3E") 22px center / 18px no-repeat !important;
+  color: #fff !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 16px rgba(57, 95, 140, .25) !important;
+}
+
+.gp-pm--create [id^="edit-submit"]:hover {
+  background-color: var(--pm-primary-dark) !important;
+}
+
+@media (max-width: 760px) {
+  .gp-pm--create .block-system-main-block {
+    padding: 18px !important;
+  }
+
+  .gp-pm--create [id^="edit-submit"] {
+    position: static;
+    width: 100%;
+  }
+}
+
+.gp-pm--create form.private-message-add-form,
+.gp-pm--create .block-system-main-block>.gin-layer-wrapper,
+.gp-pm--create .block-system-main-block .gin-layer-wrapper {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.gp-pm--create form .form-item__label {
+  display: flex !important;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.gp-pm--create [id^="edit-members-wrapper"] .claro-autocomplete,
+.gp-pm--create [id^="edit-members-wrapper"] .form-item {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.gp-pm--create :is([id^="edit-field-image-wrapper"], [id^="edit-field-file-wrapper"]) .form-item__label {
+  display: none !important;
+}
+
+/* ===================== Champ « message » (éditeur), maquettes « conv » et « create » ===================== */
+.gp-pm .field--name-message .form-item__label,
+.gp-pm [id^="edit-message-wrapper"] .form-item__label {
+  color: var(--pm-navy) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.gp-pm--create [id^="edit-message-wrapper"] .form-item__label {
+  font-size: 15px !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+/* Choix du format et aide : masqués (format par défaut du compte, comme la maquette). */
+.gp-pm [id^="edit-message-wrapper"] .filter-wrapper,
+.gp-pm [id^="edit-message-wrapper"] .form-item--editor-format,
+.gp-pm [id^="edit-message-wrapper"] .filter-help {
+  display: none !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck.ck-editor {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck.ck-editor__top .ck-toolbar {
+  padding: 6px 10px !important;
+  border: 1px solid var(--pm-border) !important;
+  border-bottom: 0 !important;
+  border-radius: 14px 14px 0 0 !important;
+  background: var(--pm-tint-2) !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck.ck-editor__main>.ck-editor__editable {
+  min-height: 90px;
+  padding: 12px 16px !important;
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 0 0 14px 14px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  font-size: 14px;
+}
+
+.gp-pm--create [id^="edit-message-wrapper"] .ck.ck-editor__main>.ck-editor__editable {
+  min-height: 200px;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck.ck-editor__main>.ck-editor__editable.ck-focused {
+  border-color: var(--pm-primary) !important;
+  box-shadow: 0 0 0 3px rgba(57, 95, 140, .12) !important;
+}
+
+.gp-pm--create [id^="edit-message-wrapper"] label.form-item__label {
+  font-size: 0 !important;
+}
+
+.gp-pm--create [id^="edit-message-wrapper"] label.form-item__label::before {
+  content: "Votre message";
+  font-size: 15px;
+}
+
+/* Aperçu de la liste : nouveau champ « message ». */
+.gp-pm .private-message-thread-inbox .field--name-message {
+  grid-area: msg;
+  overflow: hidden;
+  min-width: 0;
+  margin: 0 !important;
+  color: #6b7280 !important;
+  font-size: 13px !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gp-pm .private-message-thread-inbox .field--name-message * {
+  display: inline;
+  margin: 0 !important;
+  color: inherit !important;
+  font-size: inherit !important;
+}
+
+.gp-pm .private-message-thread-inbox .private-message-author-self .field--name-message::before {
+  content: "Vous : ";
+}
+
+/* Fil : éditeur pleine largeur ; libellé « Message » comme la maquette. */
+.gp-pm .pm-thread-form .required-fields {
+  padding-right: 0 !important;
+}
+
+.gp-pm .pm-thread-form [id^="edit-message-wrapper"] label.form-item__label {
+  display: flex !important;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 0 !important;
+}
+
+.gp-pm .pm-thread-form [id^="edit-message-wrapper"] label.form-item__label::before {
+  content: "Message";
+  font-size: 13px;
+}
+
+.gp-pm .pm-thread-form [id^="edit-message-wrapper"] label.form-required::after {
+  font-size: 13px !important;
+  color: var(--pm-red);
+}
+
+.gp-pm--create [id^="edit-message-wrapper"] label.form-item__label {
+  display: flex !important;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.gp-pm--create [id^="edit-message-wrapper"] label.form-required::after {
+  font-size: 15px !important;
+  color: var(--pm-red);
+}
+
+
+/* Après envoi (AJAX), les identifiants changent et le nouveau message n'a
+   pas d'enveloppe .contextual-region : les sélecteurs utilisent des préfixes
+   d'identifiant, et chaque message empile bulle puis avatar + heure. */
+.gp-pm .pm-thread-messages .private-message {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 4px;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-self {
+  align-items: flex-end !important;
+}
+
+.gp-pm .pm-thread-messages .private-message>.message-content {
+  max-width: min(75%, 560px) !important;
+}
+
+.gp-pm .pm-thread-messages .private-message>.user-and-created {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-self>.user-and-created .field--name-owner {
+  display: none !important;
+}
+
+/* Largeur des bulles (version finale) : message ≤ 75 % de la zone, bulle
+   ajustée à son texte ; plus de chaîne « max-content » imbriquée. */
+.gp-pm .pm-thread-messages .private-message-wrapper {
+  display: flex !important;
+  width: 100%;
+}
+
+.gp-pm #block-gin-custom-content .pm-thread-messages .private-message,
+.gp-pm .pm-thread-messages .private-message {
+  width: auto !important;
+  max-width: 75% !important;
+  min-width: 0;
+}
+
+.gp-pm .pm-thread-messages .private-message>.contextual-region {
+  width: auto !important;
+  max-width: 100% !important;
+  align-items: inherit;
+}
+
+.gp-pm .pm-thread-messages .message-content {
+  width: auto !important;
+  max-width: 100% !important;
+  text-align: left;
+}
+
+.gp-pm .pm-thread-messages .private-message :is(.field--name-field-message, .field--name-message) {
+  display: inline-block !important;
+  width: auto !important;
+  max-width: 100% !important;
+  vertical-align: top;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-self .message-content {
+  text-align: right;
+}
+
+.gp-pm .pm-thread-messages .private-message-author-self :is(.field--name-field-message, .field--name-message) {
+  text-align: left;
+}
+
+/* « Envoyer » : priorité suffisante sans identifiant fixe. */
+.gp-pm .pm-thread-form form input[id^="edit-submit"].button--primary,
+.gp-pm.gp-pm--create form input[id^="edit-submit"].button--primary {
+  padding-left: 46px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--pm-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 2 11 13'/%3E%3Cpath d='M22 2 15 22l-4-9-9-4 20-7z'/%3E%3C/svg%3E") 18px center / 16px no-repeat !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+
+/* Ne jamais couper un mot pour rétrécir la bulle (les textes longs
+   reviennent à la ligne entre les mots ; une URL très longue peut défiler). */
+.gp-pm .pm-thread-messages .private-message :is(.field--name-field-message, .field--name-message),
+.gp-pm .pm-thread-messages .private-message :is(.field--name-field-message, .field--name-message) * {
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+.gp-pm .pm-thread-messages .private-message :is(.field--name-field-message, .field--name-message) {
+  overflow-x: auto;
+}
+
+/* Aperçu de la liste : sans le libellé du champ « message ». */
+.gp-pm .private-message-thread-inbox .field--name-message .field__label {
+  display: none !important;
+}
+
+/* Mobile : le titre et le sous-titre peuvent revenir à la ligne (Gin les
+   coupait sur une seule ligne). */
+.gp-pm .region-sticky .page-title,
+.gp-pm .region-sticky .block-page-title-block {
+  overflow: visible !important;
+  white-space: normal !important;
+  text-overflow: clip !important;
+  min-width: 0;
+}
+
+.gp-pm .page-title::after {
+  white-space: normal;
+  line-height: 1.45;
+}
+
+/* ===================== Alignement sur la page de référence (127.0.0.1:8888) ===================== */
+/* Titre : majuscules, couleur d'action, sans icône. */
+.gp-pm .page-title {
+  color: var(--pm-primary) !important;
+  text-transform: uppercase;
+  letter-spacing: -.02em;
+}
+
+.gp-pm .page-title::before {
+  content: none !important;
+  display: none !important;
+}
+
+.gp-pm .page-title::after {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--pm-muted);
+}
+
+/* Colonnes pleine hauteur, grande zone de messages. */
+@media (min-width: 1025px) {
+
+  .gp-pm--inbox .block-private-message-inbox-block,
+  .gp-pm .pm-thread {
+    min-height: calc(100vh - 230px);
+  }
+
+  .gp-pm .pm-thread-messages {
+    min-height: 320px;
+  }
+}
+
+/* Pièces jointes du fil : carrés blancs encadrés, icône bleue. */
+.gp-pm .pm-thread-form :is([id^="edit-field-image-wrapper"], [id^="edit-field-file-wrapper"]) [class*="icon-trigger"] {
+  width: 40px !important;
+  height: 40px !important;
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: var(--pm-primary) !important;
+  box-shadow: var(--pm-shadow);
+}
+
+.gp-pm .pm-thread-form :is([id^="edit-field-image-wrapper"], [id^="edit-field-file-wrapper"]) [class*="icon-trigger"] * {
+  color: var(--pm-primary) !important;
+  fill: currentColor;
+}
+
+.gp-pm .pm-thread-form :is([id^="edit-field-image-wrapper"], [id^="edit-field-file-wrapper"]) [class*="icon-trigger"]:hover {
+  border-color: var(--pm-primary) !important;
+}
+
+.gp-pm .pm-thread-form :is([id^="edit-field-image-wrapper"], [id^="edit-field-file-wrapper"]) :is(label, .button, button, a, .file-icon, span[role=button]) {
+  background: #fff !important;
+  border-color: var(--pm-border) !important;
+  color: var(--pm-primary) !important;
+}
+
+/* Heure sous la bulle : discrète. */
+.gp-pm .pm-thread-messages time {
+  font-size: 11px;
+  color: var(--pm-muted);
+}
+
+/* Carte de conversation à hauteur fixe : seuls les messages défilent, la
+   zone de saisie reste visible (comme la page de référence). */
+@media (min-width: 1025px) {
+  .gp-pm .pm-thread {
+    height: calc(100vh - 230px);
+    min-height: 520px;
+  }
+
+  .gp-pm .pm-thread-header,
+  .gp-pm .pm-thread-form {
+    flex: 0 0 auto;
+  }
+
+  .gp-pm .pm-thread-messages {
+    flex: 1 1 auto;
+    min-height: 0 !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .gp-pm--inbox .block-private-message-inbox-block {
+    height: calc(100vh - 230px);
+    min-height: 520px;
+    overflow-y: auto;
+  }
+}
+
+/* ===================== En-tête de conversation et liste (retours utilisateur) ===================== */
+/* Conversation ouverte : même fond que « active-thread », même après envoi. */
+.gp-pm #block-gin-custom-boitedereceptiondeprivatemessage.block-private-message-inbox-block .private-message-thread.private-message-thread-inbox.gp-pm-current,
+.gp-pm .block-private-message-inbox-block .private-message-thread-inbox.gp-pm-current {
+  background: var(--pm-tint) !important;
+  box-shadow: inset 3px 0 0 var(--pm-primary) !important;
+}
+
+/* Bouton retour : utile en mode mobile du thème (≤ 1024 px : liste ↔
+   conversation, voir custom_theme_assets/css/global.css). */
+@media (min-width: 1025px) {
+  .gp-pm .pm-thread-header .back-to-boitedereceptiondeprivatemessage {
+    display: none !important;
+  }
+}
+
+/* Boutons d'action : même taille, même forme, icône + texte ; couleur selon
+   l'importance (neutre, avertissement, danger). */
+.gp-pm .pm-thread-header .pm-thread-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.gp-pm .pm-thread-header .pm-thread-actions>div,
+.gp-pm .pm-thread-header .block-unblock {
+  display: flex;
+}
+
+.gp-pm .pm-thread-header .pm-thread-actions a,
+.gp-pm .pm-thread-header .block-unblock a {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px !important;
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: var(--pm-text) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  transition: border-color .15s, background .15s, color .15s;
+}
+
+.gp-pm .pm-thread-header .pm-thread-actions a::before,
+.gp-pm .pm-thread-header .block-unblock a::before {
+  font-size: 13px !important;
+}
+
+.gp-pm .pm-thread-header .private_message_thread_clear_history_link_wrapper a:hover {
+  border-color: var(--pm-primary) !important;
+  background: var(--pm-tint) !important;
+  color: var(--pm-primary) !important;
+}
+
+.gp-pm .pm-thread-header .private_message_thread_delete_link_wrapper a {
+  color: var(--pm-muted) !important;
+}
+
+.gp-pm .pm-thread-header .private_message_thread_delete_link_wrapper a::before {
+  content: "\f2ed" !important;
+  font: 400 13px/1 "Font Awesome 6 Free" !important;
+}
+
+.gp-pm .pm-thread-header .private_message_thread_clear_history_link_wrapper a::before {
+  content: "\f51a" !important;
+  font: 900 13px/1 "Font Awesome 6 Free" !important;
+}
+
+.gp-pm .pm-thread-header .private_message_thread_delete_link_wrapper a:hover {
+  border-color: rgba(219, 43, 51, .35) !important;
+  background: rgba(219, 43, 51, .05) !important;
+  color: var(--pm-red) !important;
+}
+
+.gp-pm .pm-thread-header .block-unblock a {
+  border-color: rgba(219, 43, 51, .3) !important;
+  background: rgba(219, 43, 51, .06) !important;
+  color: var(--pm-red) !important;
+}
+
+.gp-pm .pm-thread-header .block-unblock a:hover {
+  background: var(--pm-red) !important;
+  color: #fff !important;
+}
+
+.gp-pm .pm-thread-header :is(.pm-thread-actions a, .block-unblock a):focus-visible {
+  outline: 2px solid var(--pm-primary) !important;
+  outline-offset: 2px;
+}
+
+.gp-pm .pm-thread-header .block-unblock {
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid var(--pm-border);
+}
+
+/* ===================== Éditeur de message (CKEditor 5) ===================== */
+.gp-pm .ck.ck-reset_all,
+.gp-pm .ck {
+  --ck-color-base-border: #e6e9ef;
+  --ck-color-toolbar-border: #e6e9ef;
+  --ck-color-toolbar-background: #f6f8fb;
+  --ck-color-focus-border: #395f8c;
+  --ck-focus-ring: 1px solid #395f8c;
+  --ck-inner-shadow: none;
+  --ck-drop-shadow: 0 6px 18px rgba(12, 13, 37, .12);
+  --ck-border-radius: 10px;
+  --ck-color-button-default-hover-background: #eef3f9;
+  --ck-color-button-on-background: #eef3f9;
+  --ck-color-button-on-hover-background: #e2ebf6;
+  --ck-color-button-on-color: #395f8c;
+  --ck-color-text: #1f2433;
+  --ck-font-size-base: 13px;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck.ck-editor__top .ck-sticky-panel__content {
+  border: 0 !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck.ck-editor__top .ck-toolbar {
+  border-color: var(--pm-border) !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck.ck-toolbar .ck-button {
+  border-radius: 8px !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck.ck-toolbar .ck-toolbar__separator {
+  background: var(--pm-border) !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck.ck-editor__main>.ck-editor__editable {
+  line-height: 1.6 !important;
+  color: var(--pm-text);
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck.ck-editor__main>.ck-editor__editable:not(.ck-focused) {
+  border-color: var(--pm-border) !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck.ck-editor__main>.ck-editor__editable.ck-focused {
+  border-color: var(--pm-primary) !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck-editor__editable .ck-placeholder::before {
+  color: #9aa3b2 !important;
+}
+
+/* Contenu mis en forme : même rendu dans l'éditeur et dans les bulles. */
+.gp-pm [id^="edit-message-wrapper"] .ck-editor__editable> :first-child {
+  margin-top: 0 !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck-editor__editable p,
+.gp-pm .pm-thread-messages .field--name-message p {
+  margin: 0 0 8px !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck-editor__editable p:last-child,
+.gp-pm .pm-thread-messages .field--name-message p:last-child {
+  margin-bottom: 0 !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck-editor__editable :is(ul, ol),
+.gp-pm .pm-thread-messages .field--name-message :is(ul, ol) {
+  margin: 4px 0 8px !important;
+  padding-left: 22px !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck-editor__editable ul,
+.gp-pm .pm-thread-messages .field--name-message ul {
+  list-style: disc !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck-editor__editable ol,
+.gp-pm .pm-thread-messages .field--name-message ol {
+  list-style: decimal !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck-editor__editable li,
+.gp-pm .pm-thread-messages .field--name-message li {
+  display: list-item !important;
+  margin: 2px 0 !important;
+  padding: 0 !important;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck-editor__editable blockquote,
+.gp-pm .pm-thread-messages .field--name-message blockquote {
+  margin: 6px 0 !important;
+  padding: 4px 0 4px 12px !important;
+  border-left: 3px solid currentColor !important;
+  opacity: .9;
+  font-style: italic;
+}
+
+.gp-pm [id^="edit-message-wrapper"] .ck-editor__editable a {
+  color: var(--pm-primary);
+  text-decoration: underline;
+}
+
+.gp-pm .pm-thread-messages .field--name-message a {
+  color: inherit !important;
+  text-decoration: underline !important;
+}
+
+.gp-pm .pm-thread-messages .field--name-message :is(strong, b) {
+  font-weight: 700 !important;
+}
+
+.gp-pm .private-message-thread-inbox .field--name-message :is(strong, b, em, i, a) {
+  font-weight: inherit !important;
+  font-style: normal !important;
+  text-decoration: none !important;
+}
+
+/* Mode mobile du thème (≤ 1024 px) : bouton retour dans le flux de l'en-tête,
+   cliquable, sans chevaucher l'avatar. */
+@media (max-width: 1024px) {
+  .gp-pm .layout-container #block-gin-custom-content .pm-thread-header .back-to-boitedereceptiondeprivatemessage {
+    position: static !important;
+    display: grid !important;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin: 0 !important;
+    border: 1px solid var(--pm-border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--pm-navy);
+    font-size: 16px !important;
+  }
+
+  .gp-pm .pm-thread-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .gp-pm .pm-thread-header .user-home {
+    flex: 1 1 calc(100% - 60px);
+  }
+
+  .gp-pm .pm-thread-header .pm-thread-actions,
+  .gp-pm .pm-thread-header .block-unblock {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 1024px) {
+  .gp-pm .pm-thread-header .pm-thread-actions {
+    display: flex !important;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .gp-pm .pm-thread-header .block-unblock {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .gp-pm .pm-thread-header :is(.pm-thread-actions a, .block-unblock a) {
+    height: 34px;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    gap: 6px;
+  }
+}
+/* ===================== Rétablissement des dernières corrections (perdues le 18/11 à 14 h 57) ===================== */
+/* Mode mobile : boutons d'action en ligne. */
+@media (max-width: 1024px) {
+  .gp-pm .pm-thread-header .pm-thread-actions { flex-direction: row !important; align-items: center; width: auto !important; flex: 0 1 auto !important; }
+  .gp-pm .pm-thread-header .pm-thread-actions > div,
+  .gp-pm .pm-thread-header .block-unblock { width: auto !important; flex: 0 0 auto !important; margin: 0 !important; }
+}
+
+/* Une seule conversation surlignée : celle affichée à droite (gp-pm-current).
+   La classe « active-thread » du thème peut rester sur la première ligne. */
+.gp-pm #block-gin-custom-boitedereceptiondeprivatemessage.block-private-message-inbox-block .private-message-thread.private-message-thread-inbox.active-thread:not(.gp-pm-current),
+.gp-pm .block-private-message-inbox-block .private-message-thread-inbox.active-thread:not(.gp-pm-current) {
+  background: #fff !important;
+  box-shadow: none !important;
+}
+.gp-pm #block-gin-custom-boitedereceptiondeprivatemessage.block-private-message-inbox-block .private-message-thread.private-message-thread-inbox.active-thread:not(.gp-pm-current):hover,
+.gp-pm .block-private-message-inbox-block .private-message-thread-inbox.active-thread:not(.gp-pm-current):hover { background: var(--pm-tint-2) !important; }
+
+/* Mode mobile du thème (≤ 1024 px) : hauteur des blocs calée sur l'écran.
+   - Liste : jusqu'en bas de l'écran (sous le titre et les boutons).
+   - Conversation : hauteur d'écran ; seuls les messages défilent, la zone
+     de saisie reste en bas de la carte. */
+@media (max-width: 1024px) {
+  .gp-pm--inbox .block-private-message-inbox-block {
+    min-height: max(360px, calc(100dvh - 340px));
+  }
+  .gp-pm .pm-thread {
+    display: flex !important;
+    flex-direction: column;
+    height: max(520px, calc(100dvh - 76px));
+    min-height: 0 !important;
+  }
+  .gp-pm .pm-thread-header,
+  .gp-pm .pm-thread-form { flex: 0 0 auto; }
+  .gp-pm .pm-thread-messages {
+    flex: 1 1 auto;
+    min-height: 140px !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* Éditeur plus compact pour laisser la place aux messages. */
+  .gp-pm .pm-thread-form { padding: 12px 14px 14px !important; }
+  .gp-pm .pm-thread-form [id^="edit-message-wrapper"] .ck.ck-editor__main > .ck-editor__editable { min-height: 64px !important; max-height: 140px; overflow-y: auto; }
+}
+
+/* Mobile : « Envoyer » à droite sur la ligne des pièces jointes (comme sur
+   ordinateur et dans la maquette), icône collée au texte. */
+@media (max-width: 1024px) {
+  .gp-pm .pm-thread-form form { position: relative; }
+  .gp-pm .pm-thread-form form input[id^="edit-submit"].button--primary {
+    position: absolute !important;
+    right: 0;
+    bottom: 0;
+    width: auto !important;
+    min-height: 42px;
+    padding: 0 18px 0 42px !important;
+    background-position: 16px center !important;
+    font-size: 14px !important;
+  }
+  /* Titre de page non collant : il ne recouvre plus la conversation. */
+  .gp-pm .region-sticky { position: static !important; }
+}

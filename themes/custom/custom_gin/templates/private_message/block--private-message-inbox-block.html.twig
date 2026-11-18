@@ -3,7 +3,7 @@
         {% if current_user_entity %}
             <div class="current-user-info-messager-private field--name-user-picture">
                 {# Photo de profil #}
-                <a href="/intranet/user/{{ current_user_entity.uid.value }}" class="profil-current-user-info">
+                <a href="{{ path('entity.user.canonical', {'user': current_user_entity.uid.value}) }}" class="profil-current-user-info">
                     {% if current_user_entity.user_picture.entity.fileuri %}
                         <img src="{{ file_url(current_user_entity.user_picture.entity.fileuri) }}"
                         alt="{{ current_user_entity.field_lastname.value }} {{ current_user_entity.field_firstname.value }}"
@@ -14,7 +14,7 @@
                 
                 </a>
                 <div class="field_lastname-and-field_firstname">
-                    <a href="/intranet/user/{{ current_user_entity.uid.value }}" class="profil-representant">
+                    <a href="{{ path('entity.user.canonical', {'user': current_user_entity.uid.value}) }}" class="profil-representant">
                         {# Prénom / Nom si champs personnalisés #}
                         {% if current_user_entity.field_lastname.value %}
                         <span class="current-user-lastname field--name-field-lastname">{{ current_user_entity.field_lastname.value }}</span>

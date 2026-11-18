@@ -1,0 +1,73 @@
+{#
+  Détail d'un sondage : en-tête, questionnaire, infos et autres sondages.
+  Variables « gp » : goticom_pages_detail_webform() (module goticom_pages).
+#}
+<article{{ attributes.addClass('gp', 'gp-detail', 'gp-tone--teal', 'gp-poll') }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+
+  <nav class="gp-crumbs" aria-label="Fil d'Ariane">
+    <a href="{{ path('<front>') }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Accueil</a>
+    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    <a href="{{ gp.list_url }}">{{ gp.list_label }}</a>
+    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    <span aria-current="page">{{ label }}</span>
+  </nav>
+
+  <header class="gp-hero gp-hero--tint">
+    <div class="gp-hero__main">
+      <p class="gp-hero__meta">
+        <span class="gp-badge">Sondage</span>
+        <span class="gp-status is-{{ gp.status.key }}">{{ gp.status.label }}</span>
+        <span><i class="fa-solid fa-user-check" aria-hidden="true"></i> {{ gp.votes }} participation{{ gp.votes > 1 ? 's' }}</span>
+      </p>
+      <h1 class="gp-hero__title">{{ label }}</h1>
+      {% if gp.lede %}<p class="gp-hero__text">{{ gp.lede }}</p>{% endif %}
+      {% if gp.status.key == 'current' %}<a class="gp-btn gp-btn--dark" href="#gp-vote">Répondre au sondage <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>{% endif %}
+    </div>
+    <div class="gp-hero__aside" aria-hidden="true">
+      <span class="gp-pollart"><i class="fa-solid fa-square-poll-vertical"></i><span></span><span></span><span></span></span>
+    </div>
+  </header>
+
+  <div class="gp-layout">
+    <div class="gp-main">
+      <section class="gp-box" id="gp-vote">
+        <header class="gp-box__head">
+          <span class="gp-box__ico"><i class="fa-regular fa-square-check" aria-hidden="true"></i></span>
+          <h2>Votre avis</h2>
+        </header>
+        <div class="gp-pollform">{{ content.webform }}</div>
+      </section>
+    </div>
+
+    <aside class="gp-side gp-side--flow">
+      <section class="gp-box">
+        <header class="gp-box__head">
+          <span class="gp-box__ico"><i class="fa-solid fa-info" aria-hidden="true"></i></span>
+          <h2>En bref</h2>
+        </header>
+        <dl class="gp-facts">
+          <div><dt><i class="fa-regular fa-circle-dot" aria-hidden="true"></i></dt><dd><small>Statut</small>{{ gp.status.label }}</dd></div>
+          {% if gp.start %}<div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i></dt><dd><small>Ouverture</small>{{ gp.start }}</dd></div>{% endif %}
+          <div><dt><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></dt><dd><small>Clôture</small>{{ gp.end ?: 'Sans date limite' }}</dd></div>
+          <div><dt><i class="fa-solid fa-user-check" aria-hidden="true"></i></dt><dd><small>Participation</small>{{ gp.votes }} réponse{{ gp.votes > 1 ? 's' }}</dd></div>
+        </dl>
+      </section>
+      {% if gp.others %}
+        <section class="gp-box">
+          <header class="gp-box__head">
+            <span class="gp-box__ico"><i class="fa-solid fa-square-poll-vertical" aria-hidden="true"></i></span>
+            <h2>Autres sondages</h2>
+          </header>
+          <ul class="gp-mini">
+            {% for o in gp.others %}
+              <li><a href="{{ o.url }}"><span class="gp-date gp-date--sm"><b>{{ o.day }}</b>{{ o.month }}</span><span><span class="gp-mini__title">{{ o.title }}</span><small>{{ o.tag }}</small></span></a></li>
+            {% endfor %}
+          </ul>
+          <a class="gp-more" href="{{ gp.list_url }}">Tous les sondages <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </section>
+      {% endif %}
+    </aside>
+  </div>
+</article>

@@ -1,349 +1,132 @@
 {#
-/**
-* @file
-* Default theme implementation to display a node.
-*
-* Available variables:
-* - node: The node entity with limited access to object properties and methods.
-* Only method names starting with "get", "has", or "is" and a few common
-* methods such as "id", "label", and "bundle" are available. For example:
-* - node.getCreatedTime() will return the node creation timestamp.
-* - node.hasField('field_example') returns TRUE if the node bundle includes
-* field_example. (This does not indicate the presence of a value in this
-* field.)
-* - node.isPublished() will return whether the node is published or not.
-* Calling other methods, such as node.delete(), will result in an exception.
-* See \Drupal\node\Entity\Node for a full list of public properties and
-* methods for the node object.
-* - label: (optional) The title of the node.
-* - content: All node items. Use {{ content }} to print them all,
-* or print a subset such as {{ content.field_example }}. Use
-* {{ content|without('field_example') }} to temporarily suppress the printing
-* of a given child element.
-* - author_picture: The node author user entity, rendered using the "compact"
-* view mode.
-* - metadata: Metadata for this node.
-* - date: (optional) Themed creation date field.
-* - author_name: (optional) Themed author name field.
-* - url: Direct URL of the current node.
-* - display_submitted: Whether submission information should be displayed.
-* - attributes: HTML attributes for the containing element.
-* The attributes.class element may contain one or more of the following
-* classes:
-* - node: The current template type (also known as a "theming hook").
-* - node--type-[type]: The current node type. For example, if the node is an
-* "Article" it would result in "node--type-article". Note that the machine
-* name will often be in a short form of the human readable label.
-* - node--view-mode-[view_mode]: The View Mode of the node; for example, a
-* teaser would result in: "node--view-mode-teaser", and
-* full: "node--view-mode-full".
-* The following are controlled through the node publishing options.
-* - node--promoted: Appears on nodes promoted to the front page.
-* - node--sticky: Appears on nodes ordered above other non-sticky nodes in
-* teaser listings.
-* - node--unpublished: Appears on unpublished nodes visible only to site
-* admins.
-* - title_attributes: Same as attributes, except applied to the main title
-* tag that appears in the template.
-* - content_attributes: Same as attributes, except applied to the main
-* content tag that appears in the template.
-* - author_attributes: Same as attributes, except applied to the author of
-* the node tag that appears in the template.
-* - title_prefix: Additional output populated by modules, intended to be
-* displayed in front of the main title tag that appears in the template.
-* - title_suffix: Additional output populated by modules, intended to be
-* displayed after the main title tag that appears in the template.
-* - view_mode: View mode; for example, "teaser" or "full".
-* - teaser: Flag for the teaser state. Will be true if view_mode is 'teaser'.
-* - page: Flag for the full page state. Will be true if view_mode is 'full'.
-*
-* @see template_preprocess_node()
-*
-* @ingroup themeable
-*/
+  Détail d'un événement ou d'une formation (maquette « event1 ») — repris
+  par node--formation--full. Bandeau marine avec ticket
+  de date, actions (participer, inscrits, agenda), description, infos
+  pratiques, inscription et autres événements.
+  Variables « gp » : goticom_pages_detail_event() (module goticom_pages).
 #}
+<article{{ attributes.addClass('gp', 'gp-detail', 'gp-tone--sky') }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
 
+  <nav class="gp-crumbs" aria-label="Fil d'Ariane">
+    <a href="{{ path('<front>') }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Accueil</a>
+    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    <a href="{{ gp.list_url }}">{{ gp.list_label }}</a>
+    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    <span aria-current="page">{{ label }}</span>
+  </nav>
 
-<article{{ attributes.addClass('event') }}>
-
-  <style>
-    /* ===============================
-       LAYOUT
-    ================================ */
-    .event {
-      background: #f9fafb;
-    }
-
-    .event__container {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 2rem;
-    }
-
-    /* ===============================
-       HEADER
-    ================================ */
-    .event__header h1 {
-      margin-bottom: 1rem;
-    }
-
-    .event__badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      border: 1px solid var(--gin-border-color-layer);
-      background: var(--gin-bg-item);
-      padding: 0.35rem 0.75rem;
-      border-radius: 5px;
-    }
-
-    .event__badge .field--name-field-categorie,
-    event__dates,
-    .event__card .event__place_name,
-    .event__content .event__date {
-      display: flex
-    }
-
-    .event__dates {
-      display: flex;
-      margin: 1rem 0;
-    }
-
-    .event__dates>div {
-      min-width: 35%
-    }
-
-    .event__dates .field {
-      display: inline-block;
-    }
-
-    .event__dates>div:last-child {
-      padding-left: 1rem;
-      border-left: 1px solid var(--gin-border-color-table-header)
-    }
-
-    .event__meta,
-    .event__card>h3 {
-      border-bottom: 1px solid var(--gin-border-color-table-header);
-      padding-bottom: 1rem;
-    }
-
-    /* ===============================
-       CONTENT
-    ================================ */
-    .event__content h2 {
-      margin-top: 2rem;
-      margin-bottom: 1rem;
-    }
-
-    .event__card .event__place_name,
-    .event__content .event__date {
-      gap: 10px
-    }
-
-    .event__content .event__place_name {
-      padding-bottom: 15px;
-    }
-
-    .event__card .event__date {
-      padding-top: 15px;
-      border-top: 1px solid #c0b9b9
-    }
-
-    .event__place_name .field--name-field-address {
-      color: var(--gin-color-text-light);
-    }
-
-    .event__place_name .field--name-field-place-name {
-      font-weight: var(--gin-font-weight-bold);
-    }
-
-
-    /* ===============================
-       FILES
-    ================================ */
-    .event__files {
-      margin-top: 2rem;
-    }
-
-    .event__file {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1rem;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      margin-bottom: 0.75rem;
-      background: #f9fafb;
-    }
-
-    .event__file a {
-      text-decoration: none;
-    }
-
-    /* ===============================
-       SIDEBAR
-    ================================ */
-    .event__sidebar,
-    .event__content {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    .event__sidebar .member-logo-wp {
-      width: 100px
-    }
-
-    .event__card {
-      background: #ffffff;
-      border: 1px solid #e6e8ec;
-      border-radius: 10px;
-      padding: 14px 16px;
-    }
-
-    .event__card h3 {
-      margin-bottom: 1rem;
-    }
-
-    .event__sidebar .field {
-      display: flex;
-    }
-
-    .event__sidebar .event_reference,
-    .event__sidebar .event__lieu,
-    .event__sidebar .event__date {
-      display: flex;
-      gap: 10px;
-    }
-
-    .event__info {
-      display: flex;
-      flex-direction: column;
-
-      gap: 10px;
-
-    }
-
-    /* ===============================
-       FORM
-    ================================ */
-    .event__form input,
-    .event__form textarea {
-      width: 100%;
-      padding: 0.65rem;
-      border-radius: 8px;
-      border: 1px solid #d1d5db;
-      margin-bottom: 0.75rem;
-    }
-  </style>
-  <div class="event__container">
-    {# ================= MAIN CONTENT ================= #}
-    <div>
-      <header class="event__header">
-        {{ content.field_image }}
-        <div class="event__meta">
-          {% if content.field_categorie %}
-          <div class="event__badge">
-            <i class="bi bi-calendar2-check"></i>{{ content.field_categorie }}
-          </div>
-          {% endif %}
-
-          {#{% if content.field_member[0] %}
-          <div class="event__badge">
-            <i class="bi bi-send"></i>{{ content.field_member }}
-          </div>
-          {% endif %}#}
-
-          {% if content.field_place_name %}
-          <div class="event__badge">
-            <i class="bi bi-geo-alt"></i>{{ content.field_place_name }}
-          </div>
-          {% endif %}
-        </div>
-
-        <div class="event__dates">
-          {% if content.field_start_date %}
-          <div>
-            {{ 'Start'|t }} : {{ content.field_start_date }}
-          </div>
-          {% endif %}
-          {% if content.field_end_date %}
-          <div>
-            {{ 'End'|t }} : {{ content.field_end_date }}
-          </div>
-          {% endif %}
-        </div>
-
-      </header>
-
-      <div class="event__content ">
-        <div class="event__card event__corps ">
-          <h3>{{ "About the event" | t}}</h3>
-          {{ content.body }}
-        </div>
-
-        <div class="event__card event__actions">
-          {{ content.like_and_dislike }}
-          {{ content.field_commentaires }}
-        </div>
+  <header class="gp-hero gp-hero--dark{{ gp.image ? ' has-image' }}"{% if gp.image %} style="--gp-hero-img: url('{{ gp.image }}')"{% endif %}>
+    <div class="gp-hero__main">
+      <p class="gp-hero__meta">
+        <span class="gp-badge gp-badge--accent">{{ gp.kicker }}</span>
+        {% if gp.status.relative %}<span class="gp-badge gp-badge--ghost">{{ gp.status.relative }}</span>{% endif %}
+      </p>
+      <h1 class="gp-hero__title">{{ label }}</h1>
+      {% if gp.lede %}<p class="gp-hero__text">{{ gp.lede }}</p>{% endif %}
+      <ul class="gp-hero__facts">
+        {% if gp.dates %}<li><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ gp.dates }}</li>{% endif %}
+        {% if gp.hours %}<li><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ gp.hours }}</li>{% endif %}
+        {% if gp.place or gp.address %}<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ gp.place }}{% if gp.place and gp.address %}, {% endif %}{{ gp.address }}</li>{% endif %}
+      </ul>
+      <div class="gp-hero__actions">
+        {% if gp.open and content.field_webform[0] %}
+          <a class="gp-btn gp-btn--accent" href="#gp-register"><i class="fa-solid fa-ticket" aria-hidden="true"></i> Je participe</a>
+        {% elseif gp.open and gp.external %}
+          <a class="gp-btn gp-btn--accent" href="{{ gp.external }}" target="_blank" rel="noopener"><i class="fa-solid fa-ticket" aria-hidden="true"></i> Je participe</a>
+        {% endif %}
+        {% if content.field_webform[0] %}
+          <span class="gp-btn gp-btn--glass"><i class="fa-solid fa-user-group" aria-hidden="true"></i> Inscrits ({{ gp.count }})</span>
+        {% endif %}
+        {% if gp.ics %}
+          <button type="button" class="gp-btn gp-btn--glass" data-gp-ics data-start="{{ gp.ics.start }}" data-end="{{ gp.ics.end }}" data-title="{{ gp.ics.title }}" data-place="{{ gp.ics.place }}" data-url="{{ gp.ics.url }}"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i> Ajouter à mon agenda</button>
+        {% endif %}
       </div>
     </div>
-
-    {# ================= SIDEBAR ================= #}
-    <aside class="event__sidebar">
-      {% if content.field_place_name[0] or content.field_address[0]%}
-      <div class="event__card">
-        <h3>{{ 'Event location' | t }}</h3>
-        <div class="event__place_name">
-          <i class="bi bi-geo-alt"></i>
-          <div>
-            {{ content.field_place_name }} {{ content.field_address }}
-          </div>
-        </div>
-
-        {% if content.field_start_date %}
-          <div class="event__date">
-            <i class="bi bi-calendar2-date"></i>{{ content.field_start_date }}
-          </div>
-        {% endif %}
+    {% if gp.day %}
+      <div class="gp-hero__aside" aria-hidden="true">
+        <span class="gp-ticket">
+          <span class="gp-ticket__weekday">{{ gp.weekday }}</span>
+          <b>{{ gp.day }}</b>
+          <span class="gp-ticket__month">{{ gp.month_year }}</span>
+          {% if gp.hours %}<span class="gp-ticket__hours"><i class="fa-regular fa-clock"></i> {{ gp.hours }}</span>{% endif %}
+        </span>
       </div>
-      {% endif %}    
-      
-      {% if content.field_member[0] %}
-      <div class="event__card event__member">
-        <h3>{{ 'Organizer' | t }}</h3>
-        <div class='event_address'>
-          {{ content.field_member }}
-        </div>
-      </div>
+    {% endif %}
+  </header>
+
+  <div class="gp-layout">
+    <div class="gp-main">
+      <section class="gp-box">
+        <header class="gp-box__head">
+          <span class="gp-box__ico"><i class="fa-solid fa-list" aria-hidden="true"></i></span>
+          <h2>{{ gp.about }}</h2>
+        </header>
+        <div class="gp-prose">{{ content.body }}</div>
+      </section>
+
+      <section class="gp-box gp-comments">
+        <header class="gp-box__head">
+          <span class="gp-box__ico"><i class="fa-regular fa-comments" aria-hidden="true"></i></span>
+          <h2>Commentaires ({{ gp.comments }})</h2>
+          <span class="gp-box__tools">{{ content.like_and_dislike }}</span>
+        </header>
+        {{ content.field_commentaires }}
+      </section>
+    </div>
+
+    <aside class="gp-side gp-side--flow">
+      <section class="gp-box">
+        <header class="gp-box__head">
+          <span class="gp-box__ico"><i class="fa-regular fa-rectangle-list" aria-hidden="true"></i></span>
+          <h2>Infos pratiques</h2>
+        </header>
+        <dl class="gp-facts">
+          {% if gp.dates %}<div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i></dt><dd><small>Date</small>{{ gp.dates }}</dd></div>{% endif %}
+          {% if gp.hours %}<div><dt><i class="fa-regular fa-clock" aria-hidden="true"></i></dt><dd><small>Horaires</small>{{ gp.hours }}</dd></div>{% endif %}
+          {% if gp.place or gp.address %}<div><dt><i class="fa-solid fa-location-dot" aria-hidden="true"></i></dt><dd><small>Lieu</small>{{ gp.place }}{% if gp.address %}<em>{{ gp.address }}</em>{% endif %}</dd></div>{% endif %}
+          {% if gp.organizers %}
+            <div><dt><i class="fa-regular fa-building" aria-hidden="true"></i></dt><dd><small>Organisateur</small><span>{% for o in gp.organizers %}<a href="{{ o.url }}">{{ o.title }}</a>{{ not loop.last ? ', ' }}{% endfor %}</span></dd></div>
+          {% endif %}
+          {% if gp.deadline %}<div><dt><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></dt><dd><small>Date limite d'inscription</small>{{ gp.deadline }}{% if gp.deadline_passed %}<em>Inscriptions closes</em>{% endif %}</dd></div>{% endif %}
+          {% for x in gp.extra %}<div><dt><i class="{{ x.icon }}" aria-hidden="true"></i></dt><dd><small>{{ x.label }}</small>{{ x.value }}</dd></div>{% endfor %}
+          {% if content.field_webform[0] %}<div><dt><i class="fa-solid fa-user-group" aria-hidden="true"></i></dt><dd><small>Participants</small>{{ gp.count }} inscrit{{ gp.count > 1 ? 's' }}</dd></div>{% endif %}
+        </dl>
+      </section>
+
+      {% if content.field_webform[0] and gp.open %}
+        <section class="gp-box gp-register" id="gp-register">
+          <header class="gp-register__head">
+            <h2>Êtes-vous intéressé ?</h2>
+            <p>Réservez votre place en quelques secondes.</p>
+          </header>
+          <div class="gp-register__form">{{ content.field_webform }}</div>
+        </section>
+      {% elseif gp.external and gp.open %}
+        <section class="gp-box gp-register">
+          <header class="gp-register__head">
+            <h2>Êtes-vous intéressé ?</h2>
+            <p>L'inscription se fait sur le site de l'organisateur.</p>
+          </header>
+          <div class="gp-register__form"><a class="gp-btn gp-btn--dark gp-btn--block" href="{{ gp.external }}" target="_blank" rel="noopener">S'inscrire <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+        </section>
       {% endif %}
 
-      {% if content.field_deadline[0] or content.field_registration_link[0] %}
-      <div class="event__card event__inscriptions">
-        <h3>{{ 'Registration deadline'|t }}</h3>
-        {% if content.field_deadline %}
-        <div class="event__deadline">
-          {{ content.field_deadline }}
-        </div>
-        {% endif %}
-
-        {% if content.field_registration_link %}
-        <div class="event__link">
-          {{ content.field_registration_link }}
-        </div>
-        {% endif %}
-      </div>
+      {% if gp.others %}
+        <section class="gp-box">
+          <header class="gp-box__head">
+            <span class="gp-box__ico"><i class="fa-regular fa-calendar" aria-hidden="true"></i></span>
+            <h2>{{ gp.others_label }}</h2>
+          </header>
+          <ul class="gp-mini">
+            {% for o in gp.others %}
+              <li><a href="{{ o.url }}"><span class="gp-date gp-date--sm"><b>{{ o.day }}</b>{{ o.month }}</span><span><span class="gp-mini__title">{{ o.title }}</span>{% if o.tag %}<small>{{ o.tag }}</small>{% endif %}</span></a></li>
+            {% endfor %}
+          </ul>
+          <a class="gp-more" href="{{ gp.list_url }}">{{ gp.others_more }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </section>
       {% endif %}
-
-      {% if content.field_webform[0] %}
-      <div class="event__card event__form">
-        <h3>{{ "Register for this event" | t }}</h3>
-        {{ content.field_webform }}
-      </div>
-      {% endif %}
-
     </aside>
   </div>
-
-  </article>
+</article>

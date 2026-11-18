@@ -1,0 +1,33 @@
+pages:
+  version: 2.5
+  css:
+    theme:
+      css/pages.css: {}
+  js:
+    js/pages.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - goticom_home/home
+
+messages:
+  version: 2.8
+  css:
+    theme:
+      css/messages.css: {}
+  js:
+    js/messages.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+chrome:
+  version: 1.5
+  css:
+    theme:
+      css/chrome.css: {}
+  js:
+    js/chrome.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

@@ -49,8 +49,10 @@
             const thread = el.closest('.private-message-thread.private-message-thread-inbox');
             if (!thread) return;
 
+            // Aperçu : champ « message » (éditeur) ou ancien champ « field_message ».
             const messageContainer = thread.querySelector(
-              '.contextual-region .field.field--name-field-message .field__item'
+              '.contextual-region .field.field--name-field-message .field__item, ' +
+              '.contextual-region .field.field--name-message'
             );
             if (!messageContainer) return;
 
@@ -92,10 +94,9 @@
         /* ==========================
          * TYPING DETECTION
          * ========================== */
-        const chatInput = document.querySelector(
-          '.private-message-form.gin--has-sticky-form-actions ' +
-          '.form-textarea.form-element--type-textarea.form-element--api-textarea'
-        );
+        // Tout le formulaire : la saisie peut venir du textarea ou de l'éditeur
+        // CKEditor (zone éditable), dont les événements « input » remontent.
+        const chatInput = document.querySelector('.private-message-form.gin--has-sticky-form-actions');
 
         let typingTimeout = null;
         let typingState = 0;
@@ -119,7 +120,7 @@
             }, 500);
           });
 
-          chatInput.addEventListener('blur', () => {
+          chatInput.addEventListener('focusout', () => {
             sendTyping(0);
           });
         }

@@ -1,0 +1,164 @@
+/**
+ * Éléments communs à tout l'intranet (personnes connectées) :
+ * - icônes « Messages » et « Notifications » de l'en-tête (bureau et mobile) ;
+ * - bouton « J'aime » des pages de détail.
+ * Charte GOTICOM : marine #0c0d25, bleu #395f8c.
+ */
+
+/* ---------- Icônes de l'en-tête (messages, notifications) ----------
+   Deux boutons ronds identiques : contour fin, icône au trait marine,
+   pastille rouge entièrement visible dans le coin. */
+.block-private-message-notification-block,
+.block-notification-system { display: inline-flex; align-items: center; }
+.block-private-message-notification-block .private-message-notification-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+}
+.block-private-message-notification-block .private-message-notification-icon { display: contents; }
+.block-private-message-notification-block a.private-message-page,
+.block-notification-system .p-relative-notif {
+  position: relative;
+  display: inline-grid !important;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #e6e9ef;
+  border-radius: 50%;
+  background: #fff;
+  color: #0c0d25 !important;
+  font-size: 18px;
+  line-height: 1;
+  text-decoration: none !important;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(12, 13, 37, .05);
+  transition: background .15s, color .15s, border-color .15s, box-shadow .15s;
+}
+.block-private-message-notification-block a.private-message-page:hover,
+.block-notification-system .p-relative-notif:hover,
+.block-notification-system .gp-is-open .p-relative-notif {
+  border-color: #c9d6e6;
+  background: #eef3f9;
+  color: #395f8c !important;
+}
+.block-notification-system .gp-is-open .p-relative-notif { box-shadow: 0 0 0 3px rgba(57, 95, 140, .15); }
+.block-private-message-notification-block a.private-message-page:focus-visible,
+.block-notification-system .p-relative-notif:focus-visible { outline: 2px solid #395f8c; outline-offset: 2px; }
+.block-private-message-notification-block a.private-message-page i,
+.block-notification-system .p-relative-notif i { color: inherit !important; font-size: inherit !important; line-height: 1; }
+.block-notification-system .notification-dropdown { display: inline-flex; }
+
+/* Pastilles : coin supérieur droit, à l'intérieur de la barre. */
+.block-notification-system .notification-counter,
+.block-private-message-notification-block .private-message-page-link {
+  position: absolute !important;
+  top: -3px !important;
+  right: -3px !important;
+  left: auto !important;
+  z-index: 2;
+  display: grid !important;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin: 0 !important;
+  padding: 0 5px !important;
+  border: 2px solid #fff !important;
+  border-radius: 999px !important;
+  background: #db2b33 !important;
+  color: #fff !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  box-shadow: 0 1px 3px rgba(219, 43, 51, .35);
+}
+.block-notification-system .notification-counter { pointer-events: none; }
+.block-notification-system .notification-counter.is-hidden,
+.block-notification-system .notification-counter.gp-count-zero,
+.block-private-message-notification-block .private-message-page-link.gp-count-zero { display: none !important; }
+
+/* Groupe compact à droite (bureau et mobile). */
+#toolbar-administration-secondary .block-private-message-notification-block { margin: 0 4px 0 0 !important; }
+#toolbar-administration-secondary .block-notification-system { margin: 0 14px 0 4px !important; color: inherit; }
+.admin-toolbar-control-bar__content { display: flex; align-items: center; gap: 8px; }
+.admin-toolbar-control-bar__content .block-private-message-notification-block { margin: 0 0 0 auto !important; }
+.admin-toolbar-control-bar__content .block-notification-system.gp-notif--mobile { margin: 0 4px 0 0 !important; }
+
+/* Menu des notifications : s'ouvre au clic / toucher (classe gp-is-open). */
+.block-notification-system .notification-dropdown__trigger.gp-is-open .notification-dropdown__content {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.block-notification-system .notification-dropdown__content {
+  top: calc(100% + 10px) !important;
+  width: min(380px, calc(100vw - 24px)) !important;
+  max-height: min(70vh, 520px);
+  border: 1px solid #e6e9ef;
+  border-radius: 16px !important;
+  box-shadow: 0 18px 40px rgba(12, 13, 37, .16) !important;
+}
+.admin-toolbar-control-bar__content .gp-notif--mobile .notification-dropdown__content {
+  position: fixed !important;
+  top: 58px !important;
+  right: 12px !important;
+  left: 12px !important;
+  width: auto !important;
+}
+
+/* Focus : anneau bleu au clavier seulement (pas le cadre vert de Gin au toucher). */
+.block-notification-system .p-relative-notif:focus:not(:focus-visible),
+.block-private-message-notification-block a.private-message-page:focus:not(:focus-visible) { outline: none !important; }
+
+/* ---------- Bouton « J'aime » ---------- */
+.vote-widget--like-and-dislike .vote-like {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0;
+  height: 38px;
+  border: 1px solid #e6e9ef;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f2433;
+  overflow: hidden;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.vote-widget--like-and-dislike .vote-like:hover { border-color: #395f8c; box-shadow: 0 4px 12px rgba(57, 95, 140, .12); }
+.vote-widget--like-and-dislike .vote-like:focus-within,
+.vote-widget--like-and-dislike .vote-like:focus-visible { outline: 2px solid #395f8c; outline-offset: 2px; }
+.vote-widget--like-and-dislike .vote-like a {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 10px 0 14px;
+  color: inherit !important;
+  font-size: 13px !important;
+  font-weight: 600;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+.vote-widget--like-and-dislike .vote-like a::after { content: "J’aime"; }
+.vote-widget--like-and-dislike .vote-like a i { color: #395f8c !important; font-size: 16px; transform: none !important; }
+.vote-widget--like-and-dislike .vote-like .count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 100%;
+  padding: 0 12px 0 10px;
+  border-left: 1px solid #e6e9ef;
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 700;
+}
+/* Déjà aimé : pastille bleue pleine. */
+.vote-widget--like-and-dislike .vote-like:has(a.voted) { border-color: #395f8c; background: #395f8c; color: #fff; }
+.vote-widget--like-and-dislike .vote-like:has(a.voted) a i { color: #fff !important; }
+.vote-widget--like-and-dislike .vote-like:has(a.voted) .count { border-left-color: rgba(255, 255, 255, .3); color: #fff; }
+.vote-widget--like-and-dislike .vote-like a.voted::after { content: "Aimé"; }
+.vote-widget--like-and-dislike .vote-like a.disable-status { cursor: default; opacity: .6; }
+/* Barre mobile : burger à gauche, les deux icônes groupées à droite. */
+.admin-toolbar-control-bar .admin-toolbar-control-bar__content { justify-content: flex-start !important; gap: 8px !important; }
+.admin-toolbar-control-bar .admin-toolbar-control-bar__content > .block-private-message-notification-block { margin-left: auto !important; margin-right: 0 !important; }
+.admin-toolbar-control-bar .admin-toolbar-control-bar__content > .block-notification-system { margin-left: 0 !important; margin-right: 6px !important; }

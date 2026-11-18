@@ -1,0 +1,1375 @@
+<?php
+
+/**
+ * @file
+ * Listes et pages de détail inspirées de la maquette (dossier « maquette/ »).
+ *
+ * Tout passe par le code : les vues gardent leur sélection (filtres de base,
+ * tri, pagination) ; on remplace seulement le rendu des lignes et on ajoute
+ * des filtres facultatifs lus dans l'URL (?q=, ?tag=, ?period=, ?sort=).
+ */
+
+use Drupal\Core\Database\Database;
+use Drupal\Core\Url;
+use Drupal\image\Entity\ImageStyle;
+use Drupal\node\NodeInterface;
+use Drupal\views\ViewExecutable;
+
+/**
+ * Pages de liste prises en charge : « vue:affichage » => réglages.
+ */
+function goticom_pages_lists(): array {
+  return [
+    'article:page_1' => [
+      'key' => 'articles',
+      'title' => 'Actualités',
+      'lead' => 'Retrouvez ici toutes les actualités et informations de l’intranet.',
+      'icon' => 'fa-regular fa-newspaper',
+      'tone' => 'green',
+      'search' => 'Rechercher un article…',
+      'tag_field' => 'field_etiquettes',
+      'tag_vocabulary' => 'tags',
+      'tag_label' => 'Tous les tags',
+    ],
+    'evenements:page_1' => [
+      'key' => 'events',
+      'title' => 'Événements',
+      'lead' => 'Découvrez les prochains événements et la vie du réseau.',
+      'icon' => 'fa-regular fa-calendar',
+      'tone' => 'sky',
+      'search' => 'Rechercher un événement…',
+      'tag_field' => 'field_categorie',
+      'tag_vocabulary' => 'type_d_evenement',
+      'tag_label' => 'Tous les types',
+      'periods' => 'schedule',
+      'date_fields' => ['field_start_date', 'field_end_date'],
+    ],
+    'membres:page_1' => [
+      'key' => 'members',
+      'layout' => 'logos',
+      'title' => 'Entreprises membres',
+      'lead' => 'Retrouvez les entreprises membres du réseau par nom ou par secteur.',
+      'icon' => 'fa-regular fa-building',
+      'tone' => 'blue',
+      'search' => 'Rechercher une entreprise…',
+      'tag_field' => 'field_categorie_membre',
+      'tag_vocabulary' => 'categorie_membre',
+      'tag_label' => 'Tous les secteurs',
+      'periods' => 'none',
+      'alphabet' => 'member',
+      'count_label' => ['entreprise membre', 'entreprises membres'],
+      'sorts' => [
+        '' => ['label' => 'Nom (A → Z)'],
+        'za' => ['label' => 'Nom (Z → A)', 'field' => 'title', 'direction' => 'DESC'],
+        'recent' => ['label' => 'Adhésion la plus récente', 'field' => 'created', 'direction' => 'DESC'],
+      ],
+    ],
+    'formations:page_1' => [
+      'key' => 'formations',
+      'title' => 'Formations',
+      'lead' => 'Le programme de formations proposé aux membres du réseau.',
+      'icon' => 'fa-solid fa-graduation-cap',
+      'tone' => 'sky',
+      'search' => 'Rechercher une formation…',
+      'periods' => 'schedule',
+      'date_fields' => ['field_start_date', 'field_end_date'],
+    ],
+    'sondage:page_1' => [
+      'key' => 'polls',
+      'title' => 'Sondages',
+      'lead' => 'Donnez votre avis : chaque réponse aide le réseau à mieux s’organiser.',
+      'icon' => 'fa-solid fa-square-poll-vertical',
+      'tone' => 'teal',
+      'search' => 'Rechercher un sondage…',
+      // Statut lu sur le formulaire Webform (pas de filtre par dates du contenu) :
+      // onglets Ouverts / À venir / Clôturés et filtre « Mes réponses ».
+      'periods' => 'none',
+      'poll_filters' => TRUE,
+    ],
+    'apple_d_offre:page_1' => [
+      'key' => 'ao',
+      'title' => 'Appels d’offres',
+      'lead' => 'Consultez les opportunités d’appels d’offres et faites part de votre intérêt.',
+      'icon' => 'fa-regular fa-file-lines',
+      'tone' => 'amber',
+      'search' => 'Rechercher un appel d’offres…',
+      'tag_field' => 'field_categorie',
+      'tag_label' => 'Toutes les catégories',
+      'periods' => 'deadline',
+      'date_fields' => ['field_start_date', 'field_end_date'],
+      'count_label' => ['appel d’offres trouvé', 'appels d’offres trouvés'],
+    ],
+    'representants:page_1' => [
+      'key' => 'people',
+      'layout' => 'people',
+      'base' => 'users_field_data',
+      'title' => 'Représentants',
+      'lead' => 'Les représentants des entreprises membres du réseau.',
+      'icon' => 'fa-solid fa-user-group',
+      'tone' => 'blue',
+      'search' => 'Rechercher un représentant…',
+      'periods' => 'none',
+      'count_label' => ['représentant', 'représentants'],
+      'sorts' => [
+        '' => ['label' => 'Nom (A → Z)'],
+        'za' => ['label' => 'Nom (Z → A)'],
+        'recent' => ['label' => 'Inscription la plus récente', 'field' => 'created', 'direction' => 'DESC'],
+      ],
+    ],
+  ];
+}
+
+/**
+ * Réglages de la liste affichée par une vue, ou NULL.
+ */
+function goticom_pages_list_for(ViewExecutable $view): ?array {
+  return goticom_pages_lists()[$view->id() . ':' . $view->current_display] ?? NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function goticom_pages_theme(): array {
+  return [
+    'goticom_pages_list' => [
+      'variables' => ['config' => [], 'items' => [], 'filters' => [], 'total' => 0],
+      'template' => 'goticom-pages-list',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_html().
+ *
+ * Classe « gp-page » sur les pages refaites : masque le titre Gin (le
+ * gabarit affiche son propre en-tête).
+ */
+function goticom_pages_preprocess_html(array &$variables): void {
+  $route = \Drupal::routeMatch();
+  $node = $route->getParameter('node');
+  $is_detail = $route->getRouteName() === 'entity.node.canonical' && $node instanceof NodeInterface
+    && in_array($node->bundle(), goticom_pages_detail_bundles(), TRUE);
+  $is_detail = $is_detail || $route->getRouteName() === 'entity.user.canonical';
+  $is_list = FALSE;
+  if ($view_id = $route->getParameter('view_id')) {
+    $is_list = isset(goticom_pages_lists()[$view_id . ':' . $route->getParameter('display_id')]);
+  }
+  if (goticom_pages_is_pm_route()) {
+    // Messagerie : habillage seulement (aucun gabarit ni comportement modifié).
+    $variables['attributes']['class'][] = 'gp-pm';
+    $route_name = \Drupal::routeMatch()->getRouteName();
+    if ($route_name === 'private_message.private_message_create') {
+      $variables['attributes']['class'][] = 'gp-pm--create';
+    }
+    elseif ($route_name === 'private_message.private_message_page') {
+      $variables['attributes']['class'][] = 'gp-pm--inbox';
+    }
+  }
+  if ($is_detail || $is_list) {
+    $variables['attributes']['class'][] = 'gp-page';
+    $variables['attributes']['class'][] = $is_detail ? 'gp-page--detail' : 'gp-page--list';
+  }
+}
+
+/**
+ * Types de contenu dont la page de détail est refaite.
+ */
+function goticom_pages_detail_bundles(): array {
+  return ['article', 'event', 'member', 'formation', 'webform', 'appel_d_offre'];
+}
+
+/**
+ * Implements hook_views_query_alter().
+ *
+ * Filtres facultatifs des listes : recherche dans le titre, étiquette,
+ * période de publication et ordre (récent / ancien / A→Z).
+ */
+function goticom_pages_views_query_alter(ViewExecutable $view, $query): void {
+  $config = goticom_pages_list_for($view);
+  if (!$config) {
+    return;
+  }
+  $request = \Drupal::request();
+  $db = Database::getConnection();
+  $base = $config['base'] ?? 'node_field_data';
+  if ($base === 'users_field_data') {
+    goticom_pages_users_query_alter($query, $config);
+    return;
+  }
+
+  $q = trim((string) $request->query->get('q', ''));
+  if (mb_strlen($q) >= 2) {
+    $query->addWhere(0, $base . '.title', '%' . $db->escapeLike(mb_substr($q, 0, 100)) . '%', 'LIKE');
+  }
+  if (!empty($config['poll_filters'])) {
+    $ids = goticom_pages_poll_ids((string) $request->query->get('status', ''), (string) $request->query->get('mine', ''));
+    if ($ids !== NULL) {
+      $query->addWhere(0, $base . '.nid', $ids ?: [0], 'IN');
+    }
+  }
+  $tag = (int) $request->query->get('tag', 0);
+  if ($tag > 0 && !empty($config['tag_field'])) {
+    $table = 'node__' . $config['tag_field'];
+    $query->addWhereExpression(0, "$base.nid IN (SELECT entity_id FROM {" . $table . "} WHERE " . $config['tag_field'] . "_target_id = :gp_tag)", [':gp_tag' => $tag]);
+  }
+  $period = (string) $request->query->get('period', '');
+  $now = \Drupal::time()->getRequestTime();
+  if (in_array($config['periods'] ?? '', ['schedule', 'deadline'], TRUE) && !empty($config['date_fields'])) {
+    // Périodes d'agenda : sur les dates de début / fin (stockées en UTC).
+    [$start, $end] = $config['date_fields'];
+    $utc = gmdate('Y-m-d\TH:i:s', $now);
+    $start_sql = "(SELECT {$start}_value FROM {node__{$start}} gs WHERE gs.entity_id = $base.nid LIMIT 1)";
+    $end_sql = "COALESCE((SELECT {$end}_value FROM {node__{$end}} ge WHERE ge.entity_id = $base.nid LIMIT 1), $start_sql)";
+    if (($config['periods'] ?? '') === 'deadline') {
+      $soon = gmdate('Y-m-d\TH:i:s', $now + 7 * 86400);
+      if ($period === 'open') {
+        $query->addWhereExpression(0, "$end_sql >= :gp_now", [':gp_now' => $utc]);
+      }
+      elseif ($period === 'soon') {
+        $query->addWhereExpression(0, "$end_sql >= :gp_now1 AND $end_sql <= :gp_soon", [':gp_now1' => $utc, ':gp_soon' => $soon]);
+      }
+      elseif ($period === 'closed') {
+        $query->addWhereExpression(0, "$end_sql < :gp_now", [':gp_now' => $utc]);
+      }
+    }
+    elseif ($period === 'upcoming') {
+      $query->addWhereExpression(0, "$start_sql > :gp_now", [':gp_now' => $utc]);
+    }
+    elseif ($period === 'current') {
+      $query->addWhereExpression(0, "$start_sql <= :gp_now1 AND $end_sql >= :gp_now2", [':gp_now1' => $utc, ':gp_now2' => $utc]);
+    }
+    elseif ($period === 'past') {
+      $query->addWhereExpression(0, "$end_sql < :gp_now", [':gp_now' => $utc]);
+    }
+  }
+  else {
+    $periods = goticom_pages_periods();
+    if (isset($periods[$period]['days'])) {
+      $query->addWhere(0, $base . '.created', $now - $periods[$period]['days'] * 86400, '>=');
+    }
+  }
+  $letter = mb_strtoupper(mb_substr((string) $request->query->get('letter', ''), 0, 1));
+  if (!empty($config['alphabet']) && preg_match('/^[A-Z]$/', $letter)) {
+    $query->addWhere(0, $base . '.title', $db->escapeLike($letter) . '%', 'LIKE');
+  }
+  elseif (!empty($config['alphabet']) && $letter === '#') {
+    $query->addWhereExpression(0, "$base.title NOT REGEXP '^[A-Za-z]'");
+  }
+  $sort = (string) $request->query->get('sort', '');
+  if (!empty($config['sorts'])) {
+    $choice = $config['sorts'][$sort] ?? NULL;
+    if ($choice && !empty($choice['field'])) {
+      $query->orderby = [['field' => $base . '.' . $choice['field'], 'direction' => $choice['direction']]];
+    }
+    return;
+  }
+  if (in_array($sort, ['old', 'az', 'date'], TRUE)) {
+    $query->orderby = [];
+    if ($sort === 'date' && !empty($config['date_fields'])) {
+      $start = $config['date_fields'][0];
+      $query->addField(NULL, "(SELECT {$start}_value FROM {node__{$start}} gs2 WHERE gs2.entity_id = $base.nid LIMIT 1)", 'gp_start');
+      $query->orderby[] = ['field' => 'gp_start', 'direction' => 'ASC'];
+    }
+    else {
+      $query->orderby[] = $sort === 'az'
+        ? ['field' => $base . '.title', 'direction' => 'ASC']
+        : ['field' => $base . '.created', 'direction' => 'ASC'];
+    }
+  }
+}
+
+/**
+ * Périodes proposées dans les filtres.
+ */
+function goticom_pages_periods(): array {
+  return [
+    '' => ['label' => 'Toutes les dates'],
+    'week' => ['label' => '7 derniers jours', 'days' => 7],
+    'month' => ['label' => '30 derniers jours', 'days' => 30],
+    'quarter' => ['label' => '3 derniers mois', 'days' => 91],
+    'year' => ['label' => '12 derniers mois', 'days' => 365],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for views_view.
+ */
+function goticom_pages_preprocess_views_view(array &$variables): void {
+  $view = $variables['view'];
+  $config = goticom_pages_list_for($view);
+  if (!$config) {
+    return;
+  }
+  $nodes = [];
+  foreach ($view->result as $row) {
+    if (!empty($row->_entity)) {
+      $nodes[] = $row->_entity;
+    }
+  }
+  $builder = 'goticom_pages_items_' . $config['key'];
+  $items = function_exists($builder) ? $builder($nodes) : [];
+
+  $variables['rows'] = [
+    '#theme' => 'goticom_pages_list',
+    '#config' => $config,
+    '#items' => $items,
+    '#filters' => goticom_pages_filters($config),
+    '#total' => (int) ($view->total_rows ?? count($items)),
+    '#attached' => ['library' => ['goticom_pages/pages']],
+    '#cache' => [
+      // Sondages : « Mes réponses » et « Vous avez répondu » dépendent du compte.
+      'contexts' => !empty($config['poll_filters']) ? ['url.query_args', 'user'] : ['url.query_args'],
+      'tags' => ['node_list', 'taxonomy_term_list', 'vote_list', 'webform_submission_list'],
+    ],
+  ];
+  $variables['empty'] = [];
+  $variables['header'] = [];
+  // Filtre exposé de la vue (titre) : remplacé par la barre de filtres.
+  $variables['exposed'] = [];
+  $variables['attachment_before'] = [];
+}
+
+/**
+ * Valeurs et options des filtres affichés au-dessus de la liste.
+ */
+function goticom_pages_filters(array $config): array {
+  $request = \Drupal::request();
+  $tags = [];
+  if (empty($config['tag_vocabulary']) && !empty($config['tag_field'])) {
+    foreach (\Drupal::service('entity_field.manager')->getFieldStorageDefinitions('node') as $name => $definition) {
+      if ($name === $config['tag_field']) {
+        foreach (\Drupal::entityTypeManager()->getStorage('field_config')->loadByProperties(['field_name' => $name, 'entity_type' => 'node']) as $field) {
+          $bundles = $field->getSetting('handler_settings')['target_bundles'] ?? [];
+          if ($bundles && in_array($field->getTargetBundle(), ['appel_d_offre'], TRUE)) {
+            $config['tag_vocabulary'] = reset($bundles);
+          }
+        }
+      }
+    }
+  }
+  if (!empty($config['tag_vocabulary'])) {
+    $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadTree($config['tag_vocabulary'], 0, NULL, FALSE);
+    foreach ($terms as $term) {
+      $tags[$term->tid] = $term->name;
+    }
+  }
+  $periods = [];
+  if (($config['periods'] ?? '') === 'none') {
+    $periods = [];
+  }
+  elseif (($config['periods'] ?? '') === 'deadline') {
+    $periods = ['' => 'Tous les statuts', 'open' => 'Ouverts', 'soon' => 'Clôture sous 7 jours', 'closed' => 'Clôturés'];
+  }
+  elseif (($config['periods'] ?? '') === 'schedule') {
+    $periods = $config['period_labels'] ?? ['' => 'Toutes les périodes', 'upcoming' => 'À venir', 'current' => 'En cours', 'past' => 'Terminés'];
+  }
+  else {
+    foreach (goticom_pages_periods() as $key => $period) {
+      $periods[$key] = $period['label'];
+    }
+  }
+  $sorts = ['' => 'Plus récent', 'old' => 'Plus ancien', 'az' => 'Titre A → Z'];
+  if (!empty($config['date_fields'])) {
+    $sorts = ['' => 'Plus récent', 'date' => ($config['periods'] ?? '') === 'deadline' ? 'Date d’ouverture' : 'Date de début', 'old' => 'Plus ancien', 'az' => 'Titre A → Z'];
+  }
+  if (!empty($config['sorts'])) {
+    $sorts = array_map(fn($s) => $s['label'], $config['sorts']);
+  }
+  $values = [
+    'q' => mb_substr(trim((string) $request->query->get('q', '')), 0, 100),
+    'tag' => (int) $request->query->get('tag', 0),
+    'period' => (string) $request->query->get('period', ''),
+    'sort' => (string) $request->query->get('sort', ''),
+    'letter' => mb_strtoupper(mb_substr((string) $request->query->get('letter', ''), 0, 1)),
+  ];
+  // Alphabet : lettres présentes dans les titres publiés du type concerné.
+  $alphabet = [];
+  if (!empty($config['alphabet'])) {
+    $q = \Drupal::database()->select('node_field_data', 'n');
+    $q->addExpression('UPPER(LEFT(n.title, 1))', 'l');
+    $q->condition('n.type', $config['alphabet'])->condition('n.status', 1);
+    $present = array_flip($q->distinct()->execute()->fetchCol());
+    $params = $request->query->all();
+    unset($params['page']);
+    foreach (array_merge([''], range('A', 'Z')) as $l) {
+      $link_params = $params;
+      unset($link_params['letter']);
+      if ($l !== '') {
+        $link_params['letter'] = $l;
+      }
+      $alphabet[] = [
+        'label' => $l === '' ? 'Tout' : $l,
+        'url' => Url::fromRoute('<current>', [], ['query' => $link_params])->toString(),
+        'active' => $values['letter'] === $l,
+        'enabled' => $l === '' || isset($present[$l]),
+      ];
+    }
+  }
+  $tabs = [];
+  $mine = [];
+  if (!empty($config['poll_filters'])) {
+    $values['status'] = (string) $request->query->get('status', '');
+    $values['mine'] = (string) $request->query->get('mine', '');
+    $params = $request->query->all();
+    unset($params['page'], $params['status']);
+    foreach (['' => 'Tous', 'open' => 'Ouverts', 'upcoming' => 'À venir', 'closed' => 'Clôturés'] as $key => $label) {
+      $link = $params + ($key !== '' ? ['status' => $key] : []);
+      $tabs[] = [
+        'label' => $label,
+        'count' => count(goticom_pages_poll_ids($key, $values['mine']) ?? goticom_pages_poll_ids('all', $values['mine'])),
+        'url' => Url::fromRoute('<current>', [], ['query' => $link])->toString(),
+        'active' => $values['status'] === $key,
+        'key' => $key ?: 'all',
+      ];
+    }
+    if (\Drupal::currentUser()->isAuthenticated()) {
+      $mine = ['' => 'Toutes mes réponses', 'todo' => 'À répondre', 'done' => 'Déjà répondu'];
+    }
+  }
+  return [
+    'action' => Url::fromRoute('<current>')->toString(),
+    'values' => $values,
+    'tabs' => $tabs,
+    'mine' => $mine,
+    'alphabet' => $alphabet,
+    'active' => $values['q'] !== '' || $values['tag'] || $values['period'] !== '' || $values['sort'] !== '' || $values['letter'] !== '' || !empty($values['mine']),
+    'tags' => $tags,
+    'periods' => $periods,
+    'sorts' => $sorts,
+  ];
+}
+
+/**
+ * URL d'une image dans un style (ou l'originale).
+ */
+function goticom_pages_image(NodeInterface $node, string $field = 'field_image', string $style = 'large'): ?string {
+  if (!$node->hasField($field) || $node->get($field)->isEmpty() || !$node->get($field)->entity) {
+    return NULL;
+  }
+  $uri = $node->get($field)->entity->getFileUri();
+  // Fichier absent (copie de base sans les fichiers) : vignette par défaut.
+  if (!file_exists($uri)) {
+    return NULL;
+  }
+  $image_style = ImageStyle::load($style);
+  $generator = \Drupal::service('file_url_generator');
+  return $generator->transformRelative($image_style ? $image_style->buildUrl($uri) : $generator->generateAbsoluteString($uri));
+}
+
+/**
+ * Cartes « Actualités ».
+ */
+function goticom_pages_items_articles(array $nodes): array {
+  $items = [];
+  foreach ($nodes as $node) {
+    $created = (int) $node->getCreatedTime();
+    $tag = $node->get('field_etiquettes')->entity;
+    $items[] = [
+      'title' => $node->label(),
+      'url' => $node->toUrl()->toString(),
+      'image' => goticom_pages_image($node),
+      'day' => goticom_home_format($created, 'd'),
+      'month' => goticom_home_month($created),
+      'date' => goticom_home_date($created),
+      'tag' => $tag ? $tag->label() : NULL,
+      'summary' => (string) $node->get('field_resume')->value,
+      'meta' => [
+        ['icon' => 'fa-regular fa-calendar', 'text' => goticom_home_date($created)],
+        ['icon' => 'fa-regular fa-thumbs-up', 'text' => goticom_home_likes((int) $node->id())],
+        ['icon' => 'fa-regular fa-comment', 'text' => (int) ($node->get('field_commentaires')->comment_count ?? 0)],
+      ],
+    ];
+  }
+  return $items;
+}
+
+/**
+ * Statut d'un événement selon ses dates : à venir, en cours, terminé.
+ */
+function goticom_pages_schedule(?int $start, ?int $end): array {
+  $now = \Drupal::time()->getRequestTime();
+  $end = $end ?: $start;
+  if (!$start) {
+    return ['key' => 'none', 'label' => 'Date à préciser', 'relative' => NULL];
+  }
+  if ($end < $now) {
+    return ['key' => 'past', 'label' => 'Terminé', 'relative' => 'Terminé'];
+  }
+  if ($start <= $now) {
+    return ['key' => 'current', 'label' => 'En cours', 'relative' => 'En cours'];
+  }
+  $days = (int) ceil(($start - $now) / 86400);
+  $relative = $days <= 1 ? 'Demain' : 'Dans ' . $days . ' jours';
+  if (goticom_home_format($start, 'Ymd') === goticom_home_format($now, 'Ymd')) {
+    $relative = 'Aujourd’hui';
+  }
+  return ['key' => 'upcoming', 'label' => 'À venir', 'relative' => $relative];
+}
+
+/**
+ * « 1 mars 2026 → 28 mars 2026 » ou « 16 janv. 2026 · 09:00 – 16:00 ».
+ */
+function goticom_pages_range(?int $start, ?int $end): string {
+  if (!$start) {
+    return '';
+  }
+  if (!$end || goticom_home_format($start, 'Ymd') === goticom_home_format($end, 'Ymd')) {
+    $text = goticom_home_date($start);
+    $hours = goticom_home_format($start, 'H:i');
+    if ($hours !== '00:00') {
+      $text .= ' · ' . $hours . ($end ? ' – ' . goticom_home_format($end, 'H:i') : '');
+    }
+    return $text;
+  }
+  return goticom_home_date($start) . ' → ' . goticom_home_date($end);
+}
+
+/**
+ * Cartes « Événements ».
+ */
+function goticom_pages_items_events(array $nodes): array {
+  $items = [];
+  foreach ($nodes as $node) {
+    $start = goticom_home_ts($node, 'field_start_date');
+    $end = goticom_home_ts($node, 'field_end_date');
+    $category = $node->get('field_categorie')->entity;
+    $status = goticom_pages_schedule($start, $end);
+    $ref = $start ?: (int) $node->getCreatedTime();
+    $items[] = [
+      'title' => $node->label(),
+      'url' => $node->toUrl()->toString(),
+      'image' => goticom_pages_image($node),
+      'day' => goticom_home_format($ref, 'd'),
+      'month' => goticom_home_month($ref),
+      'badge' => $category ? $category->label() : NULL,
+      'when' => goticom_pages_range($start, $end),
+      'status' => $status,
+      'summary' => (string) $node->get('field_resume')->value,
+      'place' => (string) $node->get('field_place_name')->value,
+      'address' => (string) $node->get('field_address')->value,
+      'cta' => 'Voir plus',
+    ];
+  }
+  return $items;
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for node.
+ *
+ * Variables « gp » des pages de détail.
+ */
+function goticom_pages_preprocess_node(array &$variables): void {
+  $node = $variables['node'];
+  if ($variables['view_mode'] !== 'full' || !in_array($node->bundle(), goticom_pages_detail_bundles(), TRUE)) {
+    return;
+  }
+  $variables['#attached']['library'][] = 'goticom_pages/pages';
+  $builder = 'goticom_pages_detail_' . $node->bundle();
+  $variables['gp'] = $builder($node);
+  $variables['#cache']['tags'][] = 'node_list:' . $node->bundle();
+}
+
+/**
+ * Détail d'une actualité.
+ */
+function goticom_pages_detail_article(NodeInterface $node): array {
+  $created = (int) $node->getCreatedTime();
+  $changed = (int) $node->getChangedTime();
+  $tag = $node->get('field_etiquettes')->entity;
+
+  // Autres actualités : les trois plus récentes, hors article courant.
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()->accessCheck(TRUE)
+    ->condition('type', 'article')->condition('status', 1)
+    ->condition('nid', $node->id(), '<>')
+    ->sort('created', 'DESC')->range(0, 3)->execute();
+  $others = [];
+  foreach ($storage->loadMultiple($ids) as $other) {
+    $t = (int) $other->getCreatedTime();
+    $other_tag = $other->get('field_etiquettes')->entity;
+    $others[] = [
+      'title' => $other->label(),
+      'url' => $other->toUrl()->toString(),
+      'day' => goticom_home_format($t, 'd'),
+      'month' => goticom_home_month($t),
+      'tag' => $other_tag ? $other_tag->label() : NULL,
+    ];
+  }
+  return [
+    'list_url' => '/articles',
+    'list_label' => 'Actualités',
+    'kicker' => $tag ? $tag->label() : 'Actualité',
+    'date_long' => goticom_home_longdate($created),
+    'updated_long' => $changed - $created > 3600 ? goticom_home_longdate($changed) : NULL,
+    'day' => goticom_home_format($created, 'd'),
+    'month_long' => goticom_home_longdate($created, TRUE),
+    'lede' => (string) $node->get('field_resume')->value,
+    'image' => goticom_pages_image($node, 'field_image', 'large'),
+    'reading' => goticom_home_reading_time($node),
+    'tag' => $tag ? $tag->label() : NULL,
+    'tag_url' => $tag ? Url::fromRoute('view.article.page_1', [], ['query' => ['tag' => $tag->id()]])->toString() : NULL,
+    'author' => $node->getOwner() ? $node->getOwner()->getDisplayName() : NULL,
+    'likes' => goticom_home_likes((int) $node->id()),
+    'comments' => (int) ($node->get('field_commentaires')->comment_count ?? 0),
+    'others' => $others,
+  ];
+}
+
+
+/**
+ * Détail d'un événement.
+ */
+function goticom_pages_detail_event(NodeInterface $node): array {
+  $now = \Drupal::time()->getRequestTime();
+  $start = goticom_home_ts($node, 'field_start_date');
+  $end = goticom_home_ts($node, 'field_end_date');
+  $deadline = goticom_home_ts($node, 'field_deadline');
+  $category = $node->hasField('field_categorie') ? $node->get('field_categorie')->entity : NULL;
+  $status = goticom_pages_schedule($start, $end);
+
+  // Dates et horaires.
+  $dates = '';
+  $hours = '';
+  if ($start) {
+    $same_day = !$end || goticom_home_format($start, 'Ymd') === goticom_home_format($end, 'Ymd');
+    $dates = $same_day ? goticom_home_longdate($start) : 'Du ' . mb_strtolower(goticom_home_longdate($start)) . ' au ' . mb_strtolower(goticom_home_longdate($end));
+    $h1 = goticom_home_format($start, 'H:i');
+    if ($h1 !== '00:00') {
+      $hours = str_replace(':', 'h', $h1) . ($end ? ' – ' . str_replace(':', 'h', goticom_home_format($end, 'H:i')) : '') . ($same_day ? '' : ' (chaque jour)');
+    }
+  }
+
+  // Inscription : formulaire du site ou lien externe, tant que c'est ouvert.
+  $check = !$node->hasField('field_check_registration') || (bool) $node->get('field_check_registration')->value;
+  $open = $check && (!$deadline || $deadline >= $now) && $status['key'] !== 'past';
+  $external = NULL;
+  if ($node->hasField('field_registration_link') && !$node->get('field_registration_link')->isEmpty()) {
+    $external = $node->get('field_registration_link')->first()->getUrl()->toString();
+  }
+  $count = 0;
+  if ($node->hasField('field_webform') && ($webform = $node->get('field_webform')->entity)) {
+    $count = (int) \Drupal::entityTypeManager()->getStorage('webform_submission')->getTotal($webform);
+  }
+
+  $organizers = [];
+  foreach ($node->hasField('field_member') ? $node->get('field_member')->referencedEntities() : [] as $member) {
+    $organizers[] = ['title' => $member->label(), 'url' => $member->toUrl()->toString()];
+  }
+
+  // Autres événements : prochains rendez-vous (sinon les plus récents).
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $query = $storage->getQuery()->accessCheck(TRUE)
+    ->condition('type', $node->bundle())->condition('status', 1)->condition('nid', $node->id(), '<>')
+    ->condition('field_start_date', gmdate('Y-m-d\TH:i:s', $now), '>=')
+    ->sort('field_start_date', 'ASC')->range(0, 3);
+  $ids = $query->execute();
+  if (!$ids) {
+    $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', $node->bundle())->condition('status', 1)
+      ->condition('nid', $node->id(), '<>')->sort('created', 'DESC')->range(0, 3)->execute();
+  }
+  $others = [];
+  foreach ($storage->loadMultiple($ids) as $other) {
+    $t = goticom_home_ts($other, 'field_start_date') ?: (int) $other->getCreatedTime();
+    $others[] = [
+      'title' => $other->label(),
+      'url' => $other->toUrl()->toString(),
+      'day' => goticom_home_format($t, 'd'),
+      'month' => goticom_home_month($t),
+      'tag' => (string) $other->get('field_place_name')->value,
+    ];
+  }
+
+  return [
+    'list_url' => '/evenements',
+    'list_label' => 'Événements',
+    'kicker' => $category ? $category->label() : 'Événement',
+    'status' => $status,
+    'about' => 'À propos de l’événement',
+    'others_label' => 'Autres événements',
+    'others_more' => 'Tout l’agenda',
+    'extra' => [],
+    'lede' => $node->hasField('field_resume') ? (string) $node->get('field_resume')->value : goticom_pages_excerpt($node),
+    'image' => goticom_pages_image($node),
+    'dates' => $dates,
+    'hours' => $hours,
+    'place' => (string) $node->get('field_place_name')->value,
+    'address' => (string) $node->get('field_address')->value,
+    'weekday' => $start ? explode(' ', goticom_home_longdate($start))[0] : NULL,
+    'day' => $start ? goticom_home_format($start, 'j') : NULL,
+    'month_year' => $start ? implode(' ', array_slice(explode(' ', goticom_home_longdate($start)), 2)) : NULL,
+    'deadline' => $deadline ? goticom_home_longdate($deadline) . ' · ' . goticom_home_format($deadline, 'H:i') : NULL,
+    'deadline_passed' => $deadline && $deadline < $now,
+    'open' => $open,
+    'external' => $external,
+    'count' => $count,
+    'organizers' => $organizers,
+    'others' => $others,
+    'comments' => (int) ($node->get('field_commentaires')->comment_count ?? 0),
+    'ics' => $start ? [
+      'start' => gmdate('Ymd\THis\Z', $start),
+      'end' => gmdate('Ymd\THis\Z', $end ?: $start + 3600),
+      'title' => $node->label(),
+      'place' => trim((string) $node->get('field_place_name')->value . ' ' . (string) $node->get('field_address')->value),
+      'url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
+    ] : NULL,
+  ];
+}
+
+
+/**
+ * URL publique d'un champ « file_url » (logo, galerie) : absolue ou fichier.
+ */
+function goticom_pages_file_url($item): ?string {
+  // À l'affichage, le formateur « file_url » peut déjà avoir converti la
+  // valeur en entité fichier : on lit alors l'URI du fichier.
+  $file = $item->entity ?? NULL;
+  if ($file && method_exists($file, 'getFileUri')) {
+    $uri = $file->getFileUri();
+    return preg_match('#^https?://#', $uri) ? $uri : \Drupal::service('file_url_generator')->generateString($uri);
+  }
+  $target = (string) ($item->getValue()['target_id'] ?? '');
+  if (preg_match('#^https?://#', $target)) {
+    return $target;
+  }
+  if (str_contains($target, '://')) {
+    return \Drupal::service('file_url_generator')->generateString($target);
+  }
+  return NULL;
+}
+
+/**
+ * Cartes « Entreprises membres » (grille de logos).
+ */
+function goticom_pages_items_members(array $nodes): array {
+  $items = [];
+  foreach ($nodes as $node) {
+    $sector = $node->get('field_categorie_membre')->entity;
+    $items[] = [
+      'title' => $node->label(),
+      'url' => $node->toUrl()->toString(),
+      'logo' => $node->get('field_logo_wp')->isEmpty() ? NULL : goticom_pages_file_url($node->get('field_logo_wp')->first()),
+      'initials' => goticom_home_initials($node->label()),
+      'tag' => $sector ? $sector->label() : NULL,
+    ];
+  }
+  return $items;
+}
+
+/**
+ * Détail d'une entreprise membre.
+ */
+function goticom_pages_detail_member(NodeInterface $node): array {
+  $sector = $node->get('field_categorie_membre')->entity;
+  $gallery = [];
+  foreach ($node->get('field_galerie') as $item) {
+    if ($url = goticom_pages_file_url($item)) {
+      $gallery[] = $url;
+    }
+  }
+  $logo = $node->get('field_logo_wp')->isEmpty() ? NULL : goticom_pages_file_url($node->get('field_logo_wp')->first());
+  $link = function (string $field) use ($node): ?string {
+    return $node->get($field)->isEmpty() ? NULL : $node->get($field)->first()->getUrl()->toString();
+  };
+  $site = $link('field_site_web');
+
+  // Équipe : mêmes règles que company_representative (paragraphes
+  // « field_representant » ; rôle « leader » = dirigeant). À défaut de
+  // dirigeant lié à un compte, on affiche le texte « field_dirigeants ».
+  $leaders = [];
+  $people = [];
+  foreach ($node->get('field_representant') as $item) {
+    $account = $item->entity && $item->entity->hasField('field_utilisateur') ? $item->entity->get('field_utilisateur')->entity : NULL;
+    if (!$account || !$account->isActive()) {
+      continue;
+    }
+    $avatar = goticom_home_avatar($account);
+    if ($account->hasRole('leader')) {
+      $leaders[] = $avatar;
+    }
+    else {
+      $people[] = $avatar;
+    }
+  }
+  if (!$leaders) {
+    foreach (preg_split('/\s*[,;\n]\s*/u', (string) $node->get('field_dirigeants')->value, -1, PREG_SPLIT_NO_EMPTY) as $name) {
+      $leaders[] = ['name' => $name, 'initials' => goticom_home_initials($name), 'tone' => 1, 'picture' => NULL, 'url' => NULL, 'online' => FALSE];
+    }
+  }
+
+  $body = trim(strip_tags((string) ($node->hasField('body') ? $node->get('body')->value : '')));
+  return [
+    'list_url' => '/membres',
+    'list_label' => 'Entreprises membres',
+    'sector' => $sector ? $sector->label() : NULL,
+    'sector_url' => $sector ? Url::fromRoute('view.membres.page_1', [], ['query' => ['tag' => $sector->id()]])->toString() : NULL,
+    'logo' => $logo,
+    'initials' => goticom_home_initials($node->label()),
+    'cover' => $gallery[0] ?? NULL,
+    'lede' => mb_strlen($body) > 260 ? mb_substr($body, 0, 257) . '…' : $body,
+    'address' => (string) $node->get('field_adresse')->value,
+    'email' => (string) $node->get('field_email')->value,
+    'phone' => (string) $node->get('field_telephone')->value,
+    'phone_href' => preg_replace('/[^\d+]/', '', (string) $node->get('field_telephone')->value),
+    'site' => $site,
+    'site_label' => $site ? preg_replace('#^https?://(www\.)?#', '', rtrim($site, '/')) : NULL,
+    'socials' => array_filter([
+      'facebook' => $link('field_facebook'),
+      'linkedin' => $link('field_linkedin'),
+      'instagram' => $link('field_instagram'),
+    ]),
+    'gallery' => $gallery,
+    'leaders' => $leaders,
+    'people' => $people,
+  ];
+}
+
+
+/**
+ * Filtres de la liste des représentants (comptes) : recherche et tri.
+ */
+function goticom_pages_users_query_alter($query, array $config): void {
+  $request = \Drupal::request();
+  $db = Database::getConnection();
+  $base = 'users_field_data';
+  $last = "(SELECT field_lastname_value FROM {user__field_lastname} ul WHERE ul.entity_id = $base.uid LIMIT 1)";
+  $first = "(SELECT field_firstname_value FROM {user__field_firstname} uf WHERE uf.entity_id = $base.uid LIMIT 1)";
+  $query->addWhere(0, $base . '.uid', 0, '>');
+  $q = trim((string) $request->query->get('q', ''));
+  if (mb_strlen($q) >= 2) {
+    $like = '%' . $db->escapeLike(mb_substr($q, 0, 100)) . '%';
+    $query->addWhereExpression(0, "($base.name LIKE :gp_q1 OR $last LIKE :gp_q2 OR $first LIKE :gp_q3)", [':gp_q1' => $like, ':gp_q2' => $like, ':gp_q3' => $like]);
+  }
+  $sort = (string) $request->query->get('sort', '');
+  $choice = $config['sorts'][$sort] ?? NULL;
+  $query->orderby = [];
+  if ($choice && !empty($choice['field'])) {
+    $query->orderby[] = ['field' => $base . '.' . $choice['field'], 'direction' => $choice['direction']];
+  }
+  else {
+    $query->addField(NULL, "COALESCE($last, $base.name)", 'gp_last');
+    $query->orderby[] = ['field' => 'gp_last', 'direction' => $sort === 'za' ? 'DESC' : 'ASC'];
+  }
+}
+
+/**
+ * Lignes « Représentants ».
+ */
+function goticom_pages_items_people(array $accounts): array {
+  $current = \Drupal::currentUser();
+  $can_message = $current->hasPermission('use private messaging system');
+  $items = [];
+  foreach ($accounts as $account) {
+    $avatar = goticom_home_avatar($account);
+    $job = NULL;
+    if ($account->hasField('field_job') && !$account->get('field_job')->isEmpty()) {
+      $allowed = $account->get('field_job')->getFieldDefinition()->getSetting('allowed_values');
+      $value = $account->get('field_job')->value;
+      $job = $allowed[$value] ?? $value;
+    }
+    $company = $account->get('field_societe')->entity;
+    $socials = [];
+    foreach (['linkedin' => 'linkedin-in', 'facebook' => 'facebook-f', 'instagram' => 'instagram'] as $network => $icon) {
+      $field = 'field_' . $network;
+      if ($account->hasField($field) && !$account->get($field)->isEmpty()) {
+        $socials[] = ['url' => $account->get($field)->first()->getUrl()->toString(), 'icon' => $icon, 'label' => ucfirst($network)];
+      }
+    }
+    $items[] = [
+      'avatar' => $avatar,
+      'title' => $avatar['name'],
+      'url' => $avatar['url'],
+      'job' => $job,
+      'company' => $company ? $company->label() : NULL,
+      'company_url' => $company ? $company->toUrl()->toString() : NULL,
+      'socials' => $socials,
+      'message' => $can_message && (int) $account->id() !== (int) $current->id()
+        ? Url::fromUserInput('/private-message/create', ['query' => ['recipient' => $account->id()]])->toString()
+        : NULL,
+    ];
+  }
+  return $items;
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for user.
+ *
+ * Variables « gp » de la page profil (maquette « user »).
+ */
+function goticom_pages_preprocess_user(array &$variables): void {
+  if (($variables['elements']['#view_mode'] ?? '') !== 'full') {
+    return;
+  }
+  /** @var \Drupal\user\UserInterface $account */
+  $account = $variables['elements']['#user'];
+  $current = \Drupal::currentUser();
+  $avatar = goticom_home_avatar($account);
+  // Photo plus grande que la vignette des listes.
+  if ($account->hasField('user_picture') && !$account->get('user_picture')->isEmpty() && $account->get('user_picture')->entity) {
+    $uri = $account->get('user_picture')->entity->getFileUri();
+    if (file_exists($uri)) {
+      $style = ImageStyle::load('medium');
+      $avatar['picture'] = \Drupal::service('file_url_generator')->transformRelative($style ? $style->buildUrl($uri) : \Drupal::service('file_url_generator')->generateAbsoluteString($uri));
+    }
+  }
+  $job = NULL;
+  if ($account->hasField('field_job') && !$account->get('field_job')->isEmpty()) {
+    $allowed = $account->get('field_job')->getFieldDefinition()->getSetting('allowed_values');
+    $job = $allowed[$account->get('field_job')->value] ?? $account->get('field_job')->value;
+  }
+  $company = $account->get('field_societe')->entity;
+  $phones = [];
+  foreach ($account->get('field_phonenumber') as $item) {
+    if ($item->value) {
+      $phones[] = ['label' => $item->value, 'href' => preg_replace('/[^\d+]/', '', $item->value)];
+    }
+  }
+  $socials = [];
+  foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn'] as $network => $label) {
+    $field = 'field_' . $network;
+    $url = $account->hasField($field) && !$account->get($field)->isEmpty() ? $account->get($field)->first()->getUrl()->toString() : NULL;
+    $socials[] = ['key' => $network, 'label' => $label, 'url' => $url];
+  }
+  // Date de naissance : visible par la personne elle-même et les gestionnaires.
+  $birth = NULL;
+  $own = (int) $current->id() === (int) $account->id();
+  if (($own || $current->hasPermission('administer users')) && $account->hasField('field_dateofbirth') && $account->get('field_dateofbirth')->value) {
+    $ts = (int) $account->get('field_dateofbirth')->value;
+    $birth = goticom_home_format($ts, 'j') . ' ' . explode(' ', goticom_home_longdate($ts, TRUE))[2] . ' ' . goticom_home_format($ts, 'Y');
+  }
+  $created = (int) $account->getCreatedTime();
+  $variables['gp'] = [
+    'avatar' => $avatar,
+    'name' => $avatar['name'],
+    'job' => $job,
+    'company' => $company ? $company->label() : NULL,
+    'company_url' => $company ? $company->toUrl()->toString() : NULL,
+    'email' => $account->getEmail(),
+    'phones' => $phones,
+    'place' => $account->hasField('field_emplacement') ? (string) $account->get('field_emplacement')->value : '',
+    'birth' => $birth,
+    'show_birth' => $own || $current->hasPermission('administer users'),
+    'since' => goticom_home_date($created),
+    'socials' => $socials,
+    'own' => $own,
+    'edit_url' => $account->access('update') ? $account->toUrl('edit-form')->toString() : NULL,
+    'message_url' => !$own && $current->hasPermission('use private messaging system')
+      ? Url::fromUserInput('/private-message/create', ['query' => ['recipient' => $account->id()]])->toString()
+      : NULL,
+  ];
+  $variables['#attached']['library'][] = 'goticom_pages/pages';
+  $variables['#cache']['contexts'][] = 'user';
+}
+
+
+/**
+ * Extrait texte du corps (résumé si renseigné), ~240 caractères.
+ */
+function goticom_pages_excerpt(NodeInterface $node, int $length = 240): string {
+  if (!$node->hasField('body') || $node->get('body')->isEmpty()) {
+    return '';
+  }
+  $text = trim((string) ($node->get('body')->summary ?: $node->get('body')->value));
+  $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '</li>'], ' ', $text)), ENT_QUOTES)));
+  return mb_strlen($text) > $length ? rtrim(mb_substr($text, 0, $length - 1)) . '…' : $text;
+}
+
+/**
+ * Nombre de soumissions du webform d'un nœud.
+ */
+function goticom_pages_submissions(NodeInterface $node, string $field): int {
+  if (!$node->hasField($field) || !($webform = $node->get($field)->entity)) {
+    return 0;
+  }
+  return (int) \Drupal::entityTypeManager()->getStorage('webform_submission')->getTotal($webform);
+}
+
+/**
+ * Prix d'une formation : « Gratuit » ou « 150 000 Ar ».
+ */
+function goticom_pages_price(NodeInterface $node): ?string {
+  if (!$node->hasField('field_prix') || $node->get('field_prix')->isEmpty()) {
+    return NULL;
+  }
+  $price = (int) $node->get('field_prix')->value;
+  return $price > 0 ? number_format($price, 0, ',', "\u{202F}") . ' Ar' : 'Gratuit';
+}
+
+/**
+ * Cartes « Formations ».
+ */
+function goticom_pages_items_formations(array $nodes): array {
+  $items = [];
+  foreach ($nodes as $node) {
+    $start = goticom_home_ts($node, 'field_start_date');
+    $end = goticom_home_ts($node, 'field_end_date');
+    $ref = $start ?: (int) $node->getCreatedTime();
+    $meta = [['icon' => 'fa-regular fa-user', 'text' => goticom_pages_submissions($node, 'field_webform') . ' inscrit(s)']];
+    if ($price = goticom_pages_price($node)) {
+      $meta[] = ['icon' => 'fa-solid fa-tag', 'text' => $price];
+    }
+    $items[] = [
+      'title' => $node->label(),
+      'url' => $node->toUrl()->toString(),
+      'image' => goticom_pages_image($node),
+      'day' => goticom_home_format($ref, 'd'),
+      'month' => goticom_home_month($ref),
+      'when' => goticom_pages_range($start, $end),
+      'status' => goticom_pages_schedule($start, $end),
+      'summary' => goticom_pages_excerpt($node, 160),
+      'place' => (string) $node->get('field_place_name')->value,
+      'address' => (string) $node->get('field_address')->value,
+      'meta' => $meta,
+      'cta' => 'Voir plus',
+    ];
+  }
+  return $items;
+}
+
+/**
+ * Cartes « Sondages ».
+ */
+function goticom_pages_items_polls(array $nodes): array {
+  $items = [];
+  foreach ($nodes as $node) {
+    $status = goticom_pages_poll_state($node);
+    $end = $status['close'];
+    $votes = goticom_pages_submissions($node, 'webform');
+    $done = in_array((int) $node->id(), goticom_pages_poll_ids('all', 'done') ?? [], TRUE);
+    $ref = $end ?: (int) $node->getCreatedTime();
+    $items[] = [
+      'title' => $node->label(),
+      'url' => $node->toUrl()->toString(),
+      'image' => NULL,
+      'day' => goticom_home_format($ref, 'd'),
+      'month' => goticom_home_month($ref),
+      'when' => $end ? ($status['key'] === 'past' ? 'Clos le ' : 'Jusqu’au ') . goticom_home_date($end) : 'Sans date limite',
+      'status' => $status,
+      'summary' => goticom_pages_excerpt($node, 160),
+      'meta' => array_filter([
+        ['icon' => 'fa-solid fa-user-check', 'text' => $votes . ' participation' . ($votes > 1 ? 's' : '')],
+        $done ? ['icon' => 'fa-solid fa-circle-check', 'text' => 'Vous avez répondu'] : NULL,
+      ]),
+      'cta' => $status['key'] === 'past' ? 'Voir le sondage' : ($done ? 'Voir ma réponse' : 'Participer'),
+    ];
+  }
+  return $items;
+}
+
+/**
+ * Statut d'un appel d'offres (même règle que l'accueil).
+ */
+function goticom_pages_ao_status(?int $end): array {
+  $days = $end ? goticom_home_days_left($end) : NULL;
+  if ($days === NULL || $days < 0) {
+    return ['key' => 'closed', 'label' => 'Clôturé', 'days' => NULL];
+  }
+  if ($days <= 7) {
+    return ['key' => 'urgent', 'label' => 'Urgent', 'days' => $days];
+  }
+  return ['key' => 'open', 'label' => 'Ouvert', 'days' => $days];
+}
+
+/**
+ * Documents d'un appel d'offres : termes de référence, modèle de CV.
+ */
+function goticom_pages_ao_documents(NodeInterface $node): array {
+  $docs = [];
+  foreach (['field_termes_de_reference' => 'Termes de référence', 'field_modele_de_cv' => 'Modèle de CV'] as $field => $label) {
+    if (!$node->hasField($field)) {
+      continue;
+    }
+    foreach ($node->get($field) as $item) {
+      if ($file = $item->entity) {
+        $size = (int) $file->getSize();
+        $docs[] = [
+          'label' => $label,
+          'name' => $file->getFilename(),
+          'url' => \Drupal::service('file_url_generator')->generateString($file->getFileUri()),
+          'size' => $size ? number_format($size / 1024, $size > 1048576 ? 0 : 1, ',', "\u{202F}") . ' Ko' : NULL,
+          'exists' => file_exists($file->getFileUri()),
+        ];
+      }
+    }
+  }
+  return $docs;
+}
+
+/**
+ * Cartes « Appels d'offres » (sans budget ni établissement émetteur).
+ */
+function goticom_pages_items_ao(array $nodes): array {
+  $items = [];
+  foreach ($nodes as $node) {
+    $start = goticom_home_ts($node, 'field_start_date');
+    $end = goticom_home_ts($node, 'field_end_date');
+    $category = $node->get('field_categorie')->entity;
+    $status = goticom_pages_ao_status($end);
+    $docs = goticom_pages_ao_documents($node);
+    $ref = (string) $node->get('field_reference')->value;
+    $meta = [];
+    if ($status['days'] !== NULL) {
+      $meta[] = ['icon' => 'fa-solid fa-hourglass-half', 'text' => $status['days'] === 0 ? 'Dernier jour' : 'Plus que ' . $status['days'] . ' j'];
+    }
+    if ($docs) {
+      $meta[] = ['icon' => 'fa-solid fa-paperclip', 'text' => count($docs) . ' document' . (count($docs) > 1 ? 's' : '')];
+    }
+    $items[] = [
+      'title' => $node->label(),
+      'url' => $node->toUrl()->toString(),
+      'image' => NULL,
+      'day' => goticom_home_format($end ?: (int) $node->getCreatedTime(), 'd'),
+      'month' => goticom_home_month($end ?: (int) $node->getCreatedTime()),
+      'badge' => $category ? $category->label() : 'Appel d’offres',
+      'kicker' => $ref ? 'Réf. : ' . $ref : NULL,
+      'when' => $start && $end ? goticom_home_date($start) . ' → ' . goticom_home_date($end) : ($end ? 'Jusqu’au ' . goticom_home_date($end) : ''),
+      'status' => $status,
+      'summary' => goticom_pages_excerpt($node, 170),
+      'meta' => $meta,
+      'cta' => 'Voir plus',
+    ];
+  }
+  return $items;
+}
+
+/**
+ * Détail d'une formation : même présentation que les événements.
+ */
+function goticom_pages_detail_formation(NodeInterface $node): array {
+  $gp = goticom_pages_detail_event($node);
+  $gp['list_url'] = '/formations';
+  $gp['list_label'] = 'Formations';
+  $gp['kicker'] = 'Formation';
+  $gp['about'] = 'À propos de la formation';
+  $gp['others_label'] = 'Autres formations';
+  $gp['others_more'] = 'Toutes les formations';
+  $gp['lede'] = goticom_pages_excerpt($node);
+  $trainers = trim((string) $node->get('field_formateurs')->value);
+  if ($trainers !== '') {
+    $gp['extra'][] = ['icon' => 'fa-solid fa-chalkboard-user', 'label' => 'Formateur(s)', 'value' => $trainers];
+  }
+  if ($price = goticom_pages_price($node)) {
+    $gp['extra'][] = ['icon' => 'fa-solid fa-tag', 'label' => 'Tarif', 'value' => $price];
+  }
+  if (($webform = $node->get('field_webform')->entity) && ($limit = (int) $webform->getSetting('limit_total'))) {
+    $gp['extra'][] = ['icon' => 'fa-solid fa-chair', 'label' => 'Places', 'value' => max(0, $limit - $gp['count']) . ' place(s) restante(s) sur ' . $limit];
+  }
+  return $gp;
+}
+
+/**
+ * Détail d'un sondage.
+ */
+function goticom_pages_detail_webform(NodeInterface $node): array {
+  $status = goticom_pages_poll_state($node);
+  $start = $status['open'];
+  $end = $status['close'];
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'webform')->condition('status', 1)
+    ->condition('nid', $node->id(), '<>')->sort('created', 'DESC')->range(0, 3)->execute();
+  $others = [];
+  foreach ($storage->loadMultiple($ids) as $other) {
+    $t = goticom_pages_poll_state($other)['close'] ?: (int) $other->getCreatedTime();
+    $votes = goticom_pages_submissions($other, 'webform');
+    $others[] = [
+      'title' => $other->label(),
+      'url' => $other->toUrl()->toString(),
+      'day' => goticom_home_format($t, 'd'),
+      'month' => goticom_home_month($t),
+      'tag' => $votes . ' participation' . ($votes > 1 ? 's' : ''),
+    ];
+  }
+  return [
+    'list_url' => '/sondages',
+    'list_label' => 'Sondages',
+    'status' => $status,
+    'lede' => goticom_pages_excerpt($node),
+    'start' => $start ? goticom_home_longdate($start) : NULL,
+    'end' => $end ? goticom_home_longdate($end) . ' · ' . goticom_home_format($end, 'H:i') : NULL,
+    'votes' => goticom_pages_submissions($node, 'webform'),
+    'author' => $node->getOwner() ? $node->getOwner()->getDisplayName() : NULL,
+    'others' => $others,
+  ];
+}
+
+/**
+ * Détail d'un appel d'offres (sans budget ni établissement émetteur).
+ */
+function goticom_pages_detail_appel_d_offre(NodeInterface $node): array {
+  $start = goticom_home_ts($node, 'field_start_date');
+  $end = goticom_home_ts($node, 'field_end_date');
+  $status = goticom_pages_ao_status($end);
+  $category = $node->get('field_categorie')->entity;
+  $places = array_map(fn($t) => $t->label(), $node->get('field_lieu')->referencedEntities());
+
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $now = gmdate('Y-m-d\TH:i:s', \Drupal::time()->getRequestTime());
+  $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'appel_d_offre')->condition('status', 1)
+    ->condition('nid', $node->id(), '<>')->condition('field_end_date', $now, '>=')
+    ->sort('field_end_date', 'ASC')->range(0, 3)->execute();
+  if (!$ids) {
+    $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'appel_d_offre')->condition('status', 1)
+      ->condition('nid', $node->id(), '<>')->sort('created', 'DESC')->range(0, 3)->execute();
+  }
+  $others = [];
+  foreach ($storage->loadMultiple($ids) as $other) {
+    $t = goticom_home_ts($other, 'field_end_date') ?: (int) $other->getCreatedTime();
+    $others[] = [
+      'title' => $other->label(),
+      'url' => $other->toUrl()->toString(),
+      'day' => goticom_home_format($t, 'd'),
+      'month' => goticom_home_month($t),
+      'tag' => (string) $other->get('field_reference')->value,
+    ];
+  }
+  return [
+    'list_url' => '/appels-d-offre',
+    'list_label' => 'Appels d’offres',
+    'kicker' => $category ? $category->label() : 'Appel d’offres',
+    'status' => $status,
+    'reference' => (string) $node->get('field_reference')->value,
+    'lede' => goticom_pages_excerpt($node),
+    'published' => goticom_home_longdate((int) $node->getCreatedTime()),
+    'start' => $start ? goticom_home_longdate($start) : NULL,
+    'deadline' => $end ? goticom_home_longdate($end) . ' · ' . str_replace(':', 'h', goticom_home_format($end, 'H:i')) : NULL,
+    'deadline_day' => $end ? goticom_home_format($end, 'j') : NULL,
+    'deadline_month' => $end ? implode(' ', array_slice(explode(' ', goticom_home_longdate($end)), 2)) . ' · ' . str_replace(':', 'h', goticom_home_format($end, 'H:i')) : NULL,
+    'places' => $places,
+    'documents' => goticom_pages_ao_documents($node),
+    'answers' => goticom_pages_submissions($node, 'field_formulaire'),
+    'open' => $status['key'] !== 'closed',
+    'others' => $others,
+    'comments' => (int) ($node->get('field_commentaires')->comment_count ?? 0),
+  ];
+}
+
+
+/**
+ * Statut d'un sondage d'après son formulaire (règle de l'accueil).
+ */
+function goticom_pages_poll_state(NodeInterface $node): array {
+  $webform = $node->hasField('webform') ? $node->get('webform')->entity : NULL;
+  if (!$webform) {
+    return ['key' => 'none', 'label' => 'Sans formulaire', 'relative' => NULL, 'open' => NULL, 'close' => NULL];
+  }
+  $state = goticom_home_survey_state($webform);
+  $map = [
+    'open' => ['key' => 'current', 'label' => 'Ouvert'],
+    'upcoming' => ['key' => 'upcoming', 'label' => 'À venir'],
+    'closed' => ['key' => 'past', 'label' => 'Clôturé'],
+  ];
+  return $map[$state['status']] + ['relative' => $map[$state['status']]['label'], 'open' => $state['open'], 'close' => $state['close']];
+}
+
+/**
+ * Implements hook_form_alter().
+ *
+ * Sur les pages refaites, Gin déplaçait les boutons des formulaires
+ * (sondage, inscription, contact, intérêt) dans sa barre collante, masquée
+ * ici : le bouton « Envoyer » disparaissait. On les remet dans le formulaire.
+ */
+function goticom_pages_form_alter(array &$form, $form_state, string $form_id): void {
+  if (!str_starts_with($form_id, 'webform_submission_') && !str_starts_with($form_id, 'comment_')) {
+    return;
+  }
+  $form['#after_build'][] = 'goticom_pages_form_keep_actions';
+}
+
+/**
+ * After-build : retire le déplacement Gin des boutons (pages « gp » seulement).
+ */
+function goticom_pages_form_keep_actions(array $form, $form_state): array {
+  if (!goticom_pages_is_gp_route()) {
+    return $form;
+  }
+  unset($form['gin_sticky_actions']);
+  foreach (['actions'] as $key) {
+    if (isset($form[$key]['#attributes']['class'])) {
+      $form[$key]['#attributes']['class'] = array_values(array_diff((array) $form[$key]['#attributes']['class'], ['gin-sticky-form-actions']));
+    }
+  }
+  if (isset($form['#attributes']['class'])) {
+    $form['#attributes']['class'] = array_values(array_diff((array) $form['#attributes']['class'], ['gin--has-sticky-form-actions']));
+  }
+  $form['#attributes']['class'][] = 'gp-form';
+  return $form;
+}
+
+/**
+ * La page courante est-elle une page refaite (détail ou profil) ?
+ */
+function goticom_pages_is_gp_route(): bool {
+  $route = \Drupal::routeMatch();
+  if ($route->getRouteName() === 'entity.user.canonical') {
+    return TRUE;
+  }
+  $node = $route->getParameter('node');
+  return $route->getRouteName() === 'entity.node.canonical' && $node instanceof NodeInterface
+    && in_array($node->bundle(), goticom_pages_detail_bundles(), TRUE);
+}
+
+
+/**
+ * Identifiants des sondages selon leur statut et les réponses de l'utilisateur.
+ *
+ * @param string $status
+ *   '' (aucun filtre), 'all', 'open', 'upcoming' ou 'closed'.
+ * @param string $mine
+ *   '' (aucun filtre), 'todo' (pas encore répondu) ou 'done' (déjà répondu).
+ *
+ * @return int[]|null
+ *   NULL si aucun filtre ne s'applique.
+ */
+function goticom_pages_poll_ids(string $status, string $mine): ?array {
+  $status_map = ['open' => 'current', 'upcoming' => 'upcoming', 'closed' => 'past'];
+  if (!isset($status_map[$status]) && $status !== 'all' && !in_array($mine, ['todo', 'done'], TRUE)) {
+    return NULL;
+  }
+  $states = &drupal_static(__FUNCTION__);
+  if ($states === NULL) {
+    $states = [];
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'webform')->condition('status', 1)->execute();
+    foreach ($storage->loadMultiple($ids) as $node) {
+      $states[(int) $node->id()] = goticom_pages_poll_state($node)['key'];
+    }
+  }
+  $ids = array_keys($states);
+  if (isset($status_map[$status])) {
+    $ids = array_keys(array_filter($states, fn($key) => $key === $status_map[$status]));
+  }
+  if (in_array($mine, ['todo', 'done'], TRUE) && \Drupal::currentUser()->isAuthenticated()) {
+    $answered = \Drupal::database()->select('webform_submission', 'ws')
+      ->fields('ws', ['entity_id'])
+      ->condition('ws.entity_type', 'node')
+      ->condition('ws.uid', \Drupal::currentUser()->id())
+      ->distinct()->execute()->fetchCol();
+    $answered = array_map('intval', $answered);
+    $ids = $mine === 'done' ? array_values(array_intersect($ids, $answered)) : array_values(array_diff($ids, $answered));
+  }
+  return $ids;
+}
+
+
+/**
+ * Pages de messagerie privée (boîte de réception, conversation, création).
+ */
+function goticom_pages_is_pm_route(): bool {
+  $name = (string) \Drupal::routeMatch()->getRouteName();
+  return str_starts_with($name, 'private_message.') || str_starts_with($name, 'entity.private_message_thread.');
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function goticom_pages_page_attachments(array &$attachments): void {
+  // En-tête (icônes messages / notifications) et bouton « J'aime » : partout
+  // pour les personnes connectées.
+  if (\Drupal::currentUser()->isAuthenticated()) {
+    $attachments['#attached']['library'][] = 'goticom_pages/chrome';
+  }
+  $attachments['#cache']['contexts'][] = 'user.roles:authenticated';
+  if (goticom_pages_is_pm_route()) {
+    $attachments['#attached']['library'][] = 'goticom_pages/messages';
+  }
+  $attachments['#cache']['contexts'][] = 'route';
+}

@@ -1,0 +1,164 @@
+{#
+  Liste (maquette « actu » / « event ») : en-tête, filtres, cartes.
+  Les filtres sont un simple formulaire GET (compatible avec la pagination).
+#}
+{% set f = filters %}
+<div class="gp gp-list gp-tone--{{ config.tone }}" data-gp-list="{{ config.key }}">
+  <header class="gp-head">
+    <span class="gp-head__ico"><i class="{{ config.icon }}" aria-hidden="true"></i></span>
+    <div>
+      <h1 class="gp-head__title">{{ config.title }}</h1>
+      <p class="gp-head__lead">{{ config.lead }}</p>
+    </div>
+  </header>
+
+  <form class="gp-filters" action="{{ f.action }}" method="get" role="search">
+    <label class="gp-field gp-field--search">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <span class="visually-hidden">Rechercher</span>
+      <input type="search" name="q" value="{{ f.values.q }}" placeholder="{{ config.search }}">
+    </label>
+    {% if f.tags %}
+      <label class="gp-field">
+        <i class="fa-solid fa-tag" aria-hidden="true"></i>
+        <span class="visually-hidden">Étiquette</span>
+        <select name="tag" data-gp-autosubmit>
+          <option value="">{{ config.tag_label }}</option>
+          {% for id, name in f.tags %}<option value="{{ id }}"{{ f.values.tag == id ? ' selected' }}>{{ name }}</option>{% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    {% if f.periods %}
+      <label class="gp-field">
+        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+        <span class="visually-hidden">Période</span>
+        <select name="period" data-gp-autosubmit>
+          {% for key, label in f.periods %}<option value="{{ key }}"{{ f.values.period == key ? ' selected' }}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    {% if f.values.letter %}<input type="hidden" name="letter" value="{{ f.values.letter }}">{% endif %}
+    {% if f.values.status %}<input type="hidden" name="status" value="{{ f.values.status }}">{% endif %}
+    {% if f.mine %}
+      <label class="gp-field">
+        <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+        <span class="visually-hidden">Mes réponses</span>
+        <select name="mine" data-gp-autosubmit>
+          {% for key, label in f.mine %}<option value="{{ key }}"{{ f.values.mine == key ? ' selected' }}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    <label class="gp-field">
+      <i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i>
+      <span class="visually-hidden">Tri</span>
+      <select name="sort" data-gp-autosubmit>
+        {% for key, label in f.sorts %}<option value="{{ key }}"{{ f.values.sort == key ? ' selected' }}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="visually-hidden">Filtrer</button>
+    {% if f.active %}<a class="gp-reset" href="{{ f.action }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Réinitialiser</a>{% endif %}
+    {% if not config.layout %}<div class="gp-view" role="group" aria-label="Affichage">
+      <button type="button" class="is-active" data-gp-view="grid" aria-pressed="true" title="Grille"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i><span class="visually-hidden">Grille</span></button>
+      <button type="button" data-gp-view="list" aria-pressed="false" title="Liste"><i class="fa-solid fa-list" aria-hidden="true"></i><span class="visually-hidden">Liste</span></button>
+    </div>{% endif %}
+  </form>
+
+  {% if f.tabs %}
+    <nav class="gp-tabs" aria-label="Filtrer par statut">
+      {% for t in f.tabs %}
+        <a href="{{ t.url }}" class="gp-tabs__item is-{{ t.key }}{{ t.active ? ' is-active' }}"{{ t.active ? ' aria-current="true"' }}>
+          {% if t.key != 'all' %}<span class="gp-tabs__dot" aria-hidden="true"></span>{% endif %}
+          {{ t.label }} <span class="gp-tabs__count">{{ t.count }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+  {% if f.alphabet %}
+    <nav class="gp-alpha" aria-label="Filtrer par initiale">
+      {% for l in f.alphabet %}
+        {% if l.enabled %}<a href="{{ l.url }}" class="{{ l.active ? 'is-active' }}"{{ l.active ? ' aria-current="true"' }}>{{ l.label }}</a>{% else %}<span aria-hidden="true">{{ l.label }}</span>{% endif %}
+      {% endfor %}
+    </nav>
+  {% endif %}
+  {% if config.count_label %}
+    <p class="gp-count"><b>{{ total }}</b> {{ total > 1 ? config.count_label[1] : config.count_label[0] }}</p>
+  {% endif %}
+
+  {% if items|length and config.layout == 'people' %}
+    <ul class="gp-rows">
+      {% for item in items %}
+        <li class="gp-row">
+          {% include '@goticom_home/_avatar.html.twig' with {u: item.avatar, online: item.avatar.online} only %}
+          <span class="gp-row__main">
+            {% if item.url %}<a class="gp-row__title" href="{{ item.url }}">{{ item.title }}</a>{% else %}<span class="gp-row__title">{{ item.title }}</span>{% endif %}
+            <span class="gp-row__meta">
+              {% if item.job %}<span>{{ item.job }}</span>{% endif %}
+              {% if item.company %}<a href="{{ item.company_url }}">{{ item.company }}</a>{% endif %}
+            </span>
+          </span>
+          <span class="gp-row__tools">
+            {% for so in item.socials %}<a class="gp-icon-btn" href="{{ so.url }}" target="_blank" rel="noopener" title="{{ so.label }}"><i class="fa-brands fa-{{ so.icon }}" aria-hidden="true"></i><span class="visually-hidden">{{ so.label }}</span></a>{% endfor %}
+            {% if item.message %}<a class="gp-icon-btn gp-icon-btn--primary" href="{{ item.message }}" title="Envoyer un message"><i class="fa-regular fa-comment-dots" aria-hidden="true"></i><span class="visually-hidden">Envoyer un message à {{ item.title }}</span></a>{% endif %}
+            {% if item.url %}<a class="gp-icon-btn" href="{{ item.url }}" title="Voir le profil"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><span class="visually-hidden">Voir le profil</span></a>{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% elseif items|length and config.layout == 'logos' %}
+    <div class="gp-logos">
+      {% for item in items %}
+        <a class="gp-logo" href="{{ item.url }}">
+          <span class="gp-logo__img">{% if item.logo %}<img src="{{ item.logo }}" alt="" loading="lazy">{% else %}<b>{{ item.initials }}</b>{% endif %}</span>
+          <span class="gp-logo__name">{{ item.title }}</span>
+          {% if item.tag %}<span class="gp-logo__tag">{{ item.tag }}</span>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  {% elseif items|length %}
+    <div class="gp-cards" data-gp-cards>
+      {% for item in items %}
+        <a class="gp-card{{ item.status ? ' is-' ~ item.status.key }}" href="{{ item.url }}">
+          <span class="gp-card__media{{ item.image ? ' has-image' }}"{% if item.image %} style="background-image: url('{{ item.image }}')"{% endif %}>
+            {% if item.badge %}
+              <span class="gp-card__badge"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> {{ item.badge }}</span>
+            {% else %}
+              <span class="gp-date"><b>{{ item.day }}</b>{{ item.month }}</span>
+            {% endif %}
+            {% if not item.image %}<i class="{{ config.icon }} gp-card__ph" aria-hidden="true"></i>{% endif %}
+          </span>
+          <span class="gp-card__body">
+            {% if item.when %}
+              <span class="gp-card__when">
+                <i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ item.when }}
+                {% if item.status %}<span class="gp-status is-{{ item.status.key }}">{{ item.status.label }}</span>{% endif %}
+              </span>
+            {% endif %}
+            {% if item.tag %}<span class="gp-pill"><i class="fa-solid fa-tag" aria-hidden="true"></i> {{ item.tag }}</span>{% endif %}
+            {% if item.kicker %}<span class="gp-card__kicker">{{ item.kicker }}</span>{% endif %}
+            <span class="gp-card__title">{{ item.title }}</span>
+            {% if item.summary %}<span class="gp-card__text">{{ item.summary }}</span>{% endif %}
+            {% if item.place %}
+              <span class="gp-card__place">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span><small>Lieu</small>{{ item.place }}{% if item.address %}<em>{{ item.address }}</em>{% endif %}</span>
+              </span>
+            {% endif %}
+            {% if item.meta %}
+              <span class="gp-card__meta">
+                {% for m in item.meta %}<span><i class="{{ m.icon }}" aria-hidden="true"></i> {{ m.text }}</span>{% endfor %}
+              </span>
+            {% endif %}
+            {% if item.cta %}<span class="gp-card__cta"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> {{ item.cta }}</span>{% endif %}
+          </span>
+          {% if not item.cta %}<i class="fa-solid fa-chevron-right gp-card__go" aria-hidden="true"></i>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="gp-empty">
+      <i class="{{ config.icon }}" aria-hidden="true"></i>
+      <p>Aucun résultat{{ f.active ? ' pour ces filtres' }}.</p>
+      {% if f.active %}<a class="gp-btn" href="{{ f.action }}">Voir tout</a>{% endif %}
+    </div>
+  {% endif %}
+</div>

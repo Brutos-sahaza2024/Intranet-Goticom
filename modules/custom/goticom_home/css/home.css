@@ -1411,3 +1411,10 @@ a.gc-pager__btn:hover { border-color: var(--gc-primary); background: var(--gc-pr
 .gc-pager__btn.is-disabled { color: #c4c9d4 !important; cursor: default; }
 .gc-paged.is-loading .gc-cats { opacity: .45; transition: opacity .15s; }
 .gc-paged:target { scroll-margin-top: 80px; }
+
+/* Recherche de l'accueil : texte d'aide terminé par « … » s'il est trop long. */
+.gc-search input { text-overflow: ellipsis; }
+.gc-search input::placeholder { text-overflow: ellipsis; }
+@media (max-width: 480px) {
+  .gc-search input { font-size: 14px !important; }
+}

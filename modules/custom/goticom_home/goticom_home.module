@@ -772,7 +772,7 @@ function goticom_home_build_news(array $nodes, ViewExecutable $view): array {
   $items = [];
   foreach ($nodes as $index => $node) {
     $image = NULL;
-    if ($index === 0 && $node->hasField('field_image') && !$node->get('field_image')->isEmpty() && $node->get('field_image')->entity) {
+    if ($index === 0 && $node->hasField('field_image') && !$node->get('field_image')->isEmpty() && $node->get('field_image')->entity && file_exists($node->get('field_image')->entity->getFileUri())) {
       $uri = $node->get('field_image')->entity->getFileUri();
       $style = ImageStyle::load('large');
       $image = \Drupal::service('file_url_generator')->transformRelative($style ? $style->buildUrl($uri) : \Drupal::service('file_url_generator')->generateAbsoluteString($uri));

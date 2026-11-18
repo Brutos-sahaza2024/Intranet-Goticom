@@ -1,247 +1,84 @@
 {#
-/**
-* @file
-* Theme override to present all user data.
-*
-* This template is used when viewing a registered user's page,
-* e.g., example.com/user/123. 123 being the user's ID.
-*
-* Available variables:
-* - content: A list of content items. Use 'content' to print all content, or
-* print a subset such as 'content.field_example'. Fields attached to a user
-* such as 'user_picture' are available as 'content.user_picture'.
-* - attributes: HTML attributes for the container element.
-* - user: A Drupal User entity.
-*
-* @see template_preprocess_user()
-*/
+  Profil d'un membre (maquette « user ») : carte d'identité, informations
+  professionnelles, coordonnées, réseaux sociaux et « À propos ».
+  Variables « gp » : goticom_pages_preprocess_user() (module goticom_pages).
 #}
-<style>
-  .user-profile__wrapper {
-    display: flex;
-    gap: 20px;
-  }
+{% set nr = '<span class="gp-nr">Non renseigné</span>' %}
+<article{{ attributes.addClass('gp', 'gp-detail', 'gp-tone--blue', 'gp-user') }}>
+  <header class="gp-head">
+    <span class="gp-head__ico"><i class="fa-regular fa-user" aria-hidden="true"></i></span>
+    <div>
+      <h1 class="gp-head__title">{{ gp.own ? 'Mon profil' : 'Profil de ' ~ gp.name }}</h1>
+      <p class="gp-head__lead">{{ gp.company ? 'Représentant de ' ~ gp.company : 'Membre du réseau GOTICOM' }}</p>
+    </div>
+  </header>
 
-  .user-profile__sidebar {
-    padding: 30px;
-    margin-bottom: 30px;
-    background: var(--gin-bg-layer, width);
-    border: 1px solid var(--gin-border-color-layer);
-    border-radius: 12px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 25%;
-    min-height: 550px;
-  }
-  
-  .user-profile__content {
-    width: 100%;
-  }
-
-  .private_message_link_wrapper a {
-    padding: 10px 20px;
-    border-radius: 20px;
-    background: var(--gin-color-primary);
-    color: #fff;
-    font-size: 12px;
-    position: absolute;
-    width: calc(100% - 120px);
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: 40px;
-  }
-
-  .private_message_link_wrapper a:hover {
-    background: var(--gin-color-primary-hover);
-  }
-
-  .user-profile__card {
-    text-align: center;
-  }
-
-  .user-profile__card .js-form-item  {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    font-size: 12px;
-    font-weight: 300;
-    margin: 0;
-    position: absolute;
-    bottom: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-  }
-
-  .user-profile__card .js-form-item h4 {
-    margin: 0;
-    font-size: 12px;
-    font-weight: 300;
-  }
-
-  .user-profile__picture img {
-    border-radius: 50%;
-    max-width: 160px;
-  }
-
-  .user-profile__name {
-    margin-top: 15px;
-    font-weight: 700;
-  }
-
-  .user-profile__role,
-  .user-profile__email {
-    color: #666;
-  }
-
-  .user-profile__company-logo img {
-    max-width: 180px;
-    margin-top: 20px;
-  }
-
-  .user-profile__block {
-    margin-bottom: 30px;
-    background: var(--gin-bg-layer, width);
-    border: 1px solid var(--gin-border-color-layer);
-    border-radius: 12px;
-  }
-
-  .user-profile__block-title {
-    color: var(--gin-color-primary);
-    font-size: var(--gin-font-size-h2);
-    padding: 12px 0;
-    margin: 0 20px;
-    border-bottom: 1px solid var(--gin-color-primary);
-  }
-
-  .user-profile__block-body {
-    padding: 20px;
-  }
-
-  .user-profile__item {
-    margin-bottom: 15px;
-  }
-
-  .social-links {
-    display: flex;
-    gap: 15px;
-  }
-
-  .social-link {
-    font-size: 24px;
-    color: #005ca9;
-    transition: transform 0.2s ease, color 0.2s ease;
-  }
-
-  .social-link:hover {
-    transform: scale(1.1);
-  }
-
-  .social-link.facebook {
-    color: #1877f2;
-  }
-
-  .social-link.linkedin {
-    color: #0a66c2;
-  }
-
-  .social-link.instagram {
-    color: #e4405f;
-  }
-</style>
-
-<article{{ attributes.addClass('user-profile') }}>
-
-  <div class="user-profile__wrapper">
-
-    {# LEFT COLUMN #}
-    <aside class="user-profile__sidebar">
-      <div class="user-profile__card">
-        <div class="user-profile__picture">
-          {{ content.user_picture }}
-        </div>
-
-        <h2 class="user-profile__name">
-          {{ content.field_lastname }} {{ content.field_firstname }}
-        </h2>
-
-        <p class="user-profile__role">
-          {{ content.field_jobtitle }}
-        </p>
-
-        <p class="user-profile__email">
-          {{ user.mail.value }}
-        </p>
-
-        <p>
-          {{ content.private_message_link }}
-        </p>
-
-        <p class="user-profile__member_for">
-          {{ content.member_for }}
-        </p>
-      </div>
+  <div class="gp-layout gp-layout--profile">
+    <aside class="gp-side gp-side--flow">
+      <section class="gp-box gp-idcard">
+        <span class="gp-idcard__avatar tone-{{ gp.avatar.tone }}">{% if gp.avatar.picture %}<img src="{{ gp.avatar.picture }}" alt="">{% else %}{{ gp.avatar.initials }}{% endif %}{% if gp.avatar.online %}<i class="gp-idcard__online" title="En ligne"></i>{% endif %}</span>
+        <h2 class="gp-idcard__name">{{ gp.name }}</h2>
+        {% if gp.job %}<p class="gp-idcard__job">{{ gp.job }}</p>{% endif %}
+        {% if gp.company %}<a class="gp-pill" href="{{ gp.company_url }}"><i class="fa-regular fa-building" aria-hidden="true"></i> {{ gp.company }}</a>{% endif %}
+        <dl class="gp-facts gp-idcard__facts">
+          <div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i></dt><dd><small>Membre depuis</small>{{ gp.since }}</dd></div>
+          {% if gp.email %}<div><dt><i class="fa-regular fa-envelope" aria-hidden="true"></i></dt><dd><small>Courriel</small><a href="mailto:{{ gp.email }}">{{ gp.email }}</a></dd></div>{% endif %}
+        </dl>
+        {% if gp.message_url %}
+          <a class="gp-btn gp-btn--dark gp-btn--block" href="{{ gp.message_url }}"><i class="fa-regular fa-comment-dots" aria-hidden="true"></i> Envoyer un message privé</a>
+        {% elseif gp.edit_url and gp.own %}
+          <a class="gp-btn gp-btn--block" href="{{ gp.edit_url }}"><i class="fa-solid fa-pen" aria-hidden="true"></i> Modifier mon profil</a>
+        {% endif %}
+      </section>
     </aside>
 
-    {# RIGHT COLUMN #}
-    <section class="user-profile__content">
+    <div class="gp-main">
+      <section class="gp-box">
+        <header class="gp-box__head">
+          <span class="gp-box__ico"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>
+          <h2>Informations professionnelles</h2>
+        </header>
+        <dl class="gp-table">
+          <div><dt><i class="fa-regular fa-building" aria-hidden="true"></i> Société</dt><dd>{% if gp.company %}<a href="{{ gp.company_url }}">{{ gp.company }}</a>{% else %}{{ nr|raw }}{% endif %}</dd></div>
+          <div><dt><i class="fa-regular fa-id-badge" aria-hidden="true"></i> Titre de poste</dt><dd>{{ gp.job ?: nr|raw }}</dd></div>
+        </dl>
+      </section>
 
-      {% if content.field_societe[0] or content.field_phonenumber[0] or content.field_sur_moi[0] %}
-      <div class="user-profile__block">
-        <h3 class="user-profile__block-title">
-          {{ 'Informations personnelles'|t }}
-        </h3>
+      <section class="gp-box">
+        <header class="gp-box__head">
+          <span class="gp-box__ico"><i class="fa-solid fa-phone" aria-hidden="true"></i></span>
+          <h2>Coordonnées</h2>
+        </header>
+        <dl class="gp-table">
+          <div><dt><i class="fa-solid fa-phone" aria-hidden="true"></i> Téléphone{{ gp.phones|length > 1 ? 's' }}</dt><dd>{% for ph in gp.phones %}<a href="tel:{{ ph.href }}">{{ ph.label }}</a>{{ not loop.last ? ' · ' }}{% else %}{{ nr|raw }}{% endfor %}</dd></div>
+          <div><dt><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Adresse</dt><dd>{{ gp.place ?: nr|raw }}</dd></div>
+          {% if gp.show_birth %}<div><dt><i class="fa-solid fa-cake-candles" aria-hidden="true"></i> Date de naissance</dt><dd>{{ gp.birth ?: nr|raw }}</dd></div>{% endif %}
+        </dl>
+      </section>
 
-        <div class="user-profile__block-body">
-          <div class="user-profile__item">
-            {{ content.field_societe }}
-          </div>
+      <section class="gp-box">
+        <header class="gp-box__head">
+          <span class="gp-box__ico"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i></span>
+          <h2>Réseaux sociaux</h2>
+        </header>
+        <dl class="gp-table">
+          {% for so in gp.socials %}
+            <div><dt><i class="fa-brands fa-{{ so.key }} gp-brand--{{ so.key }}" aria-hidden="true"></i> {{ so.label }}</dt><dd>{% if so.url %}<a href="{{ so.url }}" target="_blank" rel="noopener">Voir le profil <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>{% else %}{{ nr|raw }}{% endif %}</dd></div>
+          {% endfor %}
+        </dl>
+      </section>
 
-          <div class="user-profile__item">
-            {{ content.field_phonenumber }}
-          </div>
-
-          <div class="user-profile__item">
-            {{ content.field_sur_moi }}
-          </div>
-        </div>
-      </div>
-      {% endif %}
-
-      {% if content.field_linkedin[0] or content.field_facebook[0] or content.field_instagram[0] %}
-      <div class="user-profile__block">
-        <h3 class="user-profile__block-title">
-          {{ 'Réseaux sociaux'|t }}
-        </h3>
-
-        <div class="user-profile__block-body social-links">
-          {% if content.field_linkedin[0] %}
-          <a href="{{ content.field_linkedin[0]['#url'] }}" target="_blank" class="social-link linkedin"
-            aria-label="LinkedIn">
-            <i class="bi bi-linkedin"></i>
-          </a>
-          {% endif %}
-
-          {% if content.field_facebook[0] %}
-          <a href="{{ content.field_facebook[0]['#url'] }}" target="_blank" class="social-link facebook"
-            aria-label="Facebook">
-            <i class="bi bi-facebook"></i>
-          </a>
-          {% endif %}
-
-          {% if content.field_instagram[0] %}
-          <a href="{{ content.field_instagram[0]['#url'] }}" target="_blank" class="social-link instagram"
-            aria-label="Instagram">
-            <i class="bi bi-instagram"></i>
-          </a>
-          {% endif %}
-
-        </div>
-      </div>
-      {% endif %}
-    </section>
+      <section class="gp-box">
+        <header class="gp-box__head">
+          <span class="gp-box__ico"><i class="fa-solid fa-info" aria-hidden="true"></i></span>
+          <h2>À propos</h2>
+        </header>
+        {% if content.field_sur_moi|render|striptags|trim %}
+          <div class="gp-prose">{{ content.field_sur_moi }}</div>
+        {% else %}
+          <p class="gp-blank"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Aucune information renseignée.</p>
+        {% endif %}
+      </section>
+    </div>
   </div>
-  </article>
+</article>

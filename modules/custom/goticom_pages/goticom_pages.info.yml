@@ -1,0 +1,7 @@
+name: 'GOTICOM – Pages'
+type: module
+description: 'Listes et pages de détail (actualités, événements, formations, sondages, membres, représentants) selon la maquette.'
+core_version_requirement: ^10 || ^11
+package: GOTICOM
+dependencies:
+  - goticom_home:goticom_home

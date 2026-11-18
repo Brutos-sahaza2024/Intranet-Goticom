@@ -1,285 +1,138 @@
 {#
-/**
-* @file
-* Default theme implementation to display a node.
-*
-* Available variables:
-* - node: The node entity with limited access to object properties and methods.
-* Only method names starting with "get", "has", or "is" and a few common
-* methods such as "id", "label", and "bundle" are available. For example:
-* - node.getCreatedTime() will return the node creation timestamp.
-* - node.hasField('field_example') returns TRUE if the node bundle includes
-* field_example. (This does not indicate the presence of a value in this
-* field.)
-* - node.isPublished() will return whether the node is published or not.
-* Calling other methods, such as node.delete(), will result in an exception.
-* See \Drupal\node\Entity\Node for a full list of public properties and
-* methods for the node object.
-* - label: (optional) The title of the node.
-* - content: All node items. Use {{ content }} to print them all,
-* or print a subset such as {{ content.field_example }}. Use
-* {{ content|without('field_example') }} to temporarily suppress the printing
-* of a given child element.
-* - author_picture: The node author user entity, rendered using the "compact"
-* view mode.
-* - metadata: Metadata for this node.
-* - date: (optional) Themed creation date field.
-* - author_name: (optional) Themed author name field.
-* - url: Direct URL of the current node.
-* - display_submitted: Whether submission information should be displayed.
-* - attributes: HTML attributes for the containing element.
-* The attributes.class element may contain one or more of the following
-* classes:
-* - node: The current template type (also known as a "theming hook").
-* - node--type-[type]: The current node type. For example, if the node is an
-* "Article" it would result in "node--type-article". Note that the machine
-* name will often be in a short form of the human readable label.
-* - node--view-mode-[view_mode]: The View Mode of the node; for example, a
-* teaser would result in: "node--view-mode-teaser", and
-* full: "node--view-mode-full".
-* The following are controlled through the node publishing options.
-* - node--promoted: Appears on nodes promoted to the front page.
-* - node--sticky: Appears on nodes ordered above other non-sticky nodes in
-* teaser listings.
-* - node--unpublished: Appears on unpublished nodes visible only to site
-* admins.
-* - title_attributes: Same as attributes, except applied to the main title
-* tag that appears in the template.
-* - content_attributes: Same as attributes, except applied to the main
-* content tag that appears in the template.
-* - author_attributes: Same as attributes, except applied to the author of
-* the node tag that appears in the template.
-* - title_prefix: Additional output populated by modules, intended to be
-* displayed in front of the main title tag that appears in the template.
-* - title_suffix: Additional output populated by modules, intended to be
-* displayed after the main title tag that appears in the template.
-* - view_mode: View mode; for example, "teaser" or "full".
-* - teaser: Flag for the teaser state. Will be true if view_mode is 'teaser'.
-* - page: Flag for the full page state. Will be true if view_mode is 'full'.
-*
-* @see template_preprocess_node()
-*
-* @ingroup themeable
-*/
+  Détail d'un appel d'offres (maquette « AO1 »), sans budget ni
+  établissement émetteur : en-tête avec date limite, description, documents,
+  infos pratiques, manifestation d'intérêt et autres appels d'offres.
+  Variables « gp » : goticom_pages_detail_appel_d_offre() (module goticom_pages).
 #}
+<article{{ attributes.addClass('gp', 'gp-detail', 'gp-tone--amber', 'gp-ao') }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
 
+  <nav class="gp-crumbs" aria-label="Fil d'Ariane">
+    <a href="{{ path('<front>') }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Accueil</a>
+    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    <a href="{{ gp.list_url }}">{{ gp.list_label }}</a>
+    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    <span aria-current="page">{{ label }}</span>
+  </nav>
 
-<article{{ attributes.addClass('appel-offre') }}>
-
-  <style>
-    /* ===============================
-       LAYOUT
-    ================================ */
-    .appel-offre {
-      background: #f9fafb;
-    }
-
-    .appel-offre__container {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 2rem;
-    }
-
-    /* ===============================
-       HEADER
-    ================================ */
-    .appel-offre__header h1 {
-      font-weight: 700;
-      margin-bottom: 1rem;
-      color: #111827;
-    }
-
-    /* ===============================
-       CONTENT
-    ================================ */
-    .appel-offre__content h2 {
-      margin-top: 2rem;
-      margin-bottom: 1rem;
-    }
-
-    /* ===============================
-       FILES
-    ================================ */
-    .appel-offre__files {
-      margin-top: 2rem;
-    }
-
-    .appel-offre__file {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1rem;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      margin-bottom: 0.75rem;
-      background: #f9fafb;
-    }
-
-    .appel-offre__file a {
-      font-weight: 500;
-      text-decoration: none;
-    }
-
-    /* ===============================
-       SIDEBAR
-    ================================ */
-    .appel-offre__sidebar,
-    .appel-offre-body {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .appel-offre__card {
-      background: #ffffff;
-      border: 1px solid #e6e8ec;
-      border-radius: 10px;
-      padding: 14px 16px;
-    }
-
-    .appel-offre__card h3 {
-      border-bottom: 1px solid var(--gin-border-color-table-header);
-      padding-bottom: 1rem;
-    }
-
-
-
-    .appel-offre__sidebar .appel-offre_reference,
-    .appel-offre__sidebar .appel-offre__lieu,
-    .appel-offre__sidebar .appel-offre__date {
-      display: flex;
-    }
-
-    .appel-offre__info {
-      display: flex;
-      flex-direction: column;
-
-      gap: 10px;
-
-    }
-
-    /* ===============================
-       FORM
-    ================================ */
-    .appel-offre__form input,
-    .appel-offre__form textarea {
-      width: 100%;
-      padding: 0.65rem;
-      border-radius: 8px;
-      border: 1px solid #d1d5db;
-      margin-bottom: 0.75rem;
-    }
-
-    .icon {
-      background: var(--gin-color-primary);
-      color: #fff;
-      padding: 12px;
-      margin-right: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    @media (max-width:992px) {
-      .appel-offre__container {
-        flex-wrap: wrap;
-        display: flex;
-      }
-      .appel-offre__sidebar, .appel-offre-body {
-        width: 100%;
-      }
-      .appel-offre__file .field--name-field-termes-de-reference,
-      .appel-offre__file .field--name-field-modele-de-cv {
-        width: 100%;
-        display: block;
-      }
-
-      .appel-offre__file .field--name-field-termes-de-reference .file,
-      .appel-offre__file .field--name-field-modele-de-cv .file {
-        display: initial;
-      }
-    }
-
-  </style>
-  <div class="appel-offre__container">
-    {# ================= MAIN CONTENT ================= #}
-    <div class='appel-offre-body'>
-      <div class="appel-offre__card appel-offre__content">
-        {{ content.body }}
-
-        {% if content.field_societe_restreinte[0] %}
-        <div class="appel-offre__societe_restreinte">
-          <i class="bi bi-building-check"></i>{{ content.field_societe_restreinte }}
-        </div>
+  <header class="gp-hero gp-hero--tint">
+    <div class="gp-hero__main">
+      <p class="gp-hero__meta">
+        <span class="gp-badge">{{ gp.kicker }}</span>
+        <span class="gp-status is-{{ gp.status.key }}">{{ gp.status.label }}</span>
+      </p>
+      <h1 class="gp-hero__title">{{ label }}</h1>
+      {% if gp.lede %}<p class="gp-hero__text">{{ gp.lede }}</p>{% endif %}
+      <ul class="gp-hero__facts">
+        {% if gp.reference %}<li><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Réf. : {{ gp.reference }}</li>{% endif %}
+        <li><i class="fa-regular fa-calendar" aria-hidden="true"></i> Publié le {{ gp.published|lower }}</li>
+        {% if gp.deadline %}<li><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Limite : {{ gp.deadline|lower }}</li>{% endif %}
+      </ul>
+      <div class="gp-hero__actions">
+        {% if gp.open and content.field_formulaire[0] %}
+          <a class="gp-btn gp-btn--dark" href="#gp-register"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Je suis intéressé</a>
         {% endif %}
-      </div>
-
-      <div class="appel-offre__card event__actions">
-        {{ content.like_and_dislike }}
-        {{ content.field_commentaires }}
+        {% if content.field_formulaire[0] %}
+          <span class="gp-btn gp-btn--static"><i class="fa-regular fa-envelope-open" aria-hidden="true"></i> Réponses ({{ gp.answers }})</span>
+        {% endif %}
+        {% if gp.documents %}
+          <a class="gp-btn" href="#gp-docs"><i class="fa-solid fa-download" aria-hidden="true"></i> Télécharger les documents</a>
+        {% endif %}
       </div>
     </div>
-
-    {# ================= SIDEBAR ================= #}
-    <aside class="appel-offre__sidebar">
-
-      <div class="appel-offre__card appel-offre__info">
-        <h3>{{ content.field_categorie }}</h3>
-
-        <div class='appel-offre_reference'>
-          <div class="icon">
-            <i class="bi bi-bookmark-check-fill"></i>
-          </div>
-          {{ content.field_reference }}
-        </div>
-
-        {% if content.field_start_date %}
-        <div class='appel-offre__date'>
-          <div class="icon">
-            <i class="bi bi-calendar-event-fill"></i>
-          </div>
-          {{ content.field_start_date }}
-        </div>
-        {% endif %}
-
-        {% if content.field_end_date %}
-        <div class='appel-offre__date'>
-          <div class="icon">
-            <i class="bi bi-calendar-check-fill"></i>
-          </div>
-          {{ content.field_end_date }}
-        </div>
-        {% endif %}
+    {% if gp.deadline_day %}
+      <div class="gp-hero__aside" aria-hidden="true">
+        <span class="gp-deadline">
+          <span class="gp-deadline__label"><i class="fa-solid fa-hourglass-half"></i> Date limite de soumission</span>
+          <b>{{ gp.deadline_day }}</b>
+          <span class="gp-deadline__month">{{ gp.deadline_month }}</span>
+          <span class="gp-status is-{{ gp.status.key }}">{% if gp.status.days is not null %}{{ gp.status.days == 0 ? 'Dernier jour' : 'Plus que ' ~ gp.status.days ~ ' jour' ~ (gp.status.days > 1 ? 's') }}{% else %}Clôturé{% endif %}</span>
+        </span>
       </div>
+    {% endif %}
+  </header>
 
-      {% if content.field_termes_de_reference[0] or content.field_modele_de_cv[0] %}
-      <div class="appel-offre__card appel-offre__termes_de_reference">
-        <div class="appel-offre__files">
-          <h3>{{'Terms of Reference'|t}}</h3>
-          {% if content.field_termes_de_reference[0] %}
-          <div class="appel-offre__file">
-            {{ content.field_termes_de_reference }}
-          </div>
-          {% endif %}
+  <div class="gp-layout">
+    <div class="gp-main">
+      <section class="gp-box">
+        <header class="gp-box__head">
+          <span class="gp-box__ico"><i class="fa-solid fa-list" aria-hidden="true"></i></span>
+          <h2>À propos de l'appel d'offres</h2>
+        </header>
+        <div class="gp-prose">{{ content.body }}</div>
+      </section>
 
-          {% if content.field_modele_de_cv[0] %}
-          <div class="appel-offre__file">
-            {{ content.field_modele_de_cv }}
-          </div>
-          {% endif %}
-        </div>
-      </div>
+      {% if gp.documents %}
+        <section class="gp-box" id="gp-docs">
+          <header class="gp-box__head">
+            <span class="gp-box__ico"><i class="fa-solid fa-paperclip" aria-hidden="true"></i></span>
+            <h2>Documents</h2>
+          </header>
+          <ul class="gp-docs">
+            {% for d in gp.documents %}
+              <li>
+                <a href="{{ d.url }}" download>
+                  <span class="gp-docs__ico"><i class="fa-regular fa-file-pdf" aria-hidden="true"></i></span>
+                  <span class="gp-docs__text"><small>{{ d.label }}</small><b>{{ d.name }}</b>{% if d.size %}<em>{{ d.size }}</em>{% endif %}</span>
+                  <i class="fa-solid fa-download gp-docs__dl" aria-hidden="true"></i>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
       {% endif %}
 
-      {% if content.field_formulaire %}
-      <div class="appel-offre__card appel-offre__form">
-        <h3>{{ 'Are you interested ?' | t }}</h3>
-        {{ content.field_formulaire }}
-      </div>
+      <section class="gp-box gp-comments">
+        <header class="gp-box__head">
+          <span class="gp-box__ico"><i class="fa-regular fa-comments" aria-hidden="true"></i></span>
+          <h2>Commentaires ({{ gp.comments }})</h2>
+          <span class="gp-box__tools">{{ content.like_and_dislike }}</span>
+        </header>
+        {{ content.field_commentaires }}
+      </section>
+    </div>
+
+    <aside class="gp-side gp-side--flow">
+      <section class="gp-box">
+        <header class="gp-box__head">
+          <span class="gp-box__ico"><i class="fa-solid fa-info" aria-hidden="true"></i></span>
+          <h2>Infos pratiques</h2>
+        </header>
+        <dl class="gp-facts">
+          {% if gp.reference %}<div><dt><i class="fa-regular fa-file-lines" aria-hidden="true"></i></dt><dd><small>Référence</small>{{ gp.reference }}</dd></div>{% endif %}
+          <div><dt><i class="fa-solid fa-tag" aria-hidden="true"></i></dt><dd><small>Catégorie</small>{{ gp.kicker }}</dd></div>
+          <div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i></dt><dd><small>Date de publication</small>{{ gp.published }}</dd></div>
+          {% if gp.start %}<div><dt><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></dt><dd><small>Ouverture</small>{{ gp.start }}</dd></div>{% endif %}
+          {% if gp.deadline %}<div><dt><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></dt><dd><small>Date limite de soumission</small>{{ gp.deadline }}</dd></div>{% endif %}
+          {% if gp.places %}<div><dt><i class="fa-solid fa-location-dot" aria-hidden="true"></i></dt><dd><small>Lieu</small>{{ gp.places|join(', ') }}</dd></div>{% endif %}
+        </dl>
+      </section>
+
+      {% if gp.open and content.field_formulaire[0] %}
+        <section class="gp-box gp-register" id="gp-register">
+          <header class="gp-register__head">
+            <h2>Êtes-vous intéressé ?</h2>
+            <p>Faites savoir que vous souhaitez répondre à cet appel d'offres.</p>
+          </header>
+          <div class="gp-register__form">{{ content.field_formulaire }}</div>
+        </section>
       {% endif %}
 
+      {% if gp.others %}
+        <section class="gp-box">
+          <header class="gp-box__head">
+            <span class="gp-box__ico"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></span>
+            <h2>Autres appels d'offres</h2>
+          </header>
+          <ul class="gp-mini">
+            {% for o in gp.others %}
+              <li><a href="{{ o.url }}"><span class="gp-date gp-date--sm"><b>{{ o.day }}</b>{{ o.month }}</span><span><span class="gp-mini__title">{{ o.title }}</span>{% if o.tag %}<small>{{ o.tag }}</small>{% endif %}</span></a></li>
+            {% endfor %}
+          </ul>
+          <a class="gp-more" href="{{ gp.list_url }}">Tous les appels d'offres <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </section>
+      {% endif %}
     </aside>
-
   </div>
-
-  </article>
+</article>
