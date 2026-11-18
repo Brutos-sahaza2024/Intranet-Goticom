@@ -1,5 +1,5 @@
 charts:
-  version: 2.0
+  version: 2.2
   css:
     theme:
       css/charts.css: {}

@@ -88,7 +88,7 @@
 .stm-keys { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; color: #6b7280; font-size: 11px; }
 .stm-keys li { display: inline-flex; align-items: center; gap: 6px; }
 .stm-key { display: inline-block; }
-.stm-key--bar { width: 10px; height: 10px; border-radius: 2px; background: rgba(57, 95, 140, .28); }
+.stm-key--bar { width: 10px; height: 10px; border-radius: 2px; background: rgba(57, 95, 140, .55); }
 .stm-key--line { width: 14px; height: 2px; background: #0c0d25; }
 .stm-chart { position: relative; }
 .stm-chart canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }

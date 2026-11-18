@@ -33,32 +33,18 @@
         displayColors: false,
       };
 
-      // 1. Croissance : barres (inscriptions) + courbe (total des membres).
+      // 1. Croissance : inscriptions par mois (barres).
       once('stm-growth', '#stmGrowth', context).forEach((canvas) => {
         new Chart(canvas, {
           data: {
             labels: (s.months || []).map(monthLabel),
             datasets: [
               {
-                type: 'line',
-                label: 'Total membres',
-                data: s.cumulative,
-                yAxisID: 'total',
-                borderColor: NAVY,
-                backgroundColor: NAVY,
-                borderWidth: 2,
-                // Courbe lissée sans dépassement (le total ne baisse jamais).
-                cubicInterpolationMode: 'monotone',
-                pointRadius: 0,
-                pointHoverRadius: 4,
-                order: 0,
-              },
-              {
                 type: 'bar',
                 label: 'Inscriptions',
                 data: s.signups,
                 yAxisID: 'signups',
-                backgroundColor: 'rgba(57, 95, 140, .28)',
+                backgroundColor: 'rgba(57, 95, 140, .55)',
                 hoverBackgroundColor: BRAND,
                 borderRadius: 4,
                 maxBarThickness: 18,
@@ -74,7 +60,6 @@
             scales: {
               x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 8 } },
               signups: { position: 'left', beginAtZero: true, ticks: { precision: 0 }, grid: { color: GRID }, border: { display: false } },
-              total: { position: 'right', beginAtZero: true, ticks: { precision: 0 }, grid: { display: false }, border: { display: false } },
             },
           },
         });
