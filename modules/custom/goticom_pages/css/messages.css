@@ -2038,3 +2038,128 @@
   /* Titre de page non collant : il ne recouvre plus la conversation. */
   .gp-pm .region-sticky { position: static !important; }
 }
+
+/* ===================== Pages de confirmation (Supprimer, Vider l'historique, Bloquer) ===================== */
+/* Titre normal (pas de majuscules géantes ni de sous-titre de la boîte de réception). */
+.gp-pm--form .page-title {
+  display: block !important;
+  max-width: 900px;
+  color: var(--pm-navy) !important;
+  font-size: clamp(20px, 2vw, 26px) !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.01em;
+  text-transform: none !important;
+  white-space: normal !important;
+}
+.gp-pm--form .page-title::after { content: none !important; display: none !important; }
+.gp-pm--form .region-sticky { position: static !important; padding-top: 12px !important; }
+/* Les boutons de confirmation (déplacés par Gin dans la barre du haut) restent visibles. */
+.gp-pm--form .region-sticky .gin-sticky-form-actions { display: none !important; }
+.gp-pm--form .block-system-main-block {
+  max-width: 900px;
+  padding: 26px 28px !important;
+  border: 1px solid var(--pm-border) !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+  box-shadow: var(--pm-shadow) !important;
+}
+.gp-pm--form .block-system-main-block .gin-layer-wrapper { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+.gp-pm--form .block-system-main-block form { display: flex; flex-direction: column; gap: 18px; }
+.gp-pm--form .block-system-main-block form > :not(.form-actions) { margin: 0 !important; color: var(--pm-text); font-size: 15px; line-height: 1.6; }
+.gp-pm--form .block-system-main-block .form-actions {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 !important;
+  padding: 18px 0 0 !important;
+  border-top: 1px solid var(--pm-border);
+  background: none !important;
+  position: static !important;
+}
+.gp-pm--form .form-actions :is(.button, input[type=submit], a.button) {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0 !important;
+  padding: 0 22px !important;
+  border-radius: 12px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+/* Action principale : rouge (action destructive). */
+.gp-pm--form .form-actions :is(.button--primary, .button--danger, input[type=submit]) {
+  border: 0 !important;
+  background: var(--pm-red) !important;
+  color: #fff !important;
+}
+.gp-pm--form .form-actions :is(.button--primary, .button--danger, input[type=submit]):hover { background: #b3232a !important; }
+/* Annuler : discret. */
+.gp-pm--form .form-actions a:not(.button--primary):not(.button--danger),
+.gp-pm--form .form-actions a.button:not(.button--primary):not(.button--danger) {
+  border: 1px solid var(--pm-border) !important;
+  background: #fff !important;
+  color: var(--pm-text) !important;
+}
+.gp-pm--form .form-actions a:not(.button--primary):not(.button--danger):hover { border-color: var(--pm-primary) !important; color: var(--pm-primary) !important; }
+/* Actions globales de messagerie (Démarrer / Bloquer) inutiles ici. */
+.gp-pm--form .block-private-message-actions-block { display: none !important; }
+/* Copies Gin des boutons dans l'en-tête de page : masquées (les boutons restent dans le formulaire). */
+.gp-pm--form .region-sticky :is(#gin-sticky-edit-submit, #gin-sticky-edit-cancel, [id^="gin-sticky-edit-"], .gin-sticky-form-actions) { display: none !important; }
+/* Une seule carte : le formulaire n'a pas de cadre propre. */
+.gp-pm--form .block-system-main-block form { margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+.gp-pm--form .block-system-main-block form > .form-item,
+.gp-pm--form .block-system-main-block form > div:not(.form-actions) { border: 0 !important; padding: 0 !important; }
+.gp-pm--form .block-system-main-block { align-self: flex-start; }
+/* Page d'une conversation (/private-messages/N) : même hauteur de liste que la boîte de réception. */
+@media (min-width: 1025px) {
+  .gp-pm--thread .block-private-message-inbox-block { height: calc(100vh - 230px); min-height: 520px; overflow-y: auto; }
+}
+@media (max-width: 1024px) {
+  .gp-pm--thread .block-private-message-inbox-block { min-height: max(360px, calc(100dvh - 340px)); }
+}
+/* Messages de l'interlocuteur : avatar + heure sous la bulle, alignés à gauche. */
+.gp-pm .pm-thread-messages .private-message-author-other > .contextual-region { align-items: flex-start !important; }
+.gp-pm .pm-thread-messages .private-message-author-other .user-and-created { order: 2; }
+.gp-pm .pm-thread-messages .private-message-author-other .message-content { order: 1; }
+.gp-pm .pm-thread-messages .private-message .field--name-created { position: static !important; top: auto !important; }
+
+/* ===================== Envoi en cours (réseau lent) ===================== */
+/* L'indicateur Drupal (petit cercle flottant au-dessus de l'éditeur) est
+   remplacé par : barre de progression en haut de la zone de saisie, éditeur
+   estompé et bouton « Envoyer » avec une roue de chargement. */
+.gp-pm form.private-message-add-form .ajax-progress { display: none !important; }
+.gp-pm form.private-message-add-form:has(.ajax-progress) { position: relative; }
+.gp-pm .pm-thread-form:has(.ajax-progress) { position: relative; overflow: hidden; }
+.gp-pm .pm-thread-form:has(.ajax-progress)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -40%;
+  z-index: 3;
+  width: 40%;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--pm-primary), transparent);
+  animation: gp-pm-progress 1.1s ease-in-out infinite;
+}
+@keyframes gp-pm-progress { to { left: 100%; } }
+.gp-pm form.private-message-add-form:has(.ajax-progress) .required-fields {
+  opacity: .55;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+.gp-pm form.private-message-add-form:has(.ajax-progress) input[id^="edit-submit"].button--primary,
+.gp-pm form.private-message-add-form input[id^="edit-submit"].button--primary:disabled {
+  background-color: var(--pm-primary-dark) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Ccircle cx='25' cy='25' r='19' fill='none' stroke='white' stroke-opacity='.3' stroke-width='6'/%3E%3Cpath d='M25 6a19 19 0 0 1 19 19' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 25 25' to='360 25 25' dur='.75s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E") !important;
+  background-size: 18px !important;
+  cursor: progress !important;
+  opacity: 1 !important;
+  box-shadow: 0 0 0 4px rgba(57, 95, 140, .15) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gp-pm .pm-thread-form:has(.ajax-progress)::before { animation: none; left: 0; width: 100%; opacity: .6; }
+}

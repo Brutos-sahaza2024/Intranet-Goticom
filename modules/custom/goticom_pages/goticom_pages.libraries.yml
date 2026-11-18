@@ -11,7 +11,7 @@ pages:
     - goticom_home/home
 
 messages:
-  version: 2.8
+  version: 3.2
   css:
     theme:
       css/messages.css: {}

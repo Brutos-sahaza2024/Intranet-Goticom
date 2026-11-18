@@ -164,6 +164,13 @@ function goticom_pages_preprocess_html(array &$variables): void {
     elseif ($route_name === 'private_message.private_message_page') {
       $variables['attributes']['class'][] = 'gp-pm--inbox';
     }
+    elseif ($route_name === 'entity.private_message_thread.canonical') {
+      $variables['attributes']['class'][] = 'gp-pm--thread';
+    }
+    else {
+      // Confirmations (supprimer, vider l'historique, bloquer) et pages annexes.
+      $variables['attributes']['class'][] = 'gp-pm--form';
+    }
   }
   if ($is_detail || $is_list) {
     $variables['attributes']['class'][] = 'gp-page';
@@ -1268,7 +1275,9 @@ function goticom_pages_poll_state(NodeInterface $node): array {
  * ici : le bouton « Envoyer » disparaissait. On les remet dans le formulaire.
  */
 function goticom_pages_form_alter(array &$form, $form_state, string $form_id): void {
-  if (!str_starts_with($form_id, 'webform_submission_') && !str_starts_with($form_id, 'comment_')) {
+  $pm_confirm = goticom_pages_is_pm_route() && $form_id !== 'private_message_add_form'
+    && !in_array(\Drupal::routeMatch()->getRouteName(), ['private_message.private_message_page', 'private_message.private_message_create', 'entity.private_message_thread.canonical'], TRUE);
+  if (!$pm_confirm && !str_starts_with($form_id, 'webform_submission_') && !str_starts_with($form_id, 'comment_')) {
     return;
   }
   $form['#after_build'][] = 'goticom_pages_form_keep_actions';
@@ -1278,7 +1287,9 @@ function goticom_pages_form_alter(array &$form, $form_state, string $form_id): v
  * After-build : retire le déplacement Gin des boutons (pages « gp » seulement).
  */
 function goticom_pages_form_keep_actions(array $form, $form_state): array {
-  if (!goticom_pages_is_gp_route()) {
+  $pm_confirm = goticom_pages_is_pm_route()
+    && !in_array(\Drupal::routeMatch()->getRouteName(), ['private_message.private_message_page', 'private_message.private_message_create', 'entity.private_message_thread.canonical'], TRUE);
+  if (!$pm_confirm && !goticom_pages_is_gp_route()) {
     return $form;
   }
   unset($form['gin_sticky_actions']);
