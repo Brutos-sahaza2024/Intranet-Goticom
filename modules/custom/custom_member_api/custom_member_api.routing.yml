@@ -29,7 +29,7 @@ custom_member_api.adhesions:
     _controller: '\Drupal\custom_member_api\Controller\AdhesionController::page'
     _title: 'Demandes d’adhésion'
   requirements:
-    _permission: 'administer nodes+edit any member content'
+    _permission: 'manage adhesion requests'
 
 # Valider / Refuser : liens générés par la page ci-dessus, avec jeton CSRF
 # (une URL tapée ou un lien piégé sans jeton est refusé).
@@ -39,7 +39,7 @@ custom_member_api.adhesion_accept:
     _controller: '\Drupal\custom_member_api\Controller\AdhesionController::accept'
     _title: 'Adhésion acceptée'
   requirements:
-    _permission: 'administer nodes+edit any member content'
+    _permission: 'manage adhesion requests'
     _csrf_token: 'TRUE'
     node: \d+
   options:
@@ -53,7 +53,7 @@ custom_member_api.adhesion_refuse:
     _controller: '\Drupal\custom_member_api\Controller\AdhesionController::refuse'
     _title: 'Adhésion refusée'
   requirements:
-    _permission: 'administer nodes+edit any member content'
+    _permission: 'manage adhesion requests'
     _csrf_token: 'TRUE'
     node: \d+
   options:

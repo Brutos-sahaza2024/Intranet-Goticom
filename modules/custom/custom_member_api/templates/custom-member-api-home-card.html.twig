@@ -1,0 +1,52 @@
+{#
+/**
+ * Bloc d'accueil « Demandes d'adhésion » (administrateurs seulement).
+ *
+ * Variables : counts (pending, refused), card (dernière demande en attente
+ * ou NULL), more (autres demandes en attente), url (page des demandes).
+ */
+#}
+<section class="gc-card ahc" aria-labelledby="ahc-title">
+  <header class="ahc__head">
+    <span class="ahc__ico" aria-hidden="true"><i class="bi bi-person-plus"></i></span>
+    <div class="ahc__titles">
+      <h2 id="ahc-title" class="ahc__title">Demandes d’adhésion</h2>
+      <p class="ahc__sub">{{ counts.pending }} en attente · {{ counts.refused }} refusée{{ counts.refused > 1 ? 's' }}</p>
+    </div>
+    <a class="ahc__go" href="{{ url }}" title="Ouvrir les demandes d’adhésion"><i class="bi bi-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden">Ouvrir les demandes d’adhésion</span></a>
+  </header>
+
+  {% if card %}
+    <div class="ahc__label">
+      <span>À traiter</span>
+    </div>
+    <article class="ahc-card{{ card.logo ? ' has-image' }}" tabindex="0" aria-label="Demande de {{ card.company }}">
+      {% if card.logo %}
+        <div class="ahc-card__art has-image" aria-hidden="true" style="background-image: url('{{ card.logo }}');"></div>
+      {% else %}
+        <div class="ahc-card__art" aria-hidden="true"><i></i><i></i><i></i></div>
+      {% endif %}
+      <div class="ahc-card__veil" aria-hidden="true"></div>
+      <div class="ahc-card__top">
+        <span class="ahc-card__logo{{ card.logo ? ' has-logo' }}" aria-hidden="true">{% if card.logo %}<img src="{{ card.logo }}" alt="" loading="lazy">{% else %}{{ card.initial }}{% endif %}</span>
+        <span class="ahc-card__pill"><span class="ahc__dot" aria-hidden="true"></span> En attente</span>
+      </div>
+      <div class="ahc-card__main">
+        <h3 class="ahc-card__title">{{ card.company }}</h3>
+        <p class="ahc-card__date"><i class="bi bi-calendar3" aria-hidden="true"></i> {{ card.date }} · il y a {{ card.ago }}</p>
+        <p class="ahc-card__hint" aria-hidden="true"><span></span> Survolez pour agir</p>
+        <div class="ahc-card__actions">
+          <a class="ahc-btn ahc-btn--ghost" href="{{ card.view_url }}"><i class="bi bi-eye" aria-hidden="true"></i> Voir<span class="visually-hidden"> la fiche de {{ card.company }}</span></a>
+          <a class="ahc-btn ahc-btn--ok" href="{{ card.accept_url }}" onclick="return confirm('Valider l’adhésion de {{ card.company|e('js') }} et créer le compte du représentant ?');"><span class="ahc-btn__ico"><i class="bi bi-check-lg" aria-hidden="true"></i></span> Valider<span class="visually-hidden"> l’adhésion de {{ card.company }}</span></a>
+        </div>
+      </div>
+    </article>
+  {% else %}
+    <div class="ahc__empty">
+      <i class="bi bi-inbox" aria-hidden="true"></i>
+      <p>Aucune demande d’adhésion en attente.</p>
+    </div>
+  {% endif %}
+
+  <a class="ahc__all" href="{{ url }}">Toutes les demandes{% if more %} <span class="ahc__more">+{{ more }}</span>{% endif %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+</section>

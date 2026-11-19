@@ -191,6 +191,19 @@ function goticom_home_entity_view_alter(array &$build, EntityInterface $entity, 
     }
   }
 
+  // « Demandes d'adhésion » en tête de la colonne de droite, uniquement pour
+  // les comptes ayant la permission « manage adhesion requests »
+  // (custom_member_api) ; NULL pour les autres.
+  $adhesions = function_exists('custom_member_api_home_card') ? custom_member_api_home_card() : NULL;
+  if ($adhesions) {
+    $adhesions['#weight'] = -1000;
+    if (isset($build['_layout_builder'][0]['third'])) {
+      $build['_layout_builder'][0]['third'] = ['goticom_adhesions' => $adhesions] + $build['_layout_builder'][0]['third'];
+    }
+  }
+  // Le bloc dépend du droit de chacun : la page varie selon les permissions.
+  $build['#cache']['contexts'][] = 'user.permissions';
+
   if (isset($build['_layout_builder'][0]['third'])) {
     $build['_layout_builder'][0]['third']['goticom_directory'] = $directory;
   }

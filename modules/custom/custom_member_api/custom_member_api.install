@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * @file
+ * Installation et mises à jour du module Custom Member API.
+ */
+
+use Drupal\user\Entity\Role;
+
+/**
+ * Permission « Gérer les demandes d'adhésion » pour l'équipe GOTICOM.
+ *
+ * Réservée aux administrateurs : « Administrateur » (tous les droits),
+ * « Administrateur de Goticom » et « Équipe administrative Goticom ».
+ * Les éditeurs de contenu n'y ont plus accès.
+ */
+function custom_member_api_update_10001() {
+  $granted = [];
+  foreach (['administrateur_goticom', 'staff'] as $rid) {
+    if ($role = Role::load($rid)) {
+      $role->grantPermission('manage adhesion requests')->save();
+      $granted[] = $role->label();
+    }
+  }
+  return t('Permission « Gérer les demandes d’adhésion » donnée à : @roles.', ['@roles' => implode(', ', $granted)]);
+}

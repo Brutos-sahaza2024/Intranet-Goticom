@@ -76,18 +76,7 @@ class AdhesionController extends ControllerBase {
     $search = mb_substr(trim((string) $request->query->get('q', '')), 0, 100);
     $sort = (string) $request->query->get('sort', '');
     $refused = $this->keyValue(self::REFUSED)->getAll();
-
-    $nids = $this->entityTypeManager()->getStorage('node')->getQuery()
-      ->accessCheck(FALSE)
-      ->condition('type', 'member')
-      ->condition('status', 0)
-      ->exists('field_email_du_demandeur')
-      ->sort('created', 'DESC')
-      ->execute();
-    $requests = ['pending' => [], 'refused' => []];
-    foreach ($this->entityTypeManager()->getStorage('node')->loadMultiple($nids) as $node) {
-      $requests[isset($refused[$node->id()]) ? 'refused' : 'pending'][] = $node;
-    }
+    $requests = custom_member_api_adhesion_requests();
 
     $date = \Drupal::service('date.formatter');
     $cards = [];

@@ -1,0 +1,86 @@
+/* Bloc d'accueil « Demandes d'adhésion » — charte GOTICOM. */
+.ahc { --ahc-navy: #0c0d25; --ahc-blue: #395f8c; --ahc-muted: #6b7280; }
+.ahc__head { display: flex; align-items: center; gap: 12px; }
+.ahc__ico { display: grid; flex: 0 0 auto; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #eef3f9; color: var(--ahc-blue); font-size: 20px; }
+.ahc__titles { flex: 1; min-width: 0; }
+.path-frontpage .ahc .ahc__title { margin: 0 !important; padding: 0 !important; color: var(--ahc-navy) !important; font-size: 16px !important; font-weight: 700 !important; line-height: 1.2; }
+.path-frontpage .ahc .ahc__title::before, .path-frontpage .ahc .ahc__title::after { content: none !important; display: none !important; }
+.ahc__sub { margin: 2px 0 0 !important; color: var(--ahc-muted); font-size: 12px; }
+.ahc__go { display: grid; flex: 0 0 auto; place-items: center; width: 36px; height: 36px; border: 1px solid #e6e9ef; border-radius: 50%; color: var(--ahc-navy) !important; text-decoration: none !important; transition: background .15s, color .15s; }
+.ahc__go:hover { background: #eef3f9; color: var(--ahc-blue) !important; }
+.ahc__label { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 10px; color: #9aa3b2; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.ahc__dot { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
+
+/* Carte immersive (même style que la page des demandes, en compact). */
+.ahc-card {
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  min-height: 230px; padding: 14px; overflow: hidden; border-radius: 18px; outline: none; color: #fff;
+  background: linear-gradient(180deg, #4f7cbd 0%, #3a63a0 40%, #1c2e57 80%, #0f1a36 100%);
+  transition: box-shadow .35s var(--ease);
+}
+.ahc-card:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ahc-blue); }
+.ahc-card__art { position: absolute; inset: 0; z-index: -2; transition: transform .35s var(--ease); transform-origin: 50% 80%; }
+.ahc-card__art::before { content: ""; position: absolute; top: 2%; right: -8%; width: 48%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .12); }
+.ahc-card__art i {
+  position: absolute; bottom: 0; border: 1px solid rgba(255, 255, 255, .18); border-bottom: 0;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, .14) 1px, transparent 1px) 0 0 / 25% 100%,
+    linear-gradient(rgba(255, 255, 255, .14) 1px, transparent 1px) 0 0 / 100% 30px,
+    linear-gradient(180deg, rgba(160, 190, 235, .45), rgba(28, 46, 87, .15));
+}
+.ahc-card__art i:nth-child(1) { left: 9%; width: 27%; height: 62%; }
+.ahc-card__art i:nth-child(2) { left: 39%; width: 32%; height: 78%; }
+.ahc-card__art i:nth-child(3) { left: 74%; width: 22%; height: 56%; }
+.ahc-card__veil { position: absolute; inset: 0; z-index: -1; opacity: 0; background: linear-gradient(180deg, rgba(15, 26, 54, .35), rgba(12, 18, 42, .9) 60%); transition: opacity .35s var(--ease); }
+.ahc-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ahc-card__logo { display: grid; place-items: center; width: 42px; height: 42px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .35); border-radius: 12px; background: rgba(255, 255, 255, .16); font-size: 17px; font-weight: 700; backdrop-filter: blur(6px); }
+.ahc-card__logo.has-logo { background: #fff; }
+.ahc-card__logo img { width: 100%; height: 100%; padding: 4px; object-fit: contain; }
+.ahc-card__pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: #fdf3df; color: #8a5300; font-size: 12px; font-weight: 700; }
+.ahc-card__main { display: flex; flex-direction: column; gap: 6px; }
+.path-frontpage .ahc .ahc-card__title { margin: 0 !important; padding: 0 !important; color: #fff !important; font-size: 22px !important; font-weight: 800 !important; line-height: 1.15; overflow-wrap: anywhere; }
+.ahc-card__date { display: flex; align-items: center; gap: 8px; margin: 0 !important; color: rgba(255, 255, 255, .88); font-size: 13px; }
+.ahc-card__hint { display: flex; align-items: center; gap: 10px; margin: 6px 0 0 !important; color: rgba(255, 255, 255, .8); font-size: 12px; }
+.ahc-card__hint span { width: 24px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .7); }
+.ahc-card__actions { display: none; gap: 8px; margin-top: 8px; opacity: 0; transform: translateY(8px); transition: opacity .35s var(--ease), transform .35s var(--ease); }
+.ahc-btn { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none !important; white-space: nowrap; }
+.ahc-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ahc-btn--ghost { border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .1); color: #fff !important; backdrop-filter: blur(6px); }
+.ahc-btn--ghost:hover { background: rgba(255, 255, 255, .2); }
+.ahc-btn--ok { background: #fff; color: var(--ahc-navy) !important; box-shadow: 0 8px 18px rgba(0, 0, 0, .25); }
+.ahc-btn--ok:hover { background: #eef3f9; }
+.ahc-btn__ico { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ahc-blue); color: #fff; font-size: 12px; }
+
+/* Survol / focus clavier / toucher : actions visibles. */
+.ahc-card:is(:hover, :focus-within) { box-shadow: 0 16px 34px rgba(12, 13, 37, .2); }
+.ahc-card:is(:hover, :focus-within) .ahc-card__art { transform: scale(1.05); }
+.ahc-card:is(:hover, :focus-within) .ahc-card__veil { opacity: 1; }
+.ahc-card:is(:hover, :focus-within) .ahc-card__hint { display: none; }
+.ahc-card:is(:hover, :focus-within) .ahc-card__actions { display: flex; animation: ahc-in .35s cubic-bezier(.22, .61, .36, 1) forwards; }
+@keyframes ahc-in { to { opacity: 1; transform: none; } }
+/* Écrans tactiles : actions toujours visibles (pas de survol). */
+@media (hover: none) and (pointer: coarse) {
+  .ahc-card__hint { display: none; }
+  .ahc-card__veil { opacity: 1; }
+  .ahc-card__actions { display: flex; opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ahc-card *, .ahc-card { transition: none !important; animation: none !important; }
+  .ahc-card:is(:hover, :focus-within) .ahc-card__actions { opacity: 1; transform: none; }
+}
+
+.ahc__empty { margin-top: 16px; padding: 22px 12px; border: 1px dashed #d5dce7; border-radius: 16px; color: var(--ahc-muted); font-size: 13px; text-align: center; }
+.ahc__empty i { display: block; margin-bottom: 6px; color: #9fb4cf; font-size: 26px; }
+.ahc__empty p { margin: 0 !important; }
+.ahc__all { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #eef1f6; color: var(--ahc-blue) !important; font-size: 14px; font-weight: 700; text-decoration: none !important; }
+.ahc__all:hover { text-decoration: underline !important; }
+.ahc__more { padding: 1px 8px; border-radius: 999px; background: #eef3f9; font-size: 12px; }
+
+/* Logo de l'entreprise en fond (comme sur la page des demandes). */
+.ahc-card__art.has-image { background-color: #fff; background-position: center; background-repeat: no-repeat; background-size: cover; }
+.ahc-card__art.has-image::before { display: none; }
+.ahc-card.has-image::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(12, 13, 37, .3) 0%, rgba(12, 13, 37, 0) 30%, rgba(12, 13, 37, .3) 55%, rgba(12, 13, 37, .9) 100%);
+}

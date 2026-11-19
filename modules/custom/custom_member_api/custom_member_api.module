@@ -117,10 +117,81 @@ function custom_member_api_entity_delete(\Drupal\Core\Entity\EntityInterface $en
 }
 
 /**
+ * Demandes d'adhésion classées : ['pending' => nodes, 'refused' => nodes].
+ *
+ * Une demande = fiche « member » non publiée créée par le formulaire
+ * (e-mail du demandeur renseigné). Les plus récentes d'abord.
+ */
+function custom_member_api_adhesion_requests(): array {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $nids = $storage->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('type', 'member')
+    ->condition('status', 0)
+    ->exists('field_email_du_demandeur')
+    ->sort('created', 'DESC')
+    ->execute();
+  $refused = \Drupal::keyValue('custom_member_api.adhesion_refused')->getAll();
+  $requests = ['pending' => [], 'refused' => []];
+  foreach ($storage->loadMultiple($nids) as $node) {
+    $requests[isset($refused[$node->id()]) ? 'refused' : 'pending'][] = $node;
+  }
+  return $requests;
+}
+
+/**
+ * Bloc « Demandes d'adhésion » de l'accueil, ou NULL sans le droit.
+ *
+ * Visible uniquement avec la permission « manage adhesion requests » (même
+ * contrôle que la page et les boutons Valider / Refuser).
+ */
+function custom_member_api_home_card(): ?array {
+  $account = \Drupal::currentUser();
+  if (!$account->hasPermission('manage adhesion requests')) {
+    return NULL;
+  }
+  $requests = custom_member_api_adhesion_requests();
+  $card = NULL;
+  if ($node = reset($requests['pending']) ?: NULL) {
+    $date = \Drupal::service('date.formatter');
+    $logo = NULL;
+    if ($node->hasField('field_logo_wp') && !$node->get('field_logo_wp')->isEmpty()) {
+      $file = $node->get('field_logo_wp')->first()->entity;
+      $logo = $file ? \Drupal::service('file_url_generator')->generateString($file->getFileUri()) : NULL;
+    }
+    $front = \Drupal\Core\Url::fromRoute('<front>')->toString();
+    $card = [
+      'company' => $node->label(),
+      'initial' => mb_strtoupper(mb_substr(trim($node->label()), 0, 1)),
+      'logo' => $logo,
+      'date' => $date->format($node->getCreatedTime(), 'custom', 'd/m/Y'),
+      'ago' => $date->formatTimeDiffSince($node->getCreatedTime(), ['granularity' => 1]),
+      'view_url' => $node->toUrl()->toString(),
+      // Après validation, retour à l'accueil.
+      'accept_url' => \Drupal\Core\Url::fromRoute('custom_member_api.adhesion_accept', ['node' => $node->id()], ['query' => ['destination' => $front]])->toString(),
+    ];
+  }
+  return [
+    '#theme' => 'custom_member_api_home_card',
+    '#counts' => ['pending' => count($requests['pending']), 'refused' => count($requests['refused'])],
+    '#card' => $card,
+    '#more' => max(0, count($requests['pending']) - 1),
+    '#url' => \Drupal\Core\Url::fromRoute('custom_member_api.adhesions')->toString(),
+    '#attached' => ['library' => ['custom_member_api/home']],
+    // Liens avec jeton propre au compte : rendu par utilisateur, court.
+    '#cache' => ['contexts' => ['user'], 'tags' => ['node_list'], 'max-age' => 300],
+  ];
+}
+
+/**
  * Implements hook_theme().
  */
 function custom_member_api_theme() {
   return [
+    'custom_member_api_home_card' => [
+      'variables' => ['counts' => [], 'card' => NULL, 'more' => 0, 'url' => ''],
+      'template' => 'custom-member-api-home-card',
+    ],
     'custom_member_api_adhesions' => [
       'variables' => [
         'tab' => 'pending',

@@ -1,0 +1,4 @@
+manage adhesion requests:
+  title: 'Gérer les demandes d’adhésion'
+  description: 'Voir, valider et refuser les demandes reçues par le formulaire d’adhésion (page « Demandes d’adhésion » et bloc de l’accueil). Valider publie l’entreprise et crée un compte.'
+  restrict access: true
