@@ -62,15 +62,23 @@ function user_toolbar_avatar_preprocess_navigation(&$variables) {
               });
           }
 
-          // Au chargement
-          document.addEventListener('DOMContentLoaded', removeIconText);
-
-          // Après mutations (AJAX / Gin)
-          const observer = new MutationObserver(removeIconText);
-          observer.observe(document.body, {
-            childList: true,
-            subtree: true
-          });
+          // Ce script est placé dans <head> : document.body n'existe pas
+          // encore, on attend donc le DOM avant d'observer (sinon erreur
+          // « MutationObserver… parameter 1 is not of type 'Node' »).
+          function start() {
+            removeIconText();
+            // Après mutations (AJAX / Gin)
+            new MutationObserver(removeIconText).observe(document.body, {
+              childList: true,
+              subtree: true
+            });
+          }
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', start);
+          }
+          else {
+            start();
+          }
         })();
       ";
 

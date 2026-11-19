@@ -1,0 +1,8 @@
+# « Membres > Demandes d'adhésion » (visible seulement avec la permission).
+custom_member_api.adhesions:
+  title: 'Demandes d’adhésion'
+  description: 'Valider ou refuser les demandes reçues par le formulaire d’inscription.'
+  route_name: custom_member_api.adhesions
+  menu_name: main
+  parent: 'menu_link_content:8b863b50-11e8-45ab-a2e7-85099f69909c'
+  weight: 10

@@ -10,6 +10,9 @@
       <h1 class="gp-head__title">{{ config.title }}</h1>
       <p class="gp-head__lead">{{ config.lead }}</p>
     </div>
+    {% if config.back %}
+      <a class="gp-head__back" href="{{ config.back.url }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ config.back.label }}</a>
+    {% endif %}
   </header>
 
   <form class="gp-filters" action="{{ f.action }}" method="get" role="search">
@@ -84,7 +87,40 @@
     <p class="gp-count"><b>{{ total }}</b> {{ total > 1 ? config.count_label[1] : config.count_label[0] }}</p>
   {% endif %}
 
-  {% if items|length and config.layout == 'people' %}
+  {% if items|length and config.layout == 'sectors' %}
+    {% set filled = items|filter(i => i.count > 0) %}
+    {% set empty_sectors = items|filter(i => i.count == 0) %}
+    {% if filled|length %}
+      <div class="gp-sectors">
+        {% for item in filled %}
+          <a class="gp-sector" href="{{ item.url }}">
+            <span class="gp-sector__top">
+              <span class="gp-sector__ico" aria-hidden="true"><i class="{{ item.icon }}"></i></span>
+              <span class="gp-sector__count"><b>{{ item.count }}</b> {{ item.count > 1 ? 'entreprises' : 'entreprise' }}</span>
+            </span>
+            <span class="gp-sector__name">{{ item.title }}</span>
+            <span class="gp-sector__foot">
+              <span class="gp-sector__logos" aria-hidden="true">
+                {% for l in item.logos %}
+                  <span class="gp-sector__logo" title="{{ l.title }}">{% if l.logo %}<img src="{{ l.logo }}" alt="" loading="lazy">{% else %}<b>{{ l.initials }}</b>{% endif %}</span>
+                {% endfor %}
+                {% if item.count > item.logos|length %}<span class="gp-sector__logo gp-sector__more">+{{ item.count - item.logos|length }}</span>{% endif %}
+              </span>
+              <span class="gp-sector__go">Voir <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if empty_sectors|length %}
+      <h2 class="gp-sectors__sub">Secteurs sans entreprise membre pour l’instant</h2>
+      <ul class="gp-sectors-empty">
+        {% for item in empty_sectors %}
+          <li><a href="{{ item.url }}"><i class="{{ item.icon }}" aria-hidden="true"></i> {{ item.title }}</a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% elseif items|length and config.layout == 'people' %}
     <ul class="gp-rows">
       {% for item in items %}
         <li class="gp-row">

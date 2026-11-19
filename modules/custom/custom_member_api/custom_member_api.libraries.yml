@@ -1,0 +1,10 @@
+adhesions:
+  version: 3.3
+  css:
+    theme:
+      css/adhesions.css: {}
+  js:
+    js/adhesions.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

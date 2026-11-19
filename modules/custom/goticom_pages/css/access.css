@@ -1,0 +1,394 @@
+/**
+ * Pages d'accès : connexion (maquette « P log »), mot de passe oublié,
+ * création de compte et formulaire d'adhésion.
+ * Charte GOTICOM : marine #0c0d25, bleu #395f8c (jamais le jaune de la maquette).
+ */
+:root {
+  --gp-a-navy: #0c0d25;
+  --gp-a-blue: #395f8c;
+  --gp-a-blue-soft: #eef3f9;
+  --gp-a-line: #e1e6ee;
+  --gp-a-muted: #5b6474;
+  --gp-a-bg: #f7f8fb;
+}
+
+/* ---------- Connexion / compte : colonne formulaire ---------- */
+body.gin-login { background: var(--gp-a-bg); }
+body.gin-login .user-form-page__user-form { background: var(--gp-a-bg); }
+body.gin-login .user-form-page .layout-container { max-width: 448px; }
+body.gin-login .user-form-page__user-form img { max-width: 200px !important; height: auto; }
+
+/* Le titre Gin reste pour les lecteurs d'écran ; le titre visible vient du formulaire. */
+body.gin-login .path-user .user-form-page__page-title,
+body.gin-login.path-user .user-login-form ~ h1,
+body.gin-login:has(.gp-login__intro) .user-form-page__page-title {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+body.gin-login .user-form-page__page-title { color: var(--gp-a-navy) !important; font-weight: 800 !important; letter-spacing: -.02em; }
+
+.gp-login__intro { margin: 0 0 26px; }
+.gp-login__kicker { margin: 0 0 10px !important; color: var(--gp-a-blue); font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.gp-login__title { margin: 0 0 12px !important; color: var(--gp-a-navy); font-size: clamp(30px, 4vw, 42px); font-weight: 800; line-height: 1.05; letter-spacing: -.01em; text-transform: uppercase; }
+.gp-login__lead { margin: 0 !important; color: var(--gp-a-muted); font-size: 14px; line-height: 1.6; }
+
+body.gin-login .user-form-page .form-item { margin-block: 0 18px !important; }
+body.gin-login .user-form-page .form-item__label { color: var(--gp-a-navy); font-size: 13px; font-weight: 600; }
+body.gin-login .user-form-page .form-element:not([type="checkbox"]):not([type="radio"]) {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 18px !important;
+  border: 1px solid var(--gp-a-line) !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  box-shadow: 0 1px 2px rgba(12, 13, 37, .04) !important;
+  color: var(--gp-a-navy);
+  font-size: 15px;
+  transition: border-color .15s, box-shadow .15s;
+}
+body.gin-login .user-form-page .form-element:not([type="checkbox"]):not([type="radio"]):focus {
+  border-color: var(--gp-a-blue) !important;
+  box-shadow: 0 0 0 4px rgba(57, 95, 140, .15) !important;
+  outline: none;
+}
+body.gin-login .user-form-page .form-item__description { color: var(--gp-a-muted); font-size: 12px; }
+
+/* Afficher / masquer le mot de passe. */
+.gp-pass { position: relative; display: block; }
+.gp-pass input { padding-right: 52px !important; }
+.gp-pass__toggle {
+  position: absolute; top: 50%; right: 8px; transform: translateY(-50%);
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--gp-a-muted); cursor: pointer; font-size: 17px;
+}
+.gp-pass__toggle:hover { background: var(--gp-a-blue-soft); color: var(--gp-a-blue); }
+.gp-pass__toggle:focus-visible { outline: 2px solid var(--gp-a-blue); outline-offset: 1px; }
+
+.gp-login__forgot {
+  display: block; width: max-content; margin: -6px 0 16px auto;
+  color: var(--gp-a-blue) !important; font-size: 13px; font-weight: 600; text-decoration: none !important;
+}
+.gp-login__forgot:hover { text-decoration: underline !important; }
+
+body.gin-login .user-form-page .form-actions { margin: 0 !important; }
+body.gin-login .user-form-page .button {
+  width: 100%; min-height: 50px; margin: 0 !important; padding: 0 20px !important;
+  border-radius: 999px !important; font-size: 15px !important; font-weight: 700 !important;
+}
+body.gin-login .user-form-page .button--primary {
+  border-color: var(--gp-a-blue) !important; background: var(--gp-a-blue) !important; color: #fff !important;
+  box-shadow: 0 10px 22px rgba(57, 95, 140, .25) !important;
+}
+body.gin-login .user-form-page .button--primary:hover { background: #2f4f76 !important; }
+body.gin-login .user-form-page .button--secondary,
+body.gin-login .user-form-page .register-button {
+  display: flex !important; align-items: center; justify-content: center;
+  border: 1.5px solid var(--gp-a-blue) !important; background: #fff !important; color: var(--gp-a-blue) !important;
+  box-shadow: none !important; text-decoration: none !important;
+}
+body.gin-login .user-form-page .button--secondary:hover,
+body.gin-login .user-form-page .register-button:hover { background: var(--gp-a-blue-soft) !important; }
+body.gin-login .user-form-page .more-links { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+body.gin-login .user-form-page .more-links .link--more { color: var(--gp-a-blue) !important; font-size: 13px; text-align: center; }
+
+/* Lien vers la demande d'adhésion. */
+.gp-login__join {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  border: 1px solid var(--gp-a-line); border-radius: 16px; background: #fff;
+  color: var(--gp-a-navy) !important; text-decoration: none !important;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.gp-login__join:hover { border-color: #c9d6e6; box-shadow: 0 10px 24px rgba(12, 13, 37, .08); transform: translateY(-1px); }
+.gp-login__join:focus-visible { outline: 2px solid var(--gp-a-blue); outline-offset: 2px; }
+.gp-login__join-ico { display: grid; flex: 0 0 auto; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--gp-a-blue-soft); color: var(--gp-a-blue); font-size: 18px; }
+.gp-login__join-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; line-height: 1.35; }
+.gp-login__join-text b { font-weight: 700; }
+.gp-login__join-text span { color: var(--gp-a-blue); font-weight: 600; }
+.gp-login__join-arrow { color: var(--gp-a-blue); font-size: 16px; }
+.gp-login__note { margin: 6px 0 0 !important; color: var(--gp-a-muted); font-size: 12px; line-height: 1.5; text-align: center; }
+
+/* ---------- Connexion / compte : panneau de droite ---------- */
+body.gin-login .user-form-page__wallpaper {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 85% 12%, rgba(57, 95, 140, .55), transparent 42%),
+    radial-gradient(circle at 10% 95%, rgba(57, 95, 140, .35), transparent 45%),
+    linear-gradient(160deg, #1b2a4a 0%, var(--gp-a-navy) 70%) !important;
+}
+body.gin-login .user-form-page__wallpaper img { display: none !important; }
+body.gin-login .user-form-page__wallpaper::before,
+body.gin-login .user-form-page__wallpaper::after {
+  content: ""; position: absolute; border: 1px solid rgba(255, 255, 255, .08); border-radius: 50%; pointer-events: none;
+}
+body.gin-login .user-form-page__wallpaper::before { top: -18%; right: -22%; width: 70%; aspect-ratio: 1; }
+body.gin-login .user-form-page__wallpaper::after { bottom: -30%; left: -20%; width: 85%; aspect-ratio: 1; border-color: rgba(255, 255, 255, .06); }
+.gp-login__quote { position: absolute; right: 8%; bottom: 9%; left: 8%; z-index: 1; max-width: 560px; color: #fff; }
+.gp-login__quote p { margin: 0 0 14px !important; font-size: clamp(22px, 2.2vw, 30px); font-weight: 700; line-height: 1.3; }
+.gp-login__quote span { color: rgba(255, 255, 255, .7); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.gp-login__quote::before { content: ""; display: block; width: 44px; height: 3px; margin-bottom: 18px; border-radius: 3px; background: #7fa3cf; }
+
+@media (max-width: 1024px) {
+  body.gin-login .user-form-page__wallpaper { display: none; }
+}
+@media (max-width: 600px) {
+  body.gin-login .user-form-page .layout-container { padding-inline: 20px; }
+  body.gin-login .user-form-page__user-form img { max-width: 150px !important; }
+  .gp-login__intro { margin-bottom: 20px; }
+}
+
+/* ---------- Formulaire d'adhésion (/form/inscription) ----------
+   Deux colonnes : panneau marine (présentation) + carte du formulaire. */
+body.path-webform:has(.gp-adh-form) {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(57, 95, 140, .12), transparent 40%),
+    radial-gradient(circle at 0% 100%, rgba(57, 95, 140, .08), transparent 45%),
+    var(--gp-a-bg);
+}
+body.path-webform:has(.gp-adh-form) .page-title,
+body.path-webform:has(.gp-adh-form) .region-sticky:not(:has(.button)) { display: none; }
+body.path-webform:has(.gp-adh-form) .layout-container,
+body.path-webform:has(.gp-adh-form) .page-content { max-width: none; padding-inline: 0; }
+
+.gp-adh-form {
+  display: grid;
+  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+  grid-auto-rows: min-content;
+  align-items: start;
+  column-gap: 0;
+  max-width: 1180px;
+  margin: 32px auto 48px !important;
+  overflow: hidden;
+  border: 1px solid var(--gp-a-line);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 30px 70px rgba(12, 13, 37, .1);
+}
+.gp-adh-form > * { grid-column: 2; min-width: 0; margin-inline: 44px; }
+.gp-adh-form > .gp-adh__aside { grid-column: 1; grid-row: 1 / span 20; align-self: stretch; margin: 0; }
+
+/* Panneau de présentation. */
+.gp-adh__aside {
+  position: relative; display: flex; flex-direction: column; gap: 22px; padding: 36px 34px; overflow: hidden; color: #fff;
+  background:
+    radial-gradient(circle at 110% -10%, rgba(127, 163, 207, .45), transparent 45%),
+    radial-gradient(circle at -20% 110%, rgba(57, 95, 140, .6), transparent 50%),
+    linear-gradient(165deg, #1b2a4a 0%, var(--gp-a-navy) 70%);
+}
+.gp-adh__aside::after {
+  content: ""; position: absolute; right: -90px; bottom: -90px; width: 260px; height: 260px;
+  border: 1px solid rgba(255, 255, 255, .1); border-radius: 50%; pointer-events: none;
+}
+.gp-adh__logo { display: inline-flex; width: max-content; padding: 10px 16px; border-radius: 14px; background: #fff; }
+.gp-adh__logo img { display: block; width: auto; height: 36px; }
+.gp-adh__kicker { margin: 4px 0 -12px !important; color: #a9c1e0; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.gp-adh__title { margin: 0 !important; color: #fff !important; font-size: clamp(26px, 2.4vw, 32px) !important; font-weight: 800 !important; line-height: 1.15; }
+.gp-adh__lead { margin: -6px 0 0 !important; color: rgba(255, 255, 255, .78); font-size: 14px; line-height: 1.65; }
+.gp-adh__benefits { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.gp-adh__benefits li { display: flex; gap: 14px; margin: 0; font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, .72); }
+.gp-adh__benefits li b { display: block; color: #fff; font-size: 14px; }
+.gp-adh__b-ico { display: grid; flex: 0 0 auto; place-items: center; width: 40px; height: 40px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 12px; background: rgba(255, 255, 255, .08); color: #cfe0f5; font-size: 18px; }
+.gp-adh__how { padding: 16px 18px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 18px; background: rgba(255, 255, 255, .06); }
+.gp-adh__how-title { margin: 0 0 10px !important; color: #fff; font-size: 13px; font-weight: 700; }
+.gp-adh__how ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.gp-adh__how li { display: flex; align-items: center; gap: 10px; margin: 0; color: rgba(255, 255, 255, .8); font-size: 13px; }
+.gp-adh__how li b { display: grid; flex: 0 0 auto; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--gp-a-navy); font-size: 12px; }
+.gp-adh__login {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; width: max-content; margin-top: auto; padding: 10px 18px;
+  border: 1px solid rgba(255, 255, 255, .3); border-radius: 999px; color: #fff !important; font-size: 13px; text-decoration: none !important;
+}
+.gp-adh__login:hover { background: rgba(255, 255, 255, .1); }
+.gp-adh__login:focus-visible, .gp-adh__logo:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* Étapes (barre de progression Webform) en pastilles : l'étape entière est la pastille. */
+.gp-adh-form .webform-progress { margin-top: 36px; margin-bottom: 8px; }
+.gp-adh-form .progress-tracker { display: flex; gap: 10px; margin: 0; padding: 0; }
+.gp-adh-form .progress-step {
+  display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; margin: 0; padding: 10px 14px;
+  border: 1px solid var(--gp-a-line); border-radius: 14px; background: #f8fafc;
+}
+.gp-adh-form .progress-marker { position: static !important; flex: 0 0 auto; width: 28px !important; height: 28px !important; padding: 0 !important; }
+.gp-adh-form .progress-marker::before {
+  position: static !important; display: grid !important; place-items: center; width: 28px !important; height: 28px !important;
+  border-radius: 50%; background: #dde4ee !important; color: #fff !important; font-size: 13px; font-weight: 700; line-height: 1 !important;
+}
+.gp-adh-form .progress-marker::after { display: none !important; }
+.gp-adh-form .progress-text { min-width: 0; padding: 0 !important; }
+.gp-adh-form .progress-title { margin: 0; padding: 0 !important; color: var(--gp-a-muted); font-size: 13px; font-weight: 600; line-height: 1.3; text-align: left; }
+.gp-adh-form .progress-step.is-active { border-color: var(--gp-a-blue); background: var(--gp-a-blue-soft); }
+.gp-adh-form .progress-step.is-active .progress-marker::before,
+.gp-adh-form .progress-step.is-complete .progress-marker::before { background: var(--gp-a-blue) !important; }
+.gp-adh-form .progress-step.is-active .progress-title { color: var(--gp-a-navy); }
+.gp-adh-form .progress-step.is-complete .progress-title { color: var(--gp-a-blue); }
+.gp-adh-form .webform-progress__summary { margin-top: 10px; color: var(--gp-a-muted); font-size: 12px; text-align: right; }
+.gp-adh-form .webform-progress__percentage { color: var(--gp-a-blue); font-weight: 700; }
+/* Barre fine de pourcentage sous les étapes. */
+.gp-adh-form .webform-progress-bar { height: 4px; margin-top: 10px; overflow: hidden; border-radius: 4px; background: #eef1f6; }
+.gp-adh-form .webform-progress-bar__complete { height: 100%; border-radius: 4px; background: var(--gp-a-blue); }
+
+/* Sections et champs. */
+.gp-adh-form .webform-section-title {
+  display: flex; align-items: center; gap: 10px; margin: 18px 0 20px !important; padding: 0 !important; border: 0 !important;
+  color: var(--gp-a-navy); font-size: 20px; font-weight: 800;
+}
+.gp-adh-form .webform-section-title::before {
+  content: "\F1DD"; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px;
+  background: var(--gp-a-blue-soft); color: var(--gp-a-blue); font-family: "bootstrap-icons" !important; font-size: 18px; font-weight: 400;
+}
+.gp-adh-form .js-form-item-prenom ~ * .webform-section-title::before { content: "\F4E1"; }
+.gp-adh-form [data-drupal-selector="edit-renseignements-personnels"] .webform-section-title::before { content: "\F4E1"; }
+.gp-adh-form .webform-section-wrapper { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+.gp-adh-form .webform-section-wrapper > .form-type--textarea,
+.gp-adh-form .webform-section-wrapper > fieldset,
+.gp-adh-form .webform-section-wrapper > .webform-type-webform-checkboxes-other,
+.gp-adh-form .webform-section-wrapper > .form-type--managed-file,
+.gp-adh-form .webform-section-wrapper > .js-form-type-webform-image-file,
+.gp-adh-form .webform-section-wrapper > .form-item--email-perso { grid-column: 1 / -1; }
+.gp-adh-form .form-item { margin-block: 0 18px !important; }
+.gp-adh-form .form-item__label, .gp-adh-form legend .fieldset__label { margin-bottom: 6px; color: var(--gp-a-navy); font-size: 13px; font-weight: 700; }
+.gp-adh-form .form-item__label.form-required::after, .gp-adh-form .fieldset__label.form-required::after { color: #d93a2f; }
+.gp-adh-form .form-element:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  width: 100% !important; max-width: none !important; min-height: 48px; padding-inline: 16px !important;
+  border: 1px solid var(--gp-a-line) !important; border-radius: 14px !important; background: #fbfcfe !important;
+  box-shadow: none !important; color: var(--gp-a-navy); font-size: 14px; transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.gp-adh-form .form-element:not([type="checkbox"]):not([type="radio"]):hover { border-color: #cfd8e5 !important; }
+.gp-adh-form .form-element:focus { border-color: var(--gp-a-blue) !important; background: #fff !important; box-shadow: 0 0 0 4px rgba(57, 95, 140, .14) !important; outline: none; }
+.gp-adh-form .form-element::placeholder { color: #9aa3b2; }
+.gp-adh-form textarea.form-element { min-height: 140px; padding-block: 14px !important; line-height: 1.55; }
+.gp-adh-form .form-item__description { margin-top: 6px; color: var(--gp-a-muted); font-size: 12px; }
+.gp-adh-form .webform-counter-message, .gp-adh-form .text-count-message { margin-top: 4px; color: #9aa3b2; font-size: 11px; text-align: right; }
+.gp-adh-form .form-item--error .form-element { border-color: #d93a2f !important; background: #fff8f7 !important; }
+.gp-adh-form .form-item--error-message { color: #b42318; font-size: 12px; }
+
+/* Logo : zone de dépôt. */
+.gp-adh-form .js-form-type-webform-image-file .js-form-managed-file,
+.gp-adh-form .form-type--managed-file .js-form-managed-file,
+.gp-adh-form .js-form-type-webform-image-file .form-managed-file {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px;
+  border: 1.5px dashed #c9d6e6; border-radius: 16px; background: #f8fafd;
+}
+.gp-adh-form .js-form-type-webform-image-file .form-managed-file::before {
+  content: "\F4F8"; display: grid; flex: 0 0 auto; place-items: center; width: 46px; height: 46px; border-radius: 14px;
+  background: #fff; color: var(--gp-a-blue); font-family: "bootstrap-icons"; font-size: 22px; box-shadow: 0 2px 6px rgba(12, 13, 37, .06);
+}
+.gp-adh-form input[type="file"] { flex: 1; min-width: 0; height: auto !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--gp-a-muted); font-size: 13px; }
+.gp-adh-form input[type="file"]::file-selector-button {
+  margin-right: 12px; padding: 9px 16px; border: 1.5px solid var(--gp-a-blue); border-radius: 999px;
+  background: #fff; color: var(--gp-a-blue); cursor: pointer; font-weight: 700;
+}
+.gp-adh-form input[type="file"]::file-selector-button:hover { background: var(--gp-a-blue-soft); }
+.gp-adh-form .form-managed-file .button { min-height: 38px; border-radius: 999px !important; }
+
+/* Contributions : pastilles. */
+.gp-adh-form fieldset { margin: 0 0 18px; padding: 0; border: 0; background: none; box-shadow: none; }
+.gp-adh-form .fieldset__wrapper { margin: 0 !important; padding: 0 !important; }
+.gp-adh-form .form-checkboxes { display: flex; flex-wrap: wrap; gap: 8px; }
+.gp-adh-form .form-checkboxes .form-type--checkbox { position: relative; margin: 0 !important; }
+.gp-adh-form .form-checkboxes .form-type--checkbox label {
+  display: inline-flex; align-items: center; margin: 0; padding: 10px 16px 10px 40px;
+  border: 1px solid var(--gp-a-line); border-radius: 999px; background: #fff; cursor: pointer; font-size: 13px; font-weight: 500;
+  transition: border-color .15s, background .15s;
+}
+.gp-adh-form .form-checkboxes .form-type--checkbox label:hover { border-color: #c9d6e6; }
+.gp-adh-form .form-checkboxes .form-checkbox { position: absolute; top: 50%; left: 14px; z-index: 1; margin: 0; transform: translateY(-50%); }
+.gp-adh-form .form-checkboxes .form-type--checkbox:has(:checked) label { border-color: var(--gp-a-blue); background: var(--gp-a-blue-soft); color: var(--gp-a-navy); font-weight: 700; }
+.gp-adh-form .form-checkbox:checked { border-color: var(--gp-a-blue) !important; background-color: var(--gp-a-blue) !important; }
+.gp-adh-form .webform-checkboxes-other-input { margin-top: 10px !important; }
+
+/* Boutons. */
+.gp-adh-form .form-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-top: 8px !important; margin-bottom: 36px !important; padding: 22px 0 0; border-top: 1px solid var(--gp-a-line);
+}
+.gp-adh-form .form-actions .button {
+  min-height: 50px; margin: 0 !important; padding: 0 26px !important;
+  border-radius: 999px !important; font-size: 15px !important; font-weight: 700 !important;
+}
+.gp-adh-form .form-actions .webform-button--next,
+.gp-adh-form .form-actions .webform-button--submit {
+  order: 3; margin-left: auto !important;
+  border-color: var(--gp-a-blue) !important; background: var(--gp-a-blue) !important; color: #fff !important;
+  box-shadow: 0 12px 26px rgba(57, 95, 140, .28) !important;
+}
+.gp-adh-form .form-actions .webform-button--next:hover,
+.gp-adh-form .form-actions .webform-button--submit:hover { background: #2f4f76 !important; }
+.gp-adh-form .form-actions .webform-button--previous { border: 1.5px solid var(--gp-a-blue) !important; background: #fff !important; color: var(--gp-a-blue) !important; }
+.gp-adh-form .form-actions .webform-button--reset { padding: 0 8px !important; border: 0 !important; background: transparent !important; color: var(--gp-a-muted) !important; box-shadow: none !important; }
+.gp-adh-form .form-actions .webform-button--reset:hover { color: #b42318 !important; }
+
+@media (max-width: 1100px) {
+  .gp-adh-form { grid-template-columns: 1fr; max-width: 820px; }
+  .gp-adh-form > .gp-adh__aside { grid-column: 1; grid-row: auto; }
+  .gp-adh-form > * { grid-column: 1; }
+  .gp-adh__benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gp-adh__login { margin-top: 0; }
+}
+@media (max-width: 700px) {
+  .gp-adh-form { margin: 0 !important; border: 0; border-radius: 0; box-shadow: none; }
+  .gp-adh-form > * { margin-inline: 18px; }
+  .gp-adh__aside { gap: 18px; padding: 26px 20px; }
+  .gp-adh__benefits { grid-template-columns: 1fr; }
+  .gp-adh-form .webform-section-wrapper { grid-template-columns: 1fr; }
+  .gp-adh-form .progress-step { gap: 6px; padding: 8px; }
+  .gp-adh-form .progress-title { font-size: 11px; }
+  .gp-adh-form .form-actions .button { flex: 1 1 100%; }
+  .gp-adh-form .form-actions .webform-button--next,
+  .gp-adh-form .form-actions .webform-button--submit { order: -1; margin-left: 0 !important; }
+}
+
+/* ---------- Adhésion : page « Terminé » ---------- */
+body:has(.gp-adh-done) {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(57, 95, 140, .12), transparent 40%),
+    radial-gradient(circle at 0% 100%, rgba(57, 95, 140, .08), transparent 45%),
+    var(--gp-a-bg);
+}
+body:has(.gp-adh-done) .page-title,
+body:has(.gp-adh-done) .region-sticky:not(:has(.button)) { display: none; }
+.gp-adh-done {
+  position: relative; max-width: 640px; margin: 48px auto; padding: 40px 40px 34px; overflow: hidden;
+  border: 1px solid var(--gp-a-line); border-radius: 28px; background: #fff; text-align: center;
+  box-shadow: 0 30px 70px rgba(12, 13, 37, .1);
+}
+.gp-adh-done::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 130px; z-index: 0;
+  background: radial-gradient(circle at 85% -20%, rgba(127, 163, 207, .5), transparent 50%), linear-gradient(160deg, #1b2a4a, var(--gp-a-navy));
+}
+.gp-adh-done > * { position: relative; z-index: 1; }
+.gp-adh-done__ico {
+  display: grid; place-items: center; width: 88px; height: 88px; margin: 40px auto 18px;
+  border: 6px solid #fff; border-radius: 50%; background: #1f9d6b; color: #fff; font-size: 40px;
+  box-shadow: 0 12px 28px rgba(31, 157, 107, .35);
+  animation: gp-adh-pop .5s cubic-bezier(.22, .61, .36, 1) both;
+}
+@keyframes gp-adh-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gp-adh-done__ico { animation: none; } }
+.gp-adh-done__kicker { margin: 0 0 6px !important; color: #1f9d6b; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.gp-adh-done__title { margin: 0 0 10px !important; color: var(--gp-a-navy) !important; font-size: clamp(22px, 3vw, 28px) !important; font-weight: 800 !important; line-height: 1.25; }
+.gp-adh-done__lead { max-width: 480px; margin: 0 auto 26px !important; color: var(--gp-a-muted); font-size: 15px; line-height: 1.6; }
+.gp-adh-done__steps { display: grid; gap: 10px; margin: 0 0 28px; padding: 0; list-style: none; text-align: left; }
+.gp-adh-done__steps li { display: flex; align-items: center; gap: 14px; margin: 0; padding: 14px 16px; border: 1px solid var(--gp-a-line); border-radius: 16px; background: #fbfcfe; }
+.gp-adh-done__steps li > b { display: grid; flex: 0 0 auto; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #e3e8ef; color: var(--gp-a-muted); font-size: 14px; }
+.gp-adh-done__steps li span { display: flex; flex-direction: column; gap: 2px; color: var(--gp-a-muted); font-size: 13px; }
+.gp-adh-done__steps li strong { color: var(--gp-a-navy); font-size: 14px; }
+.gp-adh-done__steps li.is-done > b { background: #1f9d6b; color: #fff; }
+.gp-adh-done__steps li.is-current { border-color: var(--gp-a-blue); background: var(--gp-a-blue-soft); }
+.gp-adh-done__steps li.is-current > b { background: var(--gp-a-blue); color: #fff; }
+.gp-adh-done__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.gp-adh-done__btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px;
+  border: 1.5px solid var(--gp-a-blue); border-radius: 999px; background: #fff;
+  color: var(--gp-a-blue) !important; font-size: 14px; font-weight: 700; text-decoration: none !important;
+}
+.gp-adh-done__btn:hover { background: var(--gp-a-blue-soft); }
+.gp-adh-done__btn--primary { background: var(--gp-a-blue); color: #fff !important; box-shadow: 0 12px 26px rgba(57, 95, 140, .28); }
+.gp-adh-done__btn--primary:hover { background: #2f4f76; }
+.gp-adh-done__btn:focus-visible { outline: 2px solid var(--gp-a-blue); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .gp-adh-done { margin: 0; padding: 28px 18px; border: 0; border-radius: 0; box-shadow: none; }
+  .gp-adh-done__btn { flex: 1 1 100%; justify-content: center; }
+}
+/* Téléphone international : place pour le drapeau. */
+.gp-adh-form .iti { display: block; width: 100%; }
+.gp-adh-form .iti input.form-element:not([type="checkbox"]):not([type="radio"]):not([type="file"]) { padding-left: 56px !important; }
+.gp-adh-form .iti__flag-container { padding-left: 6px; }

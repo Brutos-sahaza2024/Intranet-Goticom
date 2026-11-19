@@ -1,0 +1,121 @@
+{#
+/**
+ * Page « Demandes d'adhésion » (maquette ChatGPT, charte GOTICOM).
+ *
+ * Variables : tab (pending|refused), cards, counts, urls, search, sort.
+ * Valider / Refuser : liens avec jeton CSRF générés par le contrôleur.
+ */
+#}
+<div class="adh" data-adh-view>
+  <header class="adh-hero">
+    <span class="adh-hero__ico" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+    <div class="adh-hero__text">
+      <h2 class="adh-hero__title">Demandes d’adhésion</h2>
+      <p class="adh-hero__lead">Gérez les demandes reçues par le <a href="{{ urls.form }}" target="_blank" rel="noopener">formulaire d’adhésion</a> : <b>Valider</b> publie l’entreprise et crée le compte de son représentant, <b>Refuser</b> garde la fiche non publiée.</p>
+    </div>
+    <span class="adh-hero__art" aria-hidden="true"><i class="bi bi-buildings"></i></span>
+  </header>
+
+  <div class="adh-bar">
+    <nav class="adh-stats" aria-label="Statut des demandes">
+      <a class="adh-stat adh-stat--pending{{ tab == 'pending' ? ' is-active' }}" href="{{ urls.pending }}"{{ tab == 'pending' ? ' aria-current="page"' }}>
+        <span class="adh-stat__ico" aria-hidden="true"><i class="bi bi-clock"></i></span>
+        <span class="adh-stat__txt"><b>{{ counts.pending }}</b> En attente</span>
+        <i class="bi bi-chevron-right adh-stat__go" aria-hidden="true"></i>
+      </a>
+      <a class="adh-stat adh-stat--refused{{ tab == 'refused' ? ' is-active' }}" href="{{ urls.refused }}"{{ tab == 'refused' ? ' aria-current="page"' }}>
+        <span class="adh-stat__ico" aria-hidden="true"><i class="bi bi-slash-circle"></i></span>
+        <span class="adh-stat__txt"><b>{{ counts.refused }}</b> Refusées</span>
+        <i class="bi bi-chevron-right adh-stat__go" aria-hidden="true"></i>
+      </a>
+    </nav>
+
+    <form class="adh-tools" action="{{ urls.action }}" method="get" role="search">
+      {% if tab == 'refused' %}<input type="hidden" name="tab" value="refused">{% endif %}
+      <label class="adh-field adh-field--search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <span class="visually-hidden">Rechercher une demande</span>
+        <input type="search" name="q" value="{{ search }}" placeholder="Entreprise, demandeur, e-mail…">
+      </label>
+      <label class="adh-field">
+        <i class="bi bi-funnel" aria-hidden="true"></i>
+        <span class="visually-hidden">Trier</span>
+        <select name="sort" onchange="this.form.submit()">
+          <option value="">Plus récentes</option>
+          <option value="old"{{ sort == 'old' ? ' selected' }}>Plus anciennes</option>
+          <option value="az"{{ sort == 'az' ? ' selected' }}>Entreprise A → Z</option>
+        </select>
+      </label>
+      <span class="adh-switch" role="group" aria-label="Affichage">
+        <button type="button" data-adh-mode="grid" aria-label="Affichage en cartes" aria-pressed="true"><i class="bi bi-grid-fill" aria-hidden="true"></i></button>
+        <button type="button" data-adh-mode="list" aria-label="Affichage en liste" aria-pressed="false"><i class="bi bi-list-ul" aria-hidden="true"></i></button>
+      </span>
+    </form>
+  </div>
+
+  {% if search %}
+    <p class="adh-found"><b>{{ cards|length }}</b> résultat{{ cards|length > 1 ? 's' }} pour « {{ search }} » · <a href="{{ tab == 'refused' ? urls.refused : urls.pending }}">Effacer</a></p>
+  {% endif %}
+
+  {% if cards %}
+    <div class="adh-grid">
+      {% for c in cards %}
+        {#
+          Carte immersive : au repos, visuel + logo + statut + nom ; au survol
+          (ou focus clavier, ou toucher sur mobile) les informations du
+          demandeur et les actions apparaissent (js/adhesions.js).
+        #}
+        <article class="adh-card{{ c.refused ? ' is-refused' }}{{ c.image ? ' has-image' }}" data-adh-card tabindex="0" aria-label="Demande de {{ c.company }}{{ c.refused ? ' (refusée)' : ' (en attente)' }}">
+          {% if c.image %}
+            <div class="adh-card__art has-image" aria-hidden="true" style="background-image: url('{{ c.image }}');"></div>
+          {% else %}
+            <div class="adh-card__art" aria-hidden="true"><i></i><i></i><i></i></div>
+          {% endif %}
+          <div class="adh-card__veil" aria-hidden="true"></div>
+
+          <div class="adh-card__top">
+            <span class="adh-card__logo{{ c.logo ? ' has-logo' }}" aria-hidden="true">{% if c.logo %}<img src="{{ c.logo }}" alt="" loading="lazy">{% else %}{{ c.initial }}{% endif %}</span>
+            <span class="adh-card__pills">
+              <span class="adh-pill adh-pill--fold" aria-hidden="true">Toucher pour replier</span>
+              {% if c.refused %}
+                <span class="adh-pill adh-pill--refused"><span class="adh-dot" aria-hidden="true"></span> Refusée le {{ c.refused }}</span>
+              {% else %}
+                <span class="adh-pill adh-pill--pending"><span class="adh-dot" aria-hidden="true"></span> En attente</span>
+              {% endif %}
+            </span>
+          </div>
+
+          <div class="adh-card__main">
+            <p class="adh-card__kicker">Entreprise<span class="adh-card__state"> · {{ c.refused ? 'refusée' : 'en attente' }}</span></p>
+            <h3 class="adh-card__title">{{ c.company }}</h3>
+            <p class="adh-card__hint" aria-hidden="true"><span class="adh-card__line"></span> Survolez pour voir le demandeur <span class="adh-card__dots">•••</span></p>
+
+            <ul class="adh-card__info">
+              <li style="--i: 0"><span class="adh-ico"><i class="bi bi-person" aria-hidden="true"></i></span><span><b>{{ c.person ?: '—' }}</b>{% if c.job %} · {{ c.job }}{% endif %}</span></li>
+              <li style="--i: 1"><span class="adh-ico"><i class="bi bi-envelope" aria-hidden="true"></i></span>{% if c.mail %}<a href="mailto:{{ c.mail }}">{{ c.mail }}</a>{% else %}<em>E-mail non renseigné</em>{% endif %}</li>
+              <li style="--i: 2"><span class="adh-ico"><i class="bi bi-telephone" aria-hidden="true"></i></span>{% if c.phone %}<a href="tel:{{ c.phone|replace({' ': ''}) }}">{{ c.phone }}</a>{% else %}<em>Téléphone non renseigné</em>{% endif %}</li>
+              <li style="--i: 3"><span class="adh-ico"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>{% if c.address %}<span>{{ c.address }}</span>{% else %}<em>Adresse non renseignée</em>{% endif %}</li>
+              <li style="--i: 4"><span class="adh-ico"><i class="bi bi-calendar3" aria-hidden="true"></i></span><span>{{ c.date }} · il y a {{ c.ago }}</span></li>
+              {% if c.existing %}
+                <li class="adh-card__exist" style="--i: 5"><span class="adh-tag" title="Un compte existe déjà avec cet e-mail : la validation le rattachera à cette entreprise s’il n’appartient à aucune autre."><i class="bi bi-person-check" aria-hidden="true"></i> Compte existant · {{ c.existing }}</span></li>
+              {% endif %}
+            </ul>
+
+            <div class="adh-card__actions" style="--i: 6">
+              <a class="adh-round" href="{{ c.view_url }}" data-tip="Consulter la fiche"><i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">Consulter la fiche de {{ c.company }}</span></a>
+              {% if c.refuse_url %}
+                <a class="adh-btn adh-btn--no" href="{{ c.refuse_url }}" onclick="return confirm('Refuser la demande de {{ c.company|e('js') }} ?');"><span class="adh-btn__ico"><i class="bi bi-x-lg" aria-hidden="true"></i></span> Refuser<span class="visually-hidden"> la demande de {{ c.company }}</span></a>
+              {% endif %}
+              <a class="adh-btn adh-btn--ok" href="{{ c.accept_url }}" onclick="return confirm('Valider l’adhésion de {{ c.company|e('js') }} et créer le compte du représentant ?');"><span class="adh-btn__ico"><i class="bi bi-check-lg" aria-hidden="true"></i></span> Valider<span class="visually-hidden"> l’adhésion de {{ c.company }}</span></a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="adh-empty">
+      <i class="bi {{ tab == 'refused' ? 'bi-slash-circle' : 'bi-inbox' }}" aria-hidden="true"></i>
+      <p>{{ search ? 'Aucune demande ne correspond à votre recherche.' : (tab == 'refused' ? 'Aucune demande refusée.' : 'Aucune demande d’adhésion en attente.') }}</p>
+    </div>
+  {% endif %}
+</div>

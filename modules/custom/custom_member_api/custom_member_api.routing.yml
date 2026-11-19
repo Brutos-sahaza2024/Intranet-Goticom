@@ -23,21 +23,40 @@ custom_member_api.member_by_nid:
   methods: [GET]
   requirements:
     _access: 'TRUE'  # Public
+custom_member_api.adhesions:
+  path: '/admin/membres/adhesions'
+  defaults:
+    _controller: '\Drupal\custom_member_api\Controller\AdhesionController::page'
+    _title: 'Demandes d’adhésion'
+  requirements:
+    _permission: 'administer nodes+edit any member content'
+
+# Valider / Refuser : liens générés par la page ci-dessus, avec jeton CSRF
+# (une URL tapée ou un lien piégé sans jeton est refusé).
 custom_member_api.adhesion_accept:
   path: '/adhesion/{node}/accept'
   defaults:
-    _controller: '\Drupal\custom_member_api\Controller\MemberApiController::accept'
+    _controller: '\Drupal\custom_member_api\Controller\AdhesionController::accept'
     _title: 'Adhésion acceptée'
   requirements:
-    _permission: 'access content'
+    _permission: 'administer nodes+edit any member content'
+    _csrf_token: 'TRUE'
     node: \d+
+  options:
+    parameters:
+      node:
+        type: 'entity:node'
 
 custom_member_api.adhesion_refuse:
   path: '/adhesion/{node}/refuse'
   defaults:
-    _controller: '\Drupal\custom_member_api\Controller\MemberApiController::refuse'
+    _controller: '\Drupal\custom_member_api\Controller\AdhesionController::refuse'
     _title: 'Adhésion refusée'
   requirements:
-    _permission: 'access content'
+    _permission: 'administer nodes+edit any member content'
+    _csrf_token: 'TRUE'
     node: \d+
-
+  options:
+    parameters:
+      node:
+        type: 'entity:node'

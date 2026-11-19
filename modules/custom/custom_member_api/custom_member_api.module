@@ -1,6 +1,8 @@
 <?php
 
 use Drupal\node\Entity\Node;
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Url;
 use Drupal\Core\Mail\MailManagerInterface;
 use Drupal\Component\Utility\SafeMarkup;
 use Drupal\Core\Render\Markup;
@@ -32,30 +34,63 @@ function custom_member_api_webform_submission_insert(\Drupal\webform\WebformSubm
       'status' => 0,
     ]);
 
+    // Logo envoyé avec la demande → logo de la fiche entreprise.
+    if ($logo = _custom_member_api_public_logo($data['logo'] ?? NULL)) {
+      $node->set('field_logo_wp', ['target_id' => $logo->id()]);
+    }
+
     $node->save();
-	$entreprise = $data['entreprise'];
-	$mailManager = \Drupal::service('plugin.manager.mail');
-        $module = 'custom_member_api';
-        $key = 'new_account_created';
-        $to = 'rivo.rakotomananarivo@sahaza-group.com';
-        $params['subject'] = 'Nouvelle demande d"inscription de {$entreprise}';
-        $params['message'] = "
-							  <html>
-							  <body>
-								Bonjour Admin,<br><br>
-								Une nouvelle demande de {$entreprise} sur la plateforme.<br><br>
-								Merci.
-							  </body>
-							  </html>
-							";
 
-        $langcode = \Drupal::currentUser()->getPreferredLangcode();
-        $send = true;
-
-        $mailManager->mail($module, $key, $to, $langcode, $params, NULL, $send);
-	
+    _custom_member_api_notify_adhesion($node, (string) ($data['entreprise'] ?? ''));
   }
 }
+
+/**
+ * Prévient l'équipe d'une nouvelle demande d'adhésion.
+ *
+ * - E-mail à l'adresse historique et à chaque compte « staff » actif.
+ * - Notification dans l'intranet (cloche) aux administrateurs et au staff,
+ *   avec un lien vers la fiche du membre à valider.
+ */
+function _custom_member_api_notify_adhesion(NodeInterface $node, string $entreprise) {
+  $entreprise = $entreprise !== '' ? $entreprise : $node->label();
+  $safe = Html::escape($entreprise);
+
+  $recipients = ['rivo.rakotomananarivo@sahaza-group.com'];
+  $staff = \Drupal::entityQuery('user')
+    ->accessCheck(FALSE)
+    ->condition('status', 1)
+    ->condition('roles', 'staff')
+    ->execute();
+  foreach (User::loadMultiple($staff) as $account) {
+    if ($account->getEmail()) {
+      $recipients[] = $account->getEmail();
+    }
+  }
+
+  $url = Url::fromRoute('custom_member_api.adhesions', [], ['absolute' => TRUE])->toString();
+  $params = [
+    'subject' => "Nouvelle demande d'inscription de {$entreprise}",
+    'message' => "<html><body>Bonjour,<br><br>"
+      . "Une nouvelle demande d'adhésion de <strong>{$safe}</strong> a été déposée sur la plateforme.<br><br>"
+      . "<a href=\"{$url}\">Voir les demandes d'adhésion</a><br><br>Merci.</body></html>",
+  ];
+  $mail_manager = \Drupal::service('plugin.manager.mail');
+  $langcode = \Drupal::languageManager()->getDefaultLanguage()->getId();
+  // Un envoi par destinataire : les adresses ne sont pas visibles entre elles.
+  foreach (array_unique(array_map('mb_strtolower', $recipients)) as $to) {
+    $mail_manager->mail('custom_member_api', 'new_account_created', $to, $langcode, $params, NULL, TRUE);
+  }
+
+  if (function_exists('intranet_notifications_notify_staff')) {
+    intranet_notifications_notify_staff(
+      'new_adhesion',
+      t('Nouvelle demande d’adhésion : @entreprise', ['@entreprise' => $entreprise]),
+      Url::fromRoute('custom_member_api.adhesions')
+    );
+  }
+}
+
 function custom_member_api_mail($key, &$message, $params) {
   switch ($key) {
     case 'new_account_created':
@@ -78,5 +113,67 @@ function custom_member_api_entity_delete(\Drupal\Core\Entity\EntityInterface $en
         }
       }
     }
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function custom_member_api_theme() {
+  return [
+    'custom_member_api_adhesions' => [
+      'variables' => [
+        'tab' => 'pending',
+        'cards' => [],
+        'counts' => [],
+        'urls' => [],
+        'search' => '',
+        'sort' => '',
+      ],
+      'template' => 'custom-member-api-adhesions',
+    ],
+  ];
+}
+
+/**
+ * Copie publique du logo envoyé par le formulaire d'adhésion.
+ *
+ * Les fichiers des soumissions Webform sont privés (visibles seulement avec
+ * la soumission) : le logo de l'entreprise doit être lisible par tous les
+ * membres, on en fait donc une copie dans public://logos-membres/AAAA-MM/.
+ *
+ * @param mixed $fid
+ *   Identifiant du fichier (élément « logo » du webform « inscription »).
+ *
+ * @return \Drupal\file\FileInterface|null
+ *   Le fichier public (permanent), ou NULL sans logo ou en cas d'erreur.
+ */
+function _custom_member_api_public_logo($fid) {
+  if (is_array($fid)) {
+    $fid = reset($fid);
+  }
+  if (!$fid || !is_numeric($fid)) {
+    return NULL;
+  }
+  $file = \Drupal\file\Entity\File::load((int) $fid);
+  if (!$file) {
+    return NULL;
+  }
+  // Images seulement (même liste que le formulaire).
+  $extension = strtolower(pathinfo($file->getFilename(), PATHINFO_EXTENSION));
+  if (!in_array($extension, ['gif', 'jpg', 'jpeg', 'png', 'webp'], TRUE) || !str_starts_with((string) $file->getMimeType(), 'image/')) {
+    return NULL;
+  }
+  try {
+    $directory = 'public://logos-membres/' . date('Y-m');
+    \Drupal::service('file_system')->prepareDirectory($directory, \Drupal\Core\File\FileSystemInterface::CREATE_DIRECTORY | \Drupal\Core\File\FileSystemInterface::MODIFY_PERMISSIONS);
+    $copy = \Drupal::service('file.repository')->copy($file, $directory . '/' . $file->getFilename(), \Drupal\Core\File\FileExists::Rename);
+    $copy->setPermanent();
+    $copy->save();
+    return $copy;
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('custom_member_api')->error('Logo de la demande d’adhésion non copié : @message', ['@message' => $e->getMessage()]);
+    return NULL;
   }
 }

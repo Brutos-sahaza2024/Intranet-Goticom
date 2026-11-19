@@ -4,3 +4,28 @@
  * @file
  * Install, update and uninstall functions for the Intranet Notifications module.
  */
+
+/**
+ * Corrige le titre des anciennes notifications de sondage.
+ *
+ * Elles affichaient « Vous avez une nouvelle notification » (type new_poll
+ * non géré) : on reconstruit « X a publié un nouveau sondage : Titre ».
+ */
+function intranet_notifications_update_10001() {
+  $storage = \Drupal::entityTypeManager()->getStorage('notification');
+  $ids = $storage->getQuery()->accessCheck(FALSE)->condition('notification_type', 'new_poll')->execute();
+  $fixed = 0;
+  foreach ($storage->loadMultiple($ids) as $notification) {
+    $uri = $notification->get('link')->uri ?? '';
+    if (!preg_match('/node=(\d+)/', $uri, $m) || !($node = \Drupal\node\Entity\Node::load($m[1]))) {
+      continue;
+    }
+    $notification->set('title', (string) _intranet_notifications_build_title_html('new_poll', [
+      'author' => $node->getOwner()->getDisplayName(),
+      'title' => $node->getTitle(),
+    ]));
+    $notification->save();
+    $fixed++;
+  }
+  return t('@count notification(s) de sondage corrigée(s).', ['@count' => $fixed]);
+}

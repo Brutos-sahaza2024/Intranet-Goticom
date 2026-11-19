@@ -6,7 +6,8 @@
   {% if display_mode == 'simple' %}
     <div class="notification-dropdown notification-dropdown__trigger">
       <div class="p-relative-notif"><i class="bi bi-bell-fill"></i><span class="notification-counter is-hidden">0</span></div>
-      <div class="notification-dropdown__content {{ disable_ajax and content|render|striptags|trim is empty ? 'is-empty' }}">
+      <div class="notification-dropdown__content {{ disable_ajax and content|render|striptags|trim is empty ? 'is-empty' }}" role="dialog" aria-label="{{ 'Notifications'|t }}">
+        <div class="gp-notif-head"><strong>{{ 'Notifications'|t }}</strong><span class="gp-notif-head__count" aria-live="polite"></span></div>
         {% if disable_ajax %}
           {{ content }}
         {% else %}

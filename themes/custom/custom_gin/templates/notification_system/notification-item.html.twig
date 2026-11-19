@@ -1,15 +1,48 @@
-<div class="notification-item notification-list__item {% if isRead %}is-read{% endif %}">
-  
-  {% if not sticky and not isRead %}
-    <a class="notification-item__remove notification-markasread-trigger" href="#" data-notification-id="{{ id }}" data-notification-provider="{{ provider }}">
-    <div class="notification-item__timestamp">{{ timestamp|format_date('short') }}</div>
-    <div class="notification-item__title">{{ title  }}</div>
+{#
+/**
+ * Une notification du menu de la cloche.
+ *
+ * - Lien « Lire la suite » : marque la notification comme lue puis ouvre le
+ *   contenu (goticom_pages/js/chrome.js). Le bouton rond marque comme lu sans
+ *   quitter la page.
+ * - Les notifications déjà consultées restent visibles, atténuées.
+ * Pas de lien imbriqué dans un autre lien (HTML invalide auparavant).
+ */
+#}
+{% set icons = {
+  new_article: 'bi-newspaper',
+  new_event: 'bi-calendar-event',
+  new_formation: 'bi-mortarboard',
+  new_poll: 'bi-bar-chart',
+  new_webform: 'bi-bar-chart',
+  new_appele_d_offre: 'bi-briefcase',
+  new_member: 'bi-building',
+  new_page_de_base: 'bi-file-earmark-text',
+  new_comment: 'bi-chat-left-text',
+  new_like: 'bi-hand-thumbs-up',
+  new_dislike: 'bi-hand-thumbs-down',
+  webform_submission: 'bi-ui-checks',
+  new_adhesion: 'bi-person-plus',
+} %}
+{% set unread = not isRead %}
+<div class="notification-item notification-list__item{{ isRead ? ' is-read' }} gp-notif-item gp-notif-item--{{ type|clean_class }}"
+     data-notification-id="{{ id }}" data-notification-provider="{{ provider }}">
+  <span class="gp-notif-item__icon" aria-hidden="true"><i class="bi {{ icons[type] ?? 'bi-bell' }}"></i></span>
+  <div class="gp-notif-item__main">
+    <div class="notification-item__title">{{ title }}</div>
     {% if body %}
       <div class="notification-item__body">{{ body }}</div>
     {% endif %}
-    <div class="notification-item__link">
-      {{ link }}
+    <div class="gp-notif-item__meta">
+      <time class="notification-item__timestamp" datetime="{{ timestamp|date('c') }}">{{ timestamp|format_date('short') }}</time>
+      {% if link %}
+        <a class="notification-item__more" href="{{ link.url.toString() }}">{{ 'Read more'|t }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      {% endif %}
     </div>
-    </a>
+  </div>
+  {% if unread and not sticky %}
+    <button type="button" class="notification-item__remove notification-markasread-trigger"
+            data-notification-id="{{ id }}" data-notification-provider="{{ provider }}"
+            title="{{ 'Mark as read'|t }}" aria-label="{{ 'Mark as read'|t }}"></button>
   {% endif %}
 </div>

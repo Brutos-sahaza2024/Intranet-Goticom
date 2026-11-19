@@ -1,0 +1,242 @@
+/* Page « Demandes d'adhésion » — charte GOTICOM : marine #0c0d25, bleu #395f8c. */
+.adh {
+  --adh-navy: #0c0d25;
+  --adh-blue: #395f8c;
+  --adh-soft: #eef3f9;
+  --adh-line: #e6e9ef;
+  --adh-muted: #6b7280;
+  --adh-green: #157f5b;
+  --adh-red: #c0352b;
+  color: var(--adh-navy);
+}
+/* Le titre Gin est remplacé par l'en-tête de la page. */
+body:has(.adh) .page-title, body:has(.adh) .region-sticky .page-title { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* En-tête. */
+.adh-hero {
+  position: relative; display: flex; align-items: center; gap: 22px; margin: 0 0 22px; padding: 26px 28px;
+  overflow: hidden; border-radius: 24px;
+  background: radial-gradient(circle at 88% 20%, rgba(57, 95, 140, .18), transparent 40%), linear-gradient(120deg, #fff 30%, #eaf1f9);
+  border: 1px solid var(--adh-line);
+}
+.adh-hero__ico { display: grid; flex: 0 0 auto; place-items: center; width: 84px; height: 84px; border-radius: 22px; background: var(--adh-soft); color: var(--adh-blue); font-size: 40px; }
+.adh-hero__text { position: relative; z-index: 1; min-width: 0; }
+.adh-hero__title { margin: 0 0 6px !important; color: var(--adh-navy); font-size: clamp(24px, 3vw, 34px) !important; font-weight: 800 !important; letter-spacing: -.01em; }
+.adh-hero__lead { max-width: 640px; margin: 0 !important; color: #4b5563; font-size: 14px; line-height: 1.6; }
+.adh-hero__lead a { color: var(--adh-blue); font-weight: 600; }
+.adh-hero__art { position: absolute; right: 28px; bottom: -14px; color: rgba(57, 95, 140, .22); font-size: 130px; line-height: 1; pointer-events: none; }
+
+/* Compteurs + outils. */
+.adh-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 20px; }
+.adh-stats { display: flex; flex-wrap: wrap; gap: 12px; }
+.adh-stat {
+  display: flex; align-items: center; gap: 14px; min-width: 210px; padding: 12px 14px 12px 12px;
+  border: 1px solid var(--adh-line); border-radius: 18px; background: #fff;
+  color: var(--adh-navy) !important; text-decoration: none !important; box-shadow: 0 4px 14px rgba(12, 13, 37, .04);
+  transition: border-color .15s, box-shadow .15s;
+}
+.adh-stat:hover { border-color: #c9d6e6; box-shadow: 0 10px 24px rgba(12, 13, 37, .08); }
+.adh-stat.is-active { border-color: var(--adh-blue); box-shadow: 0 0 0 3px rgba(57, 95, 140, .14); }
+.adh-stat:focus-visible { outline: 2px solid var(--adh-blue); outline-offset: 2px; }
+.adh-stat__ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--adh-soft); color: var(--adh-blue); font-size: 22px; }
+.adh-stat--refused .adh-stat__ico { background: #fdecea; color: var(--adh-red); }
+.adh-stat__txt { display: flex; flex: 1; flex-direction: column; color: var(--adh-muted); font-size: 13px; }
+.adh-stat__txt b { color: var(--adh-navy); font-size: 24px; line-height: 1.1; }
+.adh-stat__go { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--adh-line); border-radius: 50%; color: var(--adh-muted); font-size: 12px; }
+
+.adh-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.adh-field { position: relative; display: flex; align-items: center; }
+.adh-field > i { position: absolute; left: 14px; color: var(--adh-muted); pointer-events: none; }
+.adh-field input, .adh-field select {
+  height: 44px; padding: 0 16px 0 40px !important; border: 1px solid var(--adh-line) !important; border-radius: 999px !important;
+  background-color: #fff !important; box-shadow: none !important; color: var(--adh-navy); font-size: 14px;
+}
+.adh-field--search input { width: 280px; }
+.adh-field select { padding-right: 36px !important; }
+.adh-field input:focus, .adh-field select:focus { border-color: var(--adh-blue) !important; box-shadow: 0 0 0 3px rgba(57, 95, 140, .15) !important; outline: none; }
+.adh-switch { display: inline-flex; padding: 3px; border: 1px solid var(--adh-line); border-radius: 14px; background: #fff; }
+.adh-switch button { display: grid; place-items: center; width: 40px; height: 36px; border: 0; border-radius: 11px; background: transparent; color: var(--adh-muted); cursor: pointer; font-size: 16px; }
+.adh-switch button[aria-pressed="true"] { background: var(--adh-blue); color: #fff; }
+.adh-switch button:focus-visible { outline: 2px solid var(--adh-blue); outline-offset: 2px; }
+.adh-found { margin: -6px 0 16px !important; color: var(--adh-muted); font-size: 13px; }
+.adh-found a { color: var(--adh-blue); font-weight: 600; }
+
+/* ---------- Cartes immersives (deux colonnes) ----------
+   Repos : visuel GOTICOM, logo, statut, nom. Survol / focus / toucher : voile
+   bleu nuit, informations décalées de 40 ms, actions. Transitions 350 ms
+   ease-out sur transform et opacity uniquement. */
+.adh-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.adh-card {
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between;
+  gap: 14px; min-width: 0; min-height: 410px; padding: 18px; overflow: hidden; border-radius: 22px; outline: none;
+  background: linear-gradient(180deg, #4f7cbd 0%, #3a63a0 38%, #1c2e57 78%, #0f1a36 100%);
+  color: #fff; box-shadow: 0 18px 40px rgba(12, 13, 37, .16);
+}
+.adh-card.is-refused { background: linear-gradient(180deg, #7a8597 0%, #5b6577 40%, #2b3240 80%, #171b24 100%); }
+.adh-card:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #395f8c, 0 18px 40px rgba(12, 13, 37, .16); }
+
+/* Visuel GOTICOM : cercle et immeubles stylisés. */
+.adh-card__art { position: absolute; inset: 0; z-index: -2; transition: transform .35s var(--ease); transform-origin: 50% 80%; }
+.adh-card__art::before { content: ""; position: absolute; top: 10%; right: -6%; width: 46%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .12); }
+.adh-card__art i {
+  position: absolute; bottom: 0; border: 1px solid rgba(255, 255, 255, .18); border-bottom: 0;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, .14) 1px, transparent 1px) 0 0 / 25% 100%,
+    linear-gradient(rgba(255, 255, 255, .14) 1px, transparent 1px) 0 0 / 100% 46px,
+    linear-gradient(180deg, rgba(160, 190, 235, .45), rgba(28, 46, 87, .15));
+}
+.adh-card__art i:nth-child(1) { left: 10%; width: 27%; height: 58%; }
+.adh-card__art i:nth-child(2) { left: 39%; width: 32%; height: 74%; }
+.adh-card__art i:nth-child(3) { left: 73%; width: 22%; height: 52%; }
+.adh-card__veil {
+  position: absolute; inset: 0; z-index: -1; opacity: 0; transform: translateY(18%);
+  background: linear-gradient(180deg, rgba(15, 26, 54, .55) 0%, rgba(12, 18, 42, .92) 45%, #0c0d25 100%);
+  transition: opacity .35s var(--ease), transform .35s var(--ease);
+}
+
+.adh-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.adh-card__logo {
+  display: grid; flex: 0 0 auto; place-items: center; width: 50px; height: 50px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .35); border-radius: 14px; background: rgba(255, 255, 255, .16);
+  color: #fff; font-size: 20px; font-weight: 700; backdrop-filter: blur(6px);
+}
+.adh-card__logo.has-logo { background: #fff; }
+.adh-card__logo img { width: 100%; height: 100%; padding: 6px; object-fit: contain; }
+.adh-card__pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.adh-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.adh-pill--pending { background: #fdf3df; color: #8a5300; }
+.adh-pill--refused { background: #fde8e6; color: #a8261c; }
+.adh-pill--refused .adh-dot { background: #d93a2f; box-shadow: 0 0 0 3px rgba(217, 58, 47, .2); }
+.adh-pill--fold { display: none; border: 1px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .12); color: #fff; font-weight: 500; }
+.adh-dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, .2); }
+
+.adh-card__main { display: flex; flex-direction: column; min-width: 0; }
+.adh-card__kicker { margin: 0 0 4px !important; color: rgba(255, 255, 255, .8); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.adh-card__state { display: none; }
+.adh-card__title { margin: 0 !important; color: #fff; font-size: clamp(20px, 1.7vw, 26px) !important; font-weight: 800 !important; line-height: 1.1; overflow-wrap: anywhere; }
+.adh-card__hint { display: flex; align-items: center; gap: 12px; margin: 14px 0 0 !important; color: rgba(255, 255, 255, .85); font-size: 13px; transition: opacity .35s var(--ease), transform .35s var(--ease); }
+.adh-card__line { width: 30px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .7); }
+.adh-card__dots { letter-spacing: 2px; opacity: .7; }
+
+/* Contenu révélé : replié au repos (hauteur 0), sans animer la hauteur. */
+.adh-card__info, .adh-card__actions { display: none; }
+.adh-card__info { gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.adh-card__info li {
+  display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; font-size: 13px; color: rgba(255, 255, 255, .92);
+  opacity: 0; transform: translateY(8px);
+  transition: opacity .35s var(--ease), transform .35s var(--ease);
+  transition-delay: calc(var(--i, 0) * 40ms);
+}
+.adh-card__info li > span:last-child, .adh-card__info a, .adh-card__info em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adh-card__info a { color: #fff; text-decoration: none; }
+.adh-card__info a:hover { text-decoration: underline; }
+.adh-card__info em { color: rgba(255, 255, 255, .55); }
+.adh-ico { display: grid; flex: 0 0 auto; place-items: center; width: 30px; height: 30px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 9px; background: rgba(255, 255, 255, .08); font-size: 14px; }
+.adh-tag { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 6px 14px; overflow: hidden; border: 1px solid rgba(160, 190, 235, .45); border-radius: 999px; background: rgba(57, 95, 140, .35); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+
+.adh-card__actions {
+  align-items: center; gap: 8px; margin-top: 16px;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity .35s var(--ease), transform .35s var(--ease); transition-delay: calc(var(--i, 6) * 40ms);
+}
+.adh-round {
+  position: relative; display: grid; flex: 0 0 auto; place-items: center; width: 44px; height: 44px;
+  border: 1px solid rgba(255, 255, 255, .3); border-radius: 50%; background: rgba(255, 255, 255, .1);
+  color: #fff !important; font-size: 19px; text-decoration: none !important; backdrop-filter: blur(6px);
+}
+.adh-round::after {
+  content: attr(data-tip); position: absolute; bottom: calc(100% + 10px); left: 50%;
+  padding: 6px 10px; border-radius: 8px; background: #fff; color: #0c0d25; font-size: 12px; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .2); opacity: 0; transform: translate(-50%, 4px); pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+.adh-round:hover::after, .adh-round:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+.adh-round:focus-visible, .adh-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.adh-btn {
+  display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px;
+  border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none !important; white-space: nowrap;
+}
+.adh-btn__ico { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 13px; }
+.adh-btn--no { border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .1); color: #fff !important; backdrop-filter: blur(6px); }
+.adh-btn--no .adh-btn__ico { background: rgba(217, 58, 47, .35); color: #ffb4ad; }
+.adh-btn--no:hover { background: rgba(255, 255, 255, .18); }
+.adh-btn--ok { flex: 1.3; background: #fff; color: #0c0d25 !important; box-shadow: 0 10px 24px rgba(0, 0, 0, .25); }
+.adh-btn--ok .adh-btn__ico { background: #395f8c; color: #fff; }
+.adh-btn--ok:hover { background: #eef3f9; }
+
+/* Image de l'entreprise en fond (média de mise en avant, sinon logo). */
+.adh-card__art.has-image { background-color: #fff; background-position: center; background-repeat: no-repeat; background-size: cover; }
+.adh-card__art.has-image::before { display: none; }
+.adh-card.has-image::before {
+  /* Dégradé de lisibilité permanent sous le nom. */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(12, 13, 37, .35) 0%, rgba(12, 13, 37, 0) 30%, rgba(12, 13, 37, .25) 55%, rgba(12, 13, 37, .88) 100%);
+}
+
+/* État ouvert : survol, focus clavier, ou toucher (.is-open). */
+.adh-card:is(:hover, :focus-within, .is-open) .adh-card__art { transform: scale(1.05); }
+.adh-card:is(:hover, :focus-within, .is-open) .adh-card__veil { opacity: 1; transform: none; }
+.adh-card:is(:hover, :focus-within, .is-open) .adh-card__hint { display: none; }
+.adh-card:is(:hover, :focus-within, .is-open) .adh-card__info { display: grid; }
+.adh-card:is(:hover, :focus-within, .is-open) .adh-card__actions { display: flex; }
+.adh-card.is-shown .adh-card__info li,
+.adh-card.is-shown .adh-card__actions { opacity: 1; transform: none; }
+
+/* Affichage en liste : cartes toujours ouvertes, une colonne. */
+.adh.is-list .adh-grid { grid-template-columns: 1fr; gap: 16px; }
+.adh.is-list .adh-card { min-height: 0; }
+.adh.is-list .adh-card__veil { opacity: 1; transform: none; }
+.adh.is-list .adh-card__hint { display: none; }
+.adh.is-list .adh-card__info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.adh.is-list .adh-card__actions { display: flex; max-width: 560px; margin-left: auto; }
+.adh.is-list .adh-card__info li, .adh.is-list .adh-card__actions { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .adh-card *, .adh-card { transition: none !important; }
+}
+
+.adh-empty { padding: 48px 20px; border: 1px dashed #d5dce7; border-radius: 20px; background: #fff; color: var(--adh-muted); text-align: center; }
+.adh-empty i { display: block; margin-bottom: 10px; color: #9fb4cf; font-size: 40px; }
+
+@media (max-width: 1400px) {
+  .adh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .adh-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .adh-tools { width: 100%; }
+  .adh-field--search { flex: 1; }
+  .adh-field--search input { width: 100%; }
+  .adh.is-list .adh-card__info { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .adh-hero { flex-direction: column; align-items: flex-start; padding: 20px; gap: 14px; }
+  .adh-field--search, .adh-field:not(.adh-field--search) { flex: 1 1 100%; }
+  .adh-field select { width: 100%; }
+  .adh-hero__ico { width: 56px; height: 56px; border-radius: 16px; font-size: 26px; }
+  .adh-hero__art { display: none; }
+  .adh-stats { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .adh-stat { gap: 10px; width: 100%; min-width: 0; padding: 10px; }
+  .adh-stat__ico { width: 40px; height: 40px; font-size: 18px; }
+  .adh-stat__go, .adh-switch { display: none; }
+  .adh-card { min-height: 320px; }
+  .adh-btn { height: 46px; }
+  .adh-round { width: 46px; height: 46px; }
+  .adh-round::after { display: none; }
+}
+/* Écrans tactiles : ouverture au toucher, texte d'invite adapté. */
+@media (hover: none) and (pointer: coarse) {
+  .adh-card__hint { font-size: 0; }
+  .adh-card__hint::after { content: "Touchez pour voir le demandeur"; font-size: 13px; }
+  .adh-card__hint .adh-card__dots { display: none; }
+  .adh-card.is-open .adh-pill--fold { display: inline-flex; }
+  .adh-card.is-open .adh-pill--pending, .adh-card.is-open .adh-pill--refused { display: none; }
+  .adh-card.is-open .adh-card__state { display: inline; }
+  .adh-card:not(.is-open):focus-within .adh-card__info,
+  .adh-card:not(.is-open):focus-within .adh-card__actions { display: none; }
+}
+
+/* Espace laissé par le titre Gin masqué. */
+body:has(.adh) .region-sticky:not(:has(.button)) { display: none; }

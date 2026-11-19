@@ -162,3 +162,135 @@
 .admin-toolbar-control-bar .admin-toolbar-control-bar__content { justify-content: flex-start !important; gap: 8px !important; }
 .admin-toolbar-control-bar .admin-toolbar-control-bar__content > .block-private-message-notification-block { margin-left: auto !important; margin-right: 0 !important; }
 .admin-toolbar-control-bar .admin-toolbar-control-bar__content > .block-notification-system { margin-left: 0 !important; margin-right: 6px !important; }
+
+/* ---------- Menu des notifications (contenu) ----------
+   En-tête « Notifications · n non lues », lignes avec icône par type,
+   point bleu = non lue, notifications lues atténuées, lien « Lire la suite ». */
+.block-notification-system .notification-dropdown__content {
+  display: flex;
+  flex-direction: column;
+  padding: 0 !important;
+  overflow: hidden auto !important;
+  overscroll-behavior: contain;
+  background: #fff;
+  color: #1f2433;
+  text-align: left;
+}
+.block-notification-system .gp-notif-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid #eef1f6;
+  background: #fff;
+}
+.block-notification-system .gp-notif-head strong { color: #0c0d25; font-size: 15px; font-weight: 700; }
+.block-notification-system .gp-notif-head__count {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #eef3f9;
+  color: #395f8c;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.block-notification-system .gp-notif-head__count:empty { display: none; }
+.block-notification-system .gp-notif-head__count.is-zero { background: #f3f4f6; color: #6b7280; }
+
+.block-notification-system .notification-item.gp-notif-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 14px;
+  align-items: start;
+  gap: 12px;
+  padding: 14px 16px 14px 18px !important;
+  border-bottom: 1px solid #f1f3f7 !important;
+  background: #f7faff;
+  transition: background .15s;
+}
+.block-notification-system .notification-item.gp-notif-item:last-of-type { border-bottom: 0 !important; }
+.block-notification-system .notification-item.gp-notif-item:hover { background: #eef3f9; }
+.block-notification-system .notification-item.gp-notif-item.is-read { background: #fff; }
+.block-notification-system .notification-item.gp-notif-item.is-read:hover { background: #f9fafb; }
+.block-notification-system .notification-item.gp-notif-item[hidden] { display: none; }
+
+.block-notification-system .gp-notif-item__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e3ebf5;
+  color: #395f8c;
+  font-size: 16px;
+}
+.block-notification-system .is-read .gp-notif-item__icon { background: #f3f4f6; color: #9ca3af; }
+.block-notification-system .gp-notif-item__main { min-width: 0; }
+.block-notification-system .gp-notif-item .notification-item__title {
+  margin: 0;
+  color: #0c0d25;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.block-notification-system .is-read .notification-item__title { color: #6b7280; font-weight: 500; }
+.block-notification-system .gp-notif-item .notification-item__body { margin-top: 2px; color: #6b7280; font-size: 12px; line-height: 1.4; }
+.block-notification-system .gp-notif-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 6px;
+}
+.block-notification-system .gp-notif-item .notification-item__timestamp { color: #9ca3af; font-size: 11px; }
+.block-notification-system .gp-notif-item .notification-item__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #395f8c !important;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none !important;
+}
+.block-notification-system .gp-notif-item .notification-item__more:hover { text-decoration: underline !important; }
+.block-notification-system .gp-notif-item .notification-item__more:focus-visible { outline: 2px solid #395f8c; outline-offset: 2px; border-radius: 4px; }
+.block-notification-system .is-read .notification-item__more { color: #6b7280 !important; font-weight: 600; }
+
+/* Point « non lue » : cliquable pour marquer comme lue sans quitter la page. */
+.block-notification-system .gp-notif-item .notification-item__remove {
+  position: static !important;
+  width: 10px;
+  height: 10px;
+  margin: 5px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #395f8c;
+  cursor: pointer;
+  font-size: 0;
+  box-shadow: 0 0 0 3px rgba(57, 95, 140, .15);
+}
+.block-notification-system .gp-notif-item .notification-item__remove:hover { box-shadow: 0 0 0 5px rgba(57, 95, 140, .2); }
+.block-notification-system .gp-notif-item .notification-item__remove:focus-visible { outline: 2px solid #395f8c; outline-offset: 3px; }
+.block-notification-system .is-read .notification-item__remove { display: none; }
+
+.block-notification-system .notification-block__empty { padding: 28px 18px; color: #6b7280; font-size: 13px; text-align: center; }
+
+/* Mobile : panneau pleine largeur sous la barre, hauteur limitée à l'écran. */
+.admin-toolbar-control-bar__content .gp-notif--mobile .notification-dropdown__content {
+  max-height: calc(100dvh - 76px) !important;
+  border-radius: 16px !important;
+}
+@media (max-width: 480px) {
+  .block-notification-system .notification-item.gp-notif-item { grid-template-columns: 32px minmax(0, 1fr) 12px; gap: 10px; padding: 13px 14px !important; }
+  .block-notification-system .gp-notif-item__icon { width: 32px; height: 32px; font-size: 14px; }
+  .block-notification-system .gp-notif-item .notification-item__more { padding: 6px 0; }
+}
+/* Le thème atténue les notifications lues (opacité .6) : on garde un texte lisible, seule la couleur change. */
+.block-notification-system .notification-item.gp-notif-item.is-read { opacity: 1 !important; }

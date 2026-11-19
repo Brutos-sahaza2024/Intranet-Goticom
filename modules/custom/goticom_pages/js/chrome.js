@@ -3,8 +3,29 @@
  * En-tête : la cloche des notifications s'ouvre au clic / toucher (en plus du
  * survol) et reste accessible sur mobile, où Gin masque la barre secondaire.
  */
-(function (Drupal, once) {
+(function (Drupal, drupalSettings, once) {
   const MOBILE_HOME = '.admin-toolbar-control-bar__content';
+  const READ_KEPT = 8;
+
+  /**
+   * En-tête du menu (« 2 non lues ») et nombre de notifications lues gardées.
+   */
+  function refreshNotifications() {
+    document.querySelectorAll('.block-notification-system .notification-dropdown__content').forEach((panel) => {
+      const unread = panel.querySelectorAll('.notification-item:not(.is-read)').length;
+      const count = panel.querySelector('.gp-notif-head__count');
+      if (count) {
+        count.textContent = unread ? Drupal.formatPlural(unread, '1 non lue', '@count non lues') : Drupal.t('Tout est lu');
+        count.classList.toggle('is-zero', !unread);
+      }
+      panel.querySelectorAll('.notification-item.is-read').forEach((item, i) => { item.hidden = i >= READ_KEPT; });
+      const counter = panel.closest('.block-notification-system').querySelector('.notification-counter');
+      if (counter) {
+        counter.textContent = String(unread);
+        counter.classList.toggle('gp-count-zero', !unread);
+      }
+    });
+  }
 
   Drupal.behaviors.goticomChrome = {
     attach(context) {
@@ -46,6 +67,31 @@
         new MutationObserver(() => swap()).observe(block, { childList: true, subtree: true, characterData: true });
       });
 
+      // Notifications : « Lire la suite » marque la notification comme lue
+      // avant d'ouvrir le contenu ; en-tête « n non lues » ; seules les 8
+      // dernières notifications déjà lues restent affichées.
+      once('gp-notif-more', '.notification-item__more', context).forEach((link) => {
+        link.addEventListener('click', (e) => {
+          const item = link.closest('.notification-item');
+          const url = drupalSettings.notificationSystem && drupalSettings.notificationSystem.markAsReadEndpointUrl;
+          if (!item || item.classList.contains('is-read') || !url) return;
+          const endpoint = url.replace('PROVIDER_ID', item.dataset.notificationProvider).replace('NOTIFICATION_ID', item.dataset.notificationId);
+          const request = fetch(endpoint, { credentials: 'same-origin', keepalive: true }).catch(() => {});
+          item.classList.add('is-read');
+          refreshNotifications();
+          // Ctrl / Cmd / clic molette : nouvel onglet, la requête part seule.
+          if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+          e.preventDefault();
+          const go = () => { window.location.href = link.href; };
+          Promise.race([request, new Promise((r) => setTimeout(r, 800))]).then(go, go);
+        });
+      });
+      once('gp-notif-read', '.notification-markasread-trigger', context).forEach((btn) => {
+        // Le module marque comme lu en AJAX ; on met à jour l'en-tête ensuite.
+        btn.addEventListener('click', (e) => { e.preventDefault(); setTimeout(refreshNotifications, 400); });
+      });
+      refreshNotifications();
+
       // Mobile : Gin masque la barre secondaire ; on déplace (sans copier) le
       // bloc de notifications dans la barre mobile, puis on le remet en place.
       once('gp-notif-move', 'body', context).forEach(() => {
@@ -73,4 +119,4 @@
       });
     },
   };
-})(Drupal, once);
+})(Drupal, drupalSettings, once);

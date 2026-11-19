@@ -14,10 +14,11 @@ function membres_random_views_query_alter(\Drupal\views\ViewExecutable $view, \D
 
     // Pour PostgreSQL, utiliser RANDOM() à la place.
     // $query->addOrderBy(NULL, 'RANDOM()', 'random');
+
+    // Ordre aléatoire à chaque affichage : pas de cache pour CETTE vue
+    // uniquement (auparavant appliqué à toutes les vues du site).
+    $view->element['#cache']['max-age'] = 0;
   }
-  if (isset($view->element['#cache'])) {
-      $view->element['#cache']['max-age'] = 0;
-    }
 }
 
 

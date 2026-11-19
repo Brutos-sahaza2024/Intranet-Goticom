@@ -231,66 +231,72 @@ function intranet_notifications_webform_submission_insert(EntityInterface $entit
   ]);
 
   // 🔹 Construire message selon webform_id
-  $message = _intranet_notifications_get_webform_message($webform_id, $author_name);
+  $message = _intranet_notifications_get_webform_message($webform_id, $author_name, $submission->getWebform()->label(), in_array('survey', $submission->getWebform()->get('categories') ?: [], TRUE));
 
-  // 🔹 Rôles ciblés
-  $roles = ['administrator', 'administrator_goticom', 'staff'];
+  intranet_notifications_notify_staff('webform_submission', $message, $url, $submission->getOwnerId(), $submission->getCreatedTime(), 'webform_notifications');
+}
 
-  $user_ids = _intranet_notifications_get_users_by_roles($roles, $submission->getOwnerId());
+/**
+ * Rôles qui reçoivent les notifications de gestion (soumissions, adhésions).
+ */
+const INTRANET_NOTIFICATIONS_STAFF_ROLES = ['administrator', 'administrateur_goticom', 'staff'];
 
+/**
+ * Notifie l'équipe de gestion (administrateurs et staff) dans l'intranet.
+ *
+ * Utilisé aussi par custom_member_api pour les demandes d'adhésion.
+ *
+ * @param string $type
+ *   Type de notification (icône dans le menu de la cloche).
+ * @param string|\Drupal\Core\StringTranslation\TranslatableMarkup $title
+ *   Texte de la notification.
+ * @param \Drupal\Core\Url $url
+ *   Lien « Lire la suite ».
+ * @param int|null $exclude_uid
+ *   Compte à ne pas notifier (l'auteur de l'action).
+ * @param int|null $created
+ *   Date de la notification (par défaut : maintenant).
+ * @param string $provider_id
+ *   Sous-fournisseur enregistré avec la notification.
+ */
+function intranet_notifications_notify_staff(string $type, $title, Url $url, $exclude_uid = NULL, $created = NULL, string $provider_id = 'content_notifications') {
+  $user_ids = _intranet_notifications_get_users_by_roles(INTRANET_NOTIFICATIONS_STAFF_ROLES, $exclude_uid);
   if (empty($user_ids)) {
     return;
   }
-
-  // 🔹 Création notification
-  $notification = Notification::create([
-    'user_id' => array_values(array_unique($user_ids)), // sécurité anti doublons
-    'provider_id' => 'webform_notifications',
-    'notification_type' => 'webform_submission',
-    'entity_id' => $node_id, // 🔥 IMPORTANT pour lien
-    'created' => $submission->getCreatedTime(),
-    'title' => $message,
-    'link' => [
-      'uri' => $url->toUriString(),
-    ],
-  ]);
-
-  $notification->save();
+  Notification::create([
+    'user_id' => $user_ids,
+    'provider_id' => $provider_id,
+    'notification_type' => $type,
+    'created' => $created ?: \Drupal::time()->getRequestTime(),
+    'title' => (string) $title,
+    'link' => ['uri' => $url->toUriString()],
+  ])->save();
 }
 
-function _intranet_notifications_get_webform_message($webform_id, $author_name) {
+function _intranet_notifications_get_webform_message($webform_id, $author_name, $label = NULL, $is_survey = FALSE) {
+  $args = ['@author' => $author_name, '@form' => $label ?: str_replace('_', ' ', $webform_id)];
 
   // Exemple: appel_d_offre_a195d0b0 → appel_d_offre
   if (str_starts_with($webform_id, 'appel_d_offre')) {
-    return t('@author est intéressé par l’appel d’offre', [
-      '@author' => $author_name,
-    ]);
+    return t('@author est intéressé par l’appel d’offres « @form »', $args);
   }
-  else if (str_starts_with($webform_id, 'contact')) {
-    return t('@author a soumis un formulaire de contact', [
-      '@author' => $author_name,
-    ]);
+  if (str_starts_with($webform_id, 'contact')) {
+    return t('@author a soumis un formulaire de contact', $args);
   }
-  else if (str_starts_with($webform_id, 'formation')) {
-    return t('@author est intéressé par la formation', [
-      '@author' => $author_name,
-    ]);
+  if (str_starts_with($webform_id, 'formation')) {
+    return t('@author s’est inscrit à la formation « @form »', $args);
   }
-  else if (str_starts_with($webform_id, 'event')) {
-    return t('@author a soumis un formulaire d’inscription à un événement', [
-      '@author' => $author_name,
-    ]);
+  if (str_starts_with($webform_id, 'event') || str_starts_with($webform_id, 'Webform')) {
+    return t('@author s’est inscrit à l’événement « @form »', $args);
   }
-  else if (str_starts_with($webform_id, 'Webform')) {
-    return t('@author a soumis un formulaire d’inscription à un événement', [
-      '@author' => $author_name,
-    ]);
+  if ($webform_id === 'inscription') {
+    return t('Nouvelle demande d’adhésion de @author', $args);
   }
-  else {  
-    return t('@author a soumis un formulaire ' . str_replace('_', ' ', $webform_id), [
-    '@author' => $author_name,
-  ]);
+  if ($is_survey) {
+    return t('@author a répondu au sondage « @form »', $args);
   }
+  return t('@author a soumis le formulaire « @form »', $args);
 }
 
 
@@ -373,18 +379,6 @@ function _intranet_notifications_build_title_html(string $type, array $context =
         '@title' => $title,
       ]);
 
-    case 'new_dislike':
-      return t('@author n’a pas aimé votre contenu : @title', [
-        '@author' => $author,
-        '@title' => $title,
-      ]);
-
-    case 'new_dislike':
-      return t('@author n’a pas aimé votre contenu : @title', [
-        '@author' => $author,
-        '@title' => $title,
-      ]);
-
     case 'new_formation':
       return t('@author a publié une nouvelle formation : @title', [
         '@author' => $author,
@@ -404,10 +398,13 @@ function _intranet_notifications_build_title_html(string $type, array $context =
       ]);
 
     case 'new_member':
-      return t('Un nouveau membre a rejoint : @author', [
-        '@author' => $author,
+      // Le titre du contenu est le nom de l'entreprise (l'auteur est souvent
+      // le compte anonyme du formulaire d'adhésion).
+      return t('Un nouveau membre a rejoint GOTICOM : @title', [
+        '@title' => $title,
       ]);
 
+    case 'new_poll':
     case 'new_webform':
       return t('@author a publié un nouveau sondage : @title', [
         '@author' => $author,

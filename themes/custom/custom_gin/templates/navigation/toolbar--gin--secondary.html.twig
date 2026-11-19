@@ -41,7 +41,7 @@
       {% set is_admin = path('<current>') matches '/^\\/admin/' %}
       {% if not is_admin %}
         {{ drupal_block('private_message_notification_block') }}
-        {{ drupal_block('notification_system_notifications', { empty_message: 'No notifications' }) }}
+        {{ drupal_block('notification_system_notifications', { empty_message: 'No notifications', show_read: true }) }}
       {% endif %}
       {% for key, tab in tabs %}
 

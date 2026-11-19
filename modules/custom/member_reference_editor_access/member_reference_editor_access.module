@@ -158,11 +158,11 @@ function member_reference_editor_access_form_alter(array &$form, FormStateInterf
     }
     // Vérifie la permission avant de modifier les rôles.
     if ($current_user->hasPermission('administer permissions') && isset($form['account']['roles']['#options'])) {
-      if ($current_user->hasRole('administrator_goticom')) {
+      if ($current_user->hasRole('administrateur_goticom')) {
         unset($form['account']['roles']['#options']['administrator']);
       } else {
         unset($form['account']['roles']['#options']['administrator']);
-        unset($form['account']['roles']['#options']['administrator_goticom']);
+        unset($form['account']['roles']['#options']['administrateur_goticom']);
       }
     }
   }

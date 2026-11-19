@@ -9,10 +9,13 @@
  * des filtres facultatifs lus dans l'URL (?q=, ?tag=, ?period=, ?sort=).
  */
 
+use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Database\Database;
 use Drupal\Core\Url;
 use Drupal\image\Entity\ImageStyle;
 use Drupal\node\NodeInterface;
+use Drupal\taxonomy\Entity\Term;
+use Drupal\taxonomy\TermInterface;
 use Drupal\views\ViewExecutable;
 
 /**
@@ -60,6 +63,43 @@ function goticom_pages_lists(): array {
       'count_label' => ['entreprise membre', 'entreprises membres'],
       'sorts' => [
         '' => ['label' => 'Nom (A → Z)'],
+        'za' => ['label' => 'Nom (Z → A)', 'field' => 'title', 'direction' => 'DESC'],
+        'recent' => ['label' => 'Adhésion la plus récente', 'field' => 'created', 'direction' => 'DESC'],
+      ],
+    ],
+    // Liste des secteurs d'activité (vocabulaire « Catégorie membre »).
+    'secteur_d_activite:page_1' => [
+      'key' => 'sectors',
+      'layout' => 'sectors',
+      'base' => 'taxonomy_term_field_data',
+      'title' => 'Secteurs d’activité',
+      'lead' => 'Explorez les entreprises membres du réseau par secteur d’activité.',
+      'icon' => 'fa-solid fa-layer-group',
+      'tone' => 'blue',
+      'search' => 'Rechercher un secteur…',
+      'periods' => 'none',
+      'count_label' => ['secteur', 'secteurs'],
+      'sorts' => [
+        '' => ['label' => 'Nom (A → Z)', 'field' => 'name', 'direction' => 'ASC'],
+        'members' => ['label' => 'Plus d’entreprises'],
+      ],
+    ],
+    // Page d'un secteur (terme « Catégorie membre ») : mêmes cartes logos
+    // que « Entreprises membres », limitées au secteur. Titre et texte
+    // d'introduction viennent du terme (voir goticom_pages_list_for()).
+    'taxonomy_term:page_1' => [
+      'key' => 'members',
+      'layout' => 'logos',
+      'vocabulary' => 'categorie_membre',
+      'title' => 'Secteur',
+      'lead' => '',
+      'icon' => 'fa-solid fa-layer-group',
+      'tone' => 'blue',
+      'search' => 'Rechercher une entreprise du secteur…',
+      'periods' => 'none',
+      'count_label' => ['entreprise membre', 'entreprises membres'],
+      'sorts' => [
+        '' => ['label' => 'Nom (A → Z)', 'field' => 'title', 'direction' => 'ASC'],
         'za' => ['label' => 'Nom (Z → A)', 'field' => 'title', 'direction' => 'DESC'],
         'recent' => ['label' => 'Adhésion la plus récente', 'field' => 'created', 'direction' => 'DESC'],
       ],
@@ -123,7 +163,54 @@ function goticom_pages_lists(): array {
  * Réglages de la liste affichée par une vue, ou NULL.
  */
 function goticom_pages_list_for(ViewExecutable $view): ?array {
-  return goticom_pages_lists()[$view->id() . ':' . $view->current_display] ?? NULL;
+  $config = goticom_pages_lists()[$view->id() . ':' . $view->current_display] ?? NULL;
+  if ($config && !empty($config['vocabulary'])) {
+    $term = goticom_pages_sector_term($view->args[0] ?? NULL, $config['vocabulary']);
+    return $term ? goticom_pages_sector_config($config, $term) : NULL;
+  }
+  return $config;
+}
+
+/**
+ * Terme d'un vocabulaire donné à partir de son identifiant, ou NULL.
+ */
+function goticom_pages_sector_term($tid, string $vocabulary): ?TermInterface {
+  if ($tid instanceof TermInterface) {
+    return $tid->bundle() === $vocabulary ? $tid : NULL;
+  }
+  if (!is_numeric($tid)) {
+    return NULL;
+  }
+  $term = Term::load((int) $tid);
+  return $term && $term->bundle() === $vocabulary ? $term : NULL;
+}
+
+/**
+ * Réglages de la page d'un secteur : titre, introduction et liens.
+ */
+function goticom_pages_sector_config(array $config, TermInterface $term): array {
+  $config['title'] = $term->label();
+  $description = trim(strip_tags((string) $term->getDescription()));
+  $config['lead'] = $description !== ''
+    ? Unicode::truncate($description, 220, TRUE, TRUE)
+    : 'Les entreprises membres du réseau dans le secteur « ' . $term->label() . ' ».';
+  $config['back'] = [
+    'label' => 'Tous les secteurs',
+    'url' => Url::fromRoute('view.secteur_d_activite.page_1')->toString(),
+  ];
+  $config['term_id'] = (int) $term->id();
+  return $config;
+}
+
+/**
+ * Implements hook_views_pre_view().
+ *
+ * Page d'un secteur : 24 entreprises par page (grille de logos) au lieu de 10.
+ */
+function goticom_pages_views_pre_view(ViewExecutable $view, $display_id, array &$args): void {
+  if ($view->id() === 'taxonomy_term' && $display_id === 'page_1' && goticom_pages_sector_term($args[0] ?? NULL, 'categorie_membre')) {
+    $view->setItemsPerPage(24);
+  }
 }
 
 /**
@@ -152,7 +239,9 @@ function goticom_pages_preprocess_html(array &$variables): void {
   $is_detail = $is_detail || $route->getRouteName() === 'entity.user.canonical';
   $is_list = FALSE;
   if ($view_id = $route->getParameter('view_id')) {
-    $is_list = isset(goticom_pages_lists()[$view_id . ':' . $route->getParameter('display_id')]);
+    $config = goticom_pages_lists()[$view_id . ':' . $route->getParameter('display_id')] ?? NULL;
+    $is_list = $config && (empty($config['vocabulary'])
+      || goticom_pages_sector_term($route->getRawParameter('taxonomy_term') ?? $route->getRawParameter('arg_0'), $config['vocabulary']));
   }
   if (goticom_pages_is_pm_route()) {
     // Messagerie : habillage seulement (aucun gabarit ni comportement modifié).
@@ -201,6 +290,16 @@ function goticom_pages_views_query_alter(ViewExecutable $view, $query): void {
   $base = $config['base'] ?? 'node_field_data';
   if ($base === 'users_field_data') {
     goticom_pages_users_query_alter($query, $config);
+    return;
+  }
+  if ($base === 'taxonomy_term_field_data') {
+    // Secteurs : recherche dans le nom et tri A → Z (le tri « Plus
+    // d'entreprises » se fait sur les cartes, voir goticom_pages_items_sectors()).
+    $q = trim((string) $request->query->get('q', ''));
+    if (mb_strlen($q) >= 2) {
+      $query->addWhere(0, $base . '.name', '%' . $db->escapeLike(mb_substr($q, 0, 100)) . '%', 'LIKE');
+    }
+    $query->orderby = [['field' => $base . '.name', 'direction' => 'ASC']];
     return;
   }
 
@@ -315,6 +414,12 @@ function goticom_pages_preprocess_views_view(array &$variables): void {
   }
   $builder = 'goticom_pages_items_' . $config['key'];
   $items = function_exists($builder) ? $builder($nodes) : [];
+  if (!empty($config['term_id'])) {
+    foreach ($items as &$item) {
+      $item['tag'] = NULL;
+    }
+    unset($item);
+  }
 
   $variables['rows'] = [
     '#theme' => 'goticom_pages_list',
@@ -742,6 +847,69 @@ function goticom_pages_file_url($item): ?string {
     return \Drupal::service('file_url_generator')->generateString($target);
   }
   return NULL;
+}
+
+/**
+ * Cartes « Secteurs d'activité » : icône, nombre d'entreprises publiées et
+ * aperçu de quelques logos. Secteurs vides à la fin (voir le gabarit).
+ */
+function goticom_pages_items_sectors(array $terms): array {
+  $tids = array_map(fn($t) => (int) $t->id(), $terms);
+  if (!$tids) {
+    return [];
+  }
+  // Entreprises publiées par secteur, en une requête (triées par nom).
+  $q = \Drupal::database()->select('node__field_categorie_membre', 'c');
+  $q->join('node_field_data', 'n', 'n.nid = c.entity_id AND n.status = 1');
+  $q->addField('c', 'field_categorie_membre_target_id', 'tid');
+  $q->addField('n', 'nid');
+  $rows = $q->condition('c.field_categorie_membre_target_id', $tids, 'IN')
+    ->condition('c.bundle', 'member')
+    ->orderBy('n.title')
+    ->execute()
+    ->fetchAll();
+  $members = [];
+  foreach ($rows as $row) {
+    $members[(int) $row->tid][] = (int) $row->nid;
+  }
+  // Logos : les 4 premières entreprises de chaque secteur.
+  $preview_ids = [];
+  foreach ($members as $nids) {
+    $preview_ids = array_merge($preview_ids, array_slice($nids, 0, 4));
+  }
+  $nodes = $preview_ids ? \Drupal::entityTypeManager()->getStorage('node')->loadMultiple(array_unique($preview_ids)) : [];
+
+  $items = [];
+  foreach ($terms as $term) {
+    $tid = (int) $term->id();
+    $icon = NULL;
+    if ($term->hasField('field_icon') && preg_match('/class="([a-z0-9 -]+)"/i', (string) $term->get('field_icon')->value, $m)) {
+      $icon = $m[1];
+    }
+    $logos = [];
+    foreach (array_slice($members[$tid] ?? [], 0, 4) as $nid) {
+      if (empty($nodes[$nid])) {
+        continue;
+      }
+      $node = $nodes[$nid];
+      $logos[] = [
+        'title' => $node->label(),
+        'logo' => $node->get('field_logo_wp')->isEmpty() ? NULL : goticom_pages_file_url($node->get('field_logo_wp')->first()),
+        'initials' => goticom_home_initials($node->label()),
+      ];
+    }
+    $items[] = [
+      'title' => $term->label(),
+      'url' => $term->toUrl()->toString(),
+      'icon' => $icon ?: 'bi bi-diagram-3',
+      'count' => count($members[$tid] ?? []),
+      'logos' => $logos,
+    ];
+  }
+  if (\Drupal::request()->query->get('sort') === 'members') {
+    usort($items, fn($a, $b) => $b['count'] <=> $a['count'] ?: strnatcasecmp($a['title'], $b['title']));
+  }
+  return $items;
 }
 
 /**
@@ -1382,5 +1550,220 @@ function goticom_pages_page_attachments(array &$attachments): void {
   if (goticom_pages_is_pm_route()) {
     $attachments['#attached']['library'][] = 'goticom_pages/messages';
   }
+  // Connexion, mot de passe oublié, création de compte, adhésion.
+  if (goticom_pages_access_page()) {
+    $attachments['#attached']['library'][] = 'goticom_pages/access';
+  }
   $attachments['#cache']['contexts'][] = 'route';
+}
+
+/**
+ * Page d'accès (connexion / compte / adhésion) : nom court, ou NULL.
+ */
+function goticom_pages_access_page(): ?string {
+  $route = \Drupal::routeMatch();
+  switch ($route->getRouteName()) {
+    case 'user.login':
+      return 'login';
+
+    case 'user.pass':
+    case 'user.register':
+      return 'account';
+
+    case 'entity.webform.canonical':
+    case 'entity.webform.confirmation':
+      $webform = $route->getParameter('webform');
+      return $webform && (is_string($webform) ? $webform : $webform->id()) === 'inscription' ? 'adhesion' : NULL;
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_login_form.
+ *
+ * Maquette « P log » aux couleurs GOTICOM : sur-titre, titre, texte
+ * d'introduction, « Mot de passe oublié ? » à droite au-dessus du bouton,
+ * lien vers la demande d'adhésion et mention d'accès. Le traitement du
+ * formulaire ne change pas (pas de « Se souvenir de moi » : non géré par le
+ * site).
+ */
+function goticom_pages_form_user_login_form_alter(array &$form, $form_state): void {
+  $form['gp_intro'] = [
+    '#type' => 'html_tag',
+    '#tag' => 'div',
+    '#attributes' => ['class' => ['gp-login__intro']],
+    '#weight' => -100,
+    'kicker' => ['#markup' => '<p class="gp-login__kicker">Intranet des entreprises membres</p>'],
+    'title' => ['#markup' => '<p class="gp-login__title" aria-hidden="true">Se connecter</p>'],
+    'lead' => ['#markup' => '<p class="gp-login__lead">Retrouvez les actualités, les appels d’offres, les formations et les événements réservés aux membres.</p>'],
+  ];
+  if (isset($form['name'])) {
+    $form['name']['#attributes']['autocomplete'] = 'username';
+    $form['name']['#description'] = NULL;
+  }
+  if (isset($form['pass'])) {
+    $form['pass']['#attributes']['autocomplete'] = 'current-password';
+    $form['pass']['#description'] = NULL;
+  }
+  // « Mot de passe oublié ? » juste au-dessus du bouton, aligné à droite.
+  unset($form['more-links']['forgot_password_link']);
+  $form['gp_forgot'] = [
+    '#type' => 'link',
+    '#title' => 'Mot de passe oublié ?',
+    '#url' => Url::fromRoute('user.pass'),
+    '#attributes' => ['class' => ['gp-login__forgot']],
+    '#weight' => 97,
+  ];
+  $form['more-links']['gp_adhesion'] = [
+    '#type' => 'link',
+    '#title' => [
+      '#markup' => '<span class="gp-login__join-ico" aria-hidden="true"><i class="bi bi-building-add"></i></span>'
+        . '<span class="gp-login__join-text"><b>Votre entreprise n’est pas encore membre ?</b>'
+        . '<span>Demander l’adhésion à GOTICOM</span></span>'
+        . '<i class="bi bi-arrow-right gp-login__join-arrow" aria-hidden="true"></i>',
+    ],
+    '#url' => Url::fromRoute('entity.webform.canonical', ['webform' => 'inscription']),
+    '#attributes' => ['class' => ['gp-login__join']],
+    '#weight' => 3,
+  ];
+  $form['more-links']['gp_note'] = [
+    '#markup' => '<p class="gp-login__note">Accès réservé aux entreprises membres. En cas de difficulté, contactez l’administrateur de votre espace.</p>',
+    '#weight' => 10,
+  ];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for webform_submission_inscription_add_form.
+ *
+ * Formulaire d'adhésion : panneau de présentation (logo, avantages, étapes,
+ * lien de connexion), libellés et aides plus clairs. Les champs, leur ordre
+ * et le traitement ne changent pas.
+ */
+function goticom_pages_form_webform_submission_inscription_add_form_alter(array &$form, $form_state): void {
+  $logo = \Drupal::config('gin_login.settings')->get('logo.path');
+  $logo_url = $logo ? \Drupal::service('file_url_generator')->generateString($logo) : NULL;
+  $front = Url::fromRoute('<front>')->toString();
+  $login = Url::fromRoute('user.login')->toString();
+
+  $benefits = [
+    ['bi-building', 'Votre entreprise dans l’annuaire', 'Une fiche avec votre logo, vos secteurs et vos représentants.'],
+    ['bi-briefcase', 'Appels d’offres', 'Consultez les opportunités et faites part de votre intérêt.'],
+    ['bi-calendar-event', 'Événements et formations', 'Inscrivez-vous au programme réservé aux membres.'],
+    ['bi-chat-dots', 'Un réseau actif', 'Échangez avec les autres membres par messagerie.'],
+  ];
+  $items = '';
+  foreach ($benefits as [$icon, $title, $text]) {
+    $items .= '<li><span class="gp-adh__b-ico" aria-hidden="true"><i class="bi ' . $icon . '"></i></span><span><b>' . $title . '</b>' . $text . '</span></li>';
+  }
+  $form['gp_adhesion_aside'] = [
+    '#type' => 'html_tag',
+    '#tag' => 'aside',
+    '#attributes' => ['class' => ['gp-adh__aside']],
+    '#weight' => -1000,
+    '#value' => ($logo_url ? '<a class="gp-adh__logo" href="' . $front . '"><img src="' . $logo_url . '" alt="GOTICOM"></a>' : '')
+      . '<p class="gp-adh__kicker">Rejoindre le réseau</p>'
+      . '<h1 class="gp-adh__title">Devenez membre de GOTICOM</h1>'
+      . '<p class="gp-adh__lead">Présentez votre entreprise en quelques minutes. L’équipe GOTICOM étudie chaque demande et vous envoie vos accès à l’intranet dès sa validation.</p>'
+      . '<ul class="gp-adh__benefits">' . $items . '</ul>'
+      . '<div class="gp-adh__how"><p class="gp-adh__how-title">Comment ça se passe ?</p><ol>'
+      . '<li><b>1</b><span>Vous remplissez ce formulaire (2 étapes).</span></li>'
+      . '<li><b>2</b><span>L’équipe GOTICOM étudie votre demande.</span></li>'
+      . '<li><b>3</b><span>Vous recevez vos accès par e-mail.</span></li>'
+      . '</ol></div>'
+      . '<a class="gp-adh__login" href="' . $login . '">Déjà membre ? <b>Se connecter</b> <i class="bi bi-arrow-right" aria-hidden="true"></i></a>',
+  ];
+
+  // Libellés et aides (affichage seulement).
+  $labels = [
+    'entreprise' => ['Nom de l’entreprise', 'ex. Société Malagasy Digital', NULL],
+    'logo' => ['Logo de l’entreprise', NULL, 'Image JPG, PNG ou GIF. Il apparaîtra sur votre fiche membre.'],
+    'email' => ['E-mail de l’entreprise', 'contact@entreprise.mg', NULL],
+    'adresse' => ['Adresse', 'ex. Lot II A 45, Antananarivo', NULL],
+    'site_web' => ['Site web', 'https://www.entreprise.mg', NULL],
+    'contributions' => ['Vos contributions au réseau', NULL, 'Choisissez un ou plusieurs domaines.'],
+    'a_propos_de_l_entreprise' => ['À propos de l’entreprise', 'Activités, services, clients, valeurs…', 'Au moins 20 caractères.'],
+    'nombre_d_employes' => ['Nombre d’employés', 'ex. 25', NULL],
+    'prenom' => ['Prénom', 'ex. Hery', NULL],
+    'nom' => ['Nom', 'ex. Rakoto', NULL],
+    'email_perso' => ['E-mail professionnel', 'prenom.nom@entreprise.mg', 'Vos accès à l’intranet seront envoyés à cette adresse.'],
+    'telephone' => ['Téléphone', '+261 34 00 000 00', NULL],
+    'fonction' => ['Fonction', 'ex. Directeur général', NULL],
+  ];
+  $apply = function (array &$elements) use (&$apply, $labels) {
+    foreach ($elements as $key => &$element) {
+      if (!is_array($element) || str_starts_with((string) $key, '#')) {
+        continue;
+      }
+      if (isset($labels[$key])) {
+        [$title, $placeholder, $help] = $labels[$key];
+        $element['#title'] = $title;
+        if ($placeholder) {
+          $element['#placeholder'] = $placeholder;
+        }
+        if ($help && empty($element['#description'])) {
+          $element['#description'] = $help;
+        }
+      }
+      $apply($element);
+    }
+  };
+  if (isset($form['elements'])) {
+    $apply($form['elements']);
+  }
+  // Section « personne contact » : titre plus explicite.
+  if (isset($form['elements']['informations_personnelles']['renseignements_personnels'])) {
+    $form['elements']['informations_personnelles']['renseignements_personnels']['#title'] = 'La personne contact de l’entreprise';
+  }
+  if (isset($form['elements']['informations_professionnelles']['renseignements_sur_l_entreprise'])) {
+    $form['elements']['informations_professionnelles']['renseignements_sur_l_entreprise']['#title'] = 'Votre entreprise';
+  }
+  // Boutons de l'assistant en français (élément « actions » du webform).
+  if (isset($form['elements']['actions'])) {
+    $form['elements']['actions']['#wizard_prev__label'] = '‹ Précédent';
+    $form['elements']['actions']['#wizard_next__label'] = 'Suivant ›';
+    $form['elements']['actions']['#submit__label'] = 'Envoyer ma demande';
+  }
+  foreach (['wizard_prev' => '‹ Précédent', 'wizard_next' => 'Suivant ›', 'submit' => 'Envoyer ma demande'] as $button => $label) {
+    if (isset($form['actions'][$button])) {
+      $form['actions'][$button]['#value'] = $label;
+    }
+  }
+  $form['#attributes']['class'][] = 'gp-adh-form';
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for webform_confirmation.
+ *
+ * Page « Terminé » du formulaire d'adhésion : message de réussite, étapes
+ * suivantes et liens (au lieu de « Nouvelle soumission ajoutée à… »).
+ */
+function goticom_pages_preprocess_webform_confirmation(array &$variables): void {
+  $webform = $variables['webform'] ?? NULL;
+  if (!$webform || $webform->id() !== 'inscription') {
+    return;
+  }
+  $front = Url::fromRoute('<front>')->toString();
+  $login = Url::fromRoute('user.login')->toString();
+  $variables['message'] = [
+    '#markup' => '<div class="gp-adh-done">'
+      . '<span class="gp-adh-done__ico" aria-hidden="true"><i class="bi bi-check-lg"></i></span>'
+      . '<p class="gp-adh-done__kicker">Demande envoyée</p>'
+      . '<h1 class="gp-adh-done__title">Merci, votre demande d’adhésion est bien reçue !</h1>'
+      . '<p class="gp-adh-done__lead">L’équipe GOTICOM va étudier votre dossier. Vous recevrez un e-mail dès que votre adhésion sera validée.</p>'
+      . '<ol class="gp-adh-done__steps">'
+      . '<li class="is-done"><b><i class="bi bi-check-lg" aria-hidden="true"></i></b><span><strong>Demande envoyée</strong>Votre entreprise et votre contact sont enregistrés.</span></li>'
+      . '<li class="is-current"><b>2</b><span><strong>Étude par l’équipe GOTICOM</strong>Nous vérifions les informations transmises.</span></li>'
+      . '<li><b>3</b><span><strong>Vos accès par e-mail</strong>Identifiant et lien de connexion à l’intranet.</span></li>'
+      . '</ol>'
+      . '<div class="gp-adh-done__actions">'
+      . '<a class="gp-adh-done__btn gp-adh-done__btn--primary" href="https://goticom.org.mg/"><i class="bi bi-globe2" aria-hidden="true"></i> Retour au site GOTICOM</a>'
+      . '<a class="gp-adh-done__btn" href="' . $login . '"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Déjà membre ? Se connecter</a>'
+      . '</div></div>',
+  ];
+  // Pas de « Retour au formulaire » (renverrait une seconde demande).
+  $variables['back'] = FALSE;
+  // Les étapes sont reprises dans le message.
+  $variables['progress'] = [];
+  $variables['back_url'] = NULL;
+  $variables['#attached']['library'][] = 'goticom_pages/access';
 }

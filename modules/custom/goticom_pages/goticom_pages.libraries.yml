@@ -1,5 +1,5 @@
 pages:
-  version: 2.5
+  version: 2.7
   css:
     theme:
       css/pages.css: {}
@@ -22,12 +22,24 @@ messages:
     - core/once
 
 chrome:
-  version: 1.5
+  version: 1.6
   css:
     theme:
       css/chrome.css: {}
   js:
     js/chrome.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
+
+access:
+  version: 2.5
+  css:
+    theme:
+      css/access.css: {}
+  js:
+    js/access.js: {}
   dependencies:
     - core/drupal
     - core/once
