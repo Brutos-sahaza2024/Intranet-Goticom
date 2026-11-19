@@ -1,0 +1,53 @@
+/**
+ * Calendrier de l'accueil : formulaire « Nouvel événement » (clic sur une
+ * date, comptes autorisés) et message d'erreur de chargement.
+ * Charte GOTICOM : marine #0c0d25, bleu #395f8c.
+ */
+.cc-create {
+  margin: 14px 0 6px;
+  padding: 14px;
+  border: 1px solid #d6e1ef;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f5f8fc, #fff);
+  box-shadow: 0 8px 20px rgba(12, 13, 37, .06);
+  animation: cc-create-in .25s cubic-bezier(.22, .61, .36, 1);
+}
+.cc-create[hidden] { display: none; }
+@keyframes cc-create-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cc-create { animation: none; } }
+
+.cc-create__head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.cc-create__ico { display: grid; flex: 0 0 auto; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: #395f8c; color: #fff; font-size: 16px; }
+.cc-create__titles { flex: 1; min-width: 0; }
+.cc-create__title { margin: 0 !important; color: #0c0d25; font-size: 14px; font-weight: 700; }
+.cc-create__day { margin: 0 !important; color: #6b7280; font-size: 12px; }
+.cc-create__day::first-letter { text-transform: uppercase; }
+.cc-create__close {
+  display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: #6b7280; cursor: pointer; font-size: 13px;
+}
+.cc-create__close:hover { background: #eef3f9; color: #0c0d25; }
+
+.cc-create__fields { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.cc-create__field { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.cc-create__field span { color: #0c0d25; font-size: 12px; font-weight: 700; }
+.cc-create__field input {
+  width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid #e1e6ee; border-radius: 10px;
+  background: #fff; color: #0c0d25; font: inherit; font-size: 13px;
+}
+.cc-create__field input:focus { border-color: #395f8c; box-shadow: 0 0 0 3px rgba(57, 95, 140, .15); outline: none; }
+.cc-create__error { min-height: 0; margin: 8px 0 0 !important; color: #b42318; font-size: 12px; }
+.cc-create__error:empty { display: none; }
+
+.cc-create__actions { display: flex; gap: 8px; margin-top: 12px; }
+.cc-create__cancel, .cc-create__go {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px;
+  border-radius: 999px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700;
+}
+.cc-create__cancel { border: 1px solid #e1e6ee; background: #fff; color: #4b5563; }
+.cc-create__cancel:hover { background: #f3f5f9; }
+.cc-create__go { flex: 1; border: 1px solid #395f8c; background: #395f8c; color: #fff; box-shadow: 0 6px 14px rgba(57, 95, 140, .25); }
+.cc-create__go:hover { background: #2f4f76; }
+.cc-create button:focus-visible { outline: 2px solid #395f8c; outline-offset: 2px; }
+
+.calendar-events-list .calendar-error { padding: 10px 12px; border-radius: 10px; background: #fff7ed; color: #9a4b07; font-size: 12px; list-style: none; }

@@ -620,7 +620,9 @@ function goticom_home_build_formations(array $nodes, ViewExecutable $view): arra
     ];
   }
   ksort($years);
-  $summary = ($years ? 'Cycle ' . implode('-', array_keys($years)) . ' · ' : '') . count($items) . ' session' . (count($items) > 1 ? 's' : '');
+  $summary = $items
+    ? ($years ? 'Cycle ' . implode('-', array_keys($years)) . ' · ' : '') . count($items) . ' session' . (count($items) > 1 ? 's' : '') . ' à venir'
+    : 'Aucune session prévue';
   return [
     '#theme' => 'goticom_home_formations',
     '#items' => $items,
@@ -729,7 +731,7 @@ function goticom_home_build_events(array $nodes, ViewExecutable $view): array {
   return [
     '#theme' => 'goticom_home_events',
     '#items' => $items,
-    '#summary' => $n . ' prochain' . ($n > 1 ? 's' : '') . ' rendez-vous',
+    '#summary' => $n ? $n . ' prochain' . ($n > 1 ? 's' : '') . ' rendez-vous' : 'Aucun rendez-vous prévu',
     '#cache' => ['tags' => ['webform_submission_list']],
   ];
 }
@@ -935,6 +937,20 @@ function goticom_home_build_newusers(array $accounts, ViewExecutable $view): arr
  * aléatoire. On remplace le tri aléatoire par l'identifiant décroissant.
  */
 function goticom_home_views_query_alter(ViewExecutable $view, $query): void {
+  // « Événements à venir » et « Formations » : seulement ce qui n'est pas
+  // terminé (date de fin, sinon de début, dans le futur), du plus proche au
+  // plus lointain. Les vues triaient par date de création et affichaient
+  // donc aussi des contenus passés.
+  if (in_array($view->id(), ['evenements', 'formations'], TRUE) && $view->current_display === 'block_1') {
+    $base = 'node_field_data';
+    $now = gmdate('Y-m-d\TH:i:s', \Drupal::time()->getRequestTime());
+    $start = "(SELECT gs.field_start_date_value FROM {node__field_start_date} gs WHERE gs.entity_id = $base.nid LIMIT 1)";
+    $end = "COALESCE((SELECT ge.field_end_date_value FROM {node__field_end_date} ge WHERE ge.entity_id = $base.nid LIMIT 1), $start)";
+    $query->addWhereExpression(0, "$end >= :gc_now", [':gc_now' => $now]);
+    $query->addField(NULL, $start, 'gc_start');
+    $query->orderby = [['field' => 'gc_start', 'direction' => 'ASC']];
+    return;
+  }
   if ($view->id() !== 'who_s_new' || $view->current_display !== 'block_1') {
     return;
   }

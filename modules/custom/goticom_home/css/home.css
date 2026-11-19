@@ -424,10 +424,19 @@
   color: var(--gc-muted) !important;
   text-decoration: none;
 }
-.path-frontpage .gc-card .more-link a::before {
-  font: 900 12px/1 "Font Awesome 6 Free";
-  content: "\f062";
-  transform: rotate(45deg);
+/* Flèche diagonale dessinée en SVG, tracé centré dans son carré (la flèche
+   « haut » tournée de 45° et les glyphes de police paraissaient décentrés).
+   Masque + currentColor : la couleur suit le survol. */
+.path-frontpage .gc-card .more-link a::before,
+.gc-directory__arrow::before,
+.ahc__go::before {
+  content: "" !important;
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 12 12 4M5.5 4H12v6.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 12 12 4M5.5 4H12v6.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
 }
 .path-frontpage .gc-card .more-link a:hover { border-color: var(--gc-primary) !important; color: var(--gc-primary) !important; }
 
@@ -725,6 +734,18 @@ a.gc-row__title:hover { color: var(--gc-primary); }
   border-radius: 50% !important;
   box-shadow: none !important;
   opacity: 1;
+}
+/* Pastille du jour / de la date choisie : cercle parfait (la bibliothèque
+   lui donne une largeur relative à la case et une hauteur fixe → ovale). */
+.path-frontpage .gc-card--calendar .color-calendar .calendar__days .calendar__day { position: relative; }
+.path-frontpage .gc-card--calendar .color-calendar.glass .calendar__days .calendar__day-box {
+  top: 50% !important;
+  left: 50% !important;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  transform: translate(-50%, -50%) !important;
 }
 .path-frontpage .gc-card--calendar .color-calendar .calendar__days .calendar__day-today .calendar__day-text,
 .path-frontpage .gc-card--calendar .color-calendar .calendar__days .calendar__day-selected .calendar__day-text { color: #fff !important; font-weight: 700 !important; }
@@ -1090,7 +1111,7 @@ a.gc-row__title:hover { color: var(--gc-primary); }
 .gc-directory__text { display: flex; flex-direction: column; flex: 1 1 auto; }
 .gc-directory__text b { font-size: 15px; }
 .gc-directory__text small { color: #9aa6bd; font-size: 11px; }
-.gc-directory__arrow { transform: rotate(45deg); }
+.gc-directory__arrow { display: grid; place-items: center; width: 14px; height: 14px; transform: none; }
 .gc-directory:hover { color: #fff; filter: brightness(1.15); }
 
 /* ---------- Pied de page ---------- */
@@ -1418,3 +1439,7 @@ a.gc-pager__btn:hover { border-color: var(--gc-primary); background: var(--gc-pr
 @media (max-width: 480px) {
   .gc-search input { font-size: 14px !important; }
 }
+/* Le texte masqué du lien (« Voir plus ») occupait une 2e ligne de la grille
+   et poussait la flèche vers le haut : flèche centrée en absolu. */
+.path-frontpage .gc-card .more-link a { position: relative; }
+.path-frontpage .gc-card .more-link a::before { position: absolute; inset: 0; margin: auto; }

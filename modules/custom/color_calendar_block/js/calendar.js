@@ -1,4 +1,93 @@
 (function (Drupal, once, drupalSettings) {
+
+  const pad = (n) => String(n).padStart(2, '0');
+  // Valeur d'un champ datetime-local (heure locale) : AAAA-MM-JJTHH:MM.
+  const localValue = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+  /**
+   * Formulaire « Nouvel événement » affiché sous le calendrier au clic sur
+   * une date : début et fin pré-remplis (9 h – 17 h), puis redirection vers
+   * la création d'événement avec ces dates (?start=…&end=…).
+   */
+  function buildCreatePanel(container, createUrl, lang) {
+    const wrapper = container.closest('.color-calendar-wrapper') || container.parentNode;
+    const panel = document.createElement('form');
+    panel.className = 'cc-create';
+    panel.hidden = true;
+    panel.noValidate = true;
+    panel.setAttribute('aria-labelledby', 'cc-create-title');
+    panel.innerHTML = `
+      <div class="cc-create__head">
+        <span class="cc-create__ico" aria-hidden="true"><i class="bi bi-calendar-plus"></i></span>
+        <div class="cc-create__titles">
+          <p class="cc-create__title" id="cc-create-title">${Drupal.t('Nouvel événement')}</p>
+          <p class="cc-create__day"></p>
+        </div>
+        <button type="button" class="cc-create__close" aria-label="${Drupal.t('Fermer')}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      </div>
+      <div class="cc-create__fields">
+        <label class="cc-create__field"><span>${Drupal.t('Début')}</span><input type="datetime-local" name="start" required></label>
+        <label class="cc-create__field"><span>${Drupal.t('Fin')}</span><input type="datetime-local" name="end" required></label>
+      </div>
+      <p class="cc-create__error" role="alert" aria-live="polite"></p>
+      <div class="cc-create__actions">
+        <button type="button" class="cc-create__cancel">${Drupal.t('Annuler')}</button>
+        <button type="submit" class="cc-create__go">${Drupal.t('Créer l’événement')} <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+      </div>`;
+    const list = wrapper.querySelector('.calendar-events');
+    list ? wrapper.insertBefore(panel, list) : wrapper.appendChild(panel);
+
+    const start = panel.querySelector('[name=start]');
+    const end = panel.querySelector('[name=end]');
+    const error = panel.querySelector('.cc-create__error');
+    const day = panel.querySelector('.cc-create__day');
+    const close = () => { panel.hidden = true; error.textContent = ''; };
+
+    start.addEventListener('change', () => {
+      // Fin recalée si elle précède le nouveau début.
+      if (start.value && (!end.value || end.value < start.value)) {
+        const d = new Date(start.value);
+        d.setHours(d.getHours() + 1);
+        end.value = localValue(d);
+      }
+    });
+    panel.querySelector('.cc-create__close').addEventListener('click', close);
+    panel.querySelector('.cc-create__cancel').addEventListener('click', close);
+    panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    panel.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!start.value || !end.value) {
+        error.textContent = Drupal.t('Indiquez la date de début et la date de fin.');
+        (start.value ? end : start).focus();
+        return;
+      }
+      if (end.value < start.value) {
+        error.textContent = Drupal.t('La fin doit être après le début.');
+        end.focus();
+        return;
+      }
+      const url = new URL(createUrl, window.location.origin);
+      url.searchParams.set('start', start.value);
+      url.searchParams.set('end', end.value);
+      window.location.href = url.toString();
+    });
+
+    return {
+      open(date) {
+        const d = new Date(date);
+        const from = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 9, 0);
+        const to = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 17, 0);
+        start.value = localValue(from);
+        end.value = localValue(to);
+        error.textContent = '';
+        day.textContent = d.toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        panel.hidden = false;
+        start.focus({ preventScroll: true });
+        panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      },
+    };
+  }
+
   Drupal.behaviors.colorCalendar = {
     attach(context) {
 
@@ -9,9 +98,16 @@
           ?.querySelector('.calendar-events-list');
 
         const siteLang = document.documentElement.lang;
-        const eventTypes = (drupalSettings.colorCalendar || {}).eventTypes || {};
+        const settings = drupalSettings.colorCalendar || {};
+        const eventTypes = settings.eventTypes || {};
+        const apiUrl = settings.apiUrl || '/api/v1/evenements?_format=json';
 
-        fetch('/api/v1/evenements?_format=json', {
+        // Les dates de l'API sont en UTC sans « Z » (format de stockage
+        // Drupal) : sans correction, le navigateur les lit comme heure locale
+        // (décalage de 3 h à Madagascar, voire mauvais jour près de minuit).
+        const utc = (value) => (value && !/(Z|[+-]\d\d:?\d\d)$/.test(value) ? value + 'Z' : value);
+
+        fetch(apiUrl, {
           credentials: 'same-origin',
           headers: { 'Accept': 'application/json' }
         })
@@ -20,8 +116,8 @@
 
             const events = data.map(item => ({
               name: item.title,
-              start: item.field_start_date,
-              end: item.field_end_date,
+              start: utc(item.field_start_date),
+              end: utc(item.field_end_date || item.field_start_date),
               url: item.view_node,
               location: item.field_place_name,
               address: item.field_address,
@@ -41,6 +137,11 @@
 
               onSelectedDateChange: (date, eventsForDate) => {
                 renderEventsList(eventsForDate, date);
+                // Clic de l'utilisateur (pas l'affichage initial) : formulaire
+                // de création si le compte peut créer un événement.
+                if (ready && createPanel) {
+                  createPanel.open(date);
+                }
               },
             };
 
@@ -54,7 +155,10 @@
               ];
             }
 
+            let ready = false;
+            const createPanel = settings.canCreate && settings.createUrl ? buildCreatePanel(container, settings.createUrl, siteLang) : null;
             new Calendar(calendarOptions);
+            setTimeout(() => { ready = true; }, 0);
 
             function shortMonth(date) {
               return date
@@ -130,6 +234,13 @@
           })
           .catch(error => {
             console.error('Color Calendar API error:', error);
+            if (eventsList) {
+              eventsList.innerHTML = '';
+              const li = document.createElement('li');
+              li.className = 'calendar-error';
+              li.textContent = Drupal.t('Les événements n’ont pas pu être chargés. Réessayez plus tard.');
+              eventsList.appendChild(li);
+            }
           });
       });
     }

@@ -3,6 +3,7 @@
 namespace Drupal\color_calendar_block\Plugin\Block;
 
 use Drupal\Core\Block\BlockBase;
+use Drupal\Core\Url;
 
 /**
  * @Block(
@@ -23,6 +24,8 @@ class ColorCalendarBlock extends BlockBase {
       $types[$term->tid] = $term->name;
     }
 
+    $create_url = Url::fromRoute('node.add', ['node_type' => 'event']);
+
     return [
       '#theme' => 'color_calendar_block',
       '#attached' => [
@@ -30,11 +33,20 @@ class ColorCalendarBlock extends BlockBase {
           'color_calendar_block/calendar',
         ],
         'drupalSettings' => [
-          'colorCalendar' => ['eventTypes' => $types],
+          'colorCalendar' => [
+            'eventTypes' => $types,
+            // Adresse de l'API relative à la racine du site (fonctionne aussi
+            // quand Drupal est installé dans un sous-dossier, ex. /intranet).
+            'apiUrl' => Url::fromRoute('view.evenements.rest_export_1', [], ['query' => ['_format' => 'json']])->toString(),
+            // Création d'événement au clic sur une date (si le compte en a le droit).
+            'canCreate' => $create_url->access(),
+            'createUrl' => $create_url->toString(),
+          ],
         ],
       ],
       '#cache' => [
         'tags' => ['taxonomy_term_list'],
+        'contexts' => ['user.permissions'],
       ],
     ];
   }

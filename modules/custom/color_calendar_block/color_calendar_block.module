@@ -11,3 +11,40 @@ function color_calendar_block_theme($existing, $type, $theme, $path) {
     ],
   ];
 }
+
+/**
+ * Implements hook_form_FORM_ID_alter() for node_event_form.
+ *
+ * Création depuis le calendrier de l'accueil : /node/add/event?start=…&end=…
+ * (format AAAA-MM-JJTHH:MM, heure du site) pré-remplit les dates de début et
+ * de fin. Valeurs ignorées si le format est invalide ou si fin < début.
+ */
+function color_calendar_block_form_node_event_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id) {
+  $node = $form_state->getFormObject()->getEntity();
+  if (!$node->isNew() || $form_state->isSubmitted()) {
+    return;
+  }
+  $request = \Drupal::request();
+  $timezone = date_default_timezone_get();
+  $parse = function ($value) use ($timezone) {
+    $value = (string) $value;
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $value)) {
+      return NULL;
+    }
+    $date = \Drupal\Core\Datetime\DrupalDateTime::createFromFormat('Y-m-d\TH:i', $value, $timezone);
+    return $date && !$date->hasErrors() ? $date : NULL;
+  };
+  $start = $parse($request->query->get('start'));
+  $end = $parse($request->query->get('end'));
+  if ($start && $end && $end < $start) {
+    $end = NULL;
+  }
+  foreach (['field_start_date' => $start, 'field_end_date' => $end] as $field => $date) {
+    if ($date && isset($form[$field]['widget'][0]['value'])) {
+      $form[$field]['widget'][0]['value']['#default_value'] = $date;
+    }
+  }
+  if ($start) {
+    \Drupal::messenger()->addStatus(t('Dates pré-remplies depuis le calendrier : vérifiez-les avant d’enregistrer.'));
+  }
+}

@@ -13,7 +13,7 @@
       <h2 id="ahc-title" class="ahc__title">Demandes d’adhésion</h2>
       <p class="ahc__sub">{{ counts.pending }} en attente · {{ counts.refused }} refusée{{ counts.refused > 1 ? 's' }}</p>
     </div>
-    <a class="ahc__go" href="{{ url }}" title="Ouvrir les demandes d’adhésion"><i class="bi bi-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden">Ouvrir les demandes d’adhésion</span></a>
+    <a class="ahc__go" href="{{ url }}" title="Ouvrir les demandes d’adhésion"><span class="visually-hidden">Ouvrir les demandes d’adhésion</span></a>
   </header>
 
   {% if card %}
