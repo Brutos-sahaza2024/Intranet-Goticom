@@ -1245,7 +1245,9 @@
 }
 
 .gp-pm--create [id^="edit-field-message-wrapper"] {
-  flex: 1 1 100%;
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  max-width: none !important;
 }
 
 .gp-pm--create [id^="edit-field-message-wrapper"] textarea {
@@ -1315,6 +1317,136 @@
   height: 100% !important;
   opacity: 0;
   cursor: pointer;
+}
+
+/* Pièce jointe déjà envoyée : étiquette « vignette + nom + taille + retirer ».
+   Les règles compactes du fil (custom_theme_assets/css/global.css) la
+   réduisaient à un carré de 40 px couvert d'une corbeille, sans nom. */
+.gp-pm--create .required-fields .form-managed-file.has-value {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  max-width: 340px;
+  height: 46px;
+  padding: 0 6px 0 8px;
+  border: 1px solid var(--pm-border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.gp-pm--create .required-fields .form-managed-file.has-value .form-managed-file__main {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0;
+}
+
+.gp-pm--create .required-fields .form-managed-file.has-value span.file {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0;
+  padding: 0 !important;
+  background: none !important;
+  color: var(--pm-navy) !important;
+  font-size: 13px;
+}
+
+.gp-pm--create .required-fields .form-managed-file.has-value span.file :is(a, .file__size) {
+  display: inline !important;
+}
+
+.gp-pm--create .required-fields .form-managed-file.has-value span.file a {
+  overflow: hidden;
+  max-width: 170px;
+  color: var(--pm-navy) !important;
+  font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gp-pm--create .required-fields .form-managed-file.has-value span.file .file__size {
+  color: var(--pm-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Fichier : icône document devant le nom. */
+.gp-pm--create [id^="edit-field-file-wrapper"] .form-managed-file.has-value span.file::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--pm-tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23395f8c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+
+/* Image : vignette devant le nom. */
+.gp-pm--create .required-fields .form-managed-file.has-value .form-managed-file__meta-wrapper {
+  order: -1;
+  flex: 0 0 auto;
+}
+
+.gp-pm--create .required-fields .form-managed-file.has-value .form-managed-file__meta {
+  position: static !important;
+  display: block !important;
+  width: 32px !important;
+  height: 32px !important;
+  margin: 0 !important;
+}
+
+.gp-pm--create .required-fields .form-managed-file.has-value .image-preview,
+.gp-pm--create .required-fields .form-managed-file.has-value .image-preview__img-wrapper {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.gp-pm--create .required-fields .form-managed-file.has-value .image-preview img {
+  display: block;
+  width: 32px !important;
+  height: 32px !important;
+  max-height: none !important;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.gp-pm--create .required-fields .form-managed-file.has-value .form-managed-file__meta-items {
+  display: none;
+}
+
+/* Retirer : petite croix ronde, à droite de l'étiquette. */
+.gp-pm--create .required-fields .form-managed-file.has-value input.remove-button {
+  position: static !important;
+  flex: 0 0 auto;
+  width: 30px !important;
+  max-width: none !important;
+  height: 30px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  transform: none !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 15px no-repeat !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  cursor: pointer;
+}
+
+.gp-pm--create .required-fields .form-managed-file.has-value input.remove-button:is(:hover, :focus-visible) {
+  background-color: #fdecec !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c62828' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") !important;
+  outline: none;
 }
 
 /* Envoyer : à droite, sur la ligne des pièces jointes. */
