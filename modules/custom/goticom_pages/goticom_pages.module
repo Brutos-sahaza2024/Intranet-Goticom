@@ -421,6 +421,16 @@ function goticom_pages_preprocess_views_view(array &$variables): void {
     unset($item);
   }
 
+  // Raccourci « Créer un sondage » : seulement pour les comptes qui peuvent
+  // créer un formulaire Webform. La catégorie « survey » est pré-remplie
+  // (webform_survey_sync crée ensuite le contenu de la liste).
+  if (!empty($config['poll_filters'])) {
+    $create = Url::fromRoute('entity.webform.add_form', [], ['query' => ['category' => 'survey']]);
+    if ($create->access()) {
+      $config['create'] = ['label' => 'Créer un sondage', 'url' => $create->toString()];
+    }
+  }
+
   $variables['rows'] = [
     '#theme' => 'goticom_pages_list',
     '#config' => $config,
@@ -430,7 +440,7 @@ function goticom_pages_preprocess_views_view(array &$variables): void {
     '#attached' => ['library' => ['goticom_pages/pages']],
     '#cache' => [
       // Sondages : « Mes réponses » et « Vous avez répondu » dépendent du compte.
-      'contexts' => !empty($config['poll_filters']) ? ['url.query_args', 'user'] : ['url.query_args'],
+      'contexts' => !empty($config['poll_filters']) ? ['url.query_args', 'user', 'user.permissions'] : ['url.query_args'],
       'tags' => ['node_list', 'taxonomy_term_list', 'vote_list', 'webform_submission_list'],
     ],
   ];

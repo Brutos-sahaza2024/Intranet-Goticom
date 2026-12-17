@@ -13,6 +13,9 @@
     {% if config.back %}
       <a class="gp-head__back" href="{{ config.back.url }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ config.back.label }}</a>
     {% endif %}
+    {% if config.create %}
+      <a class="gp-head__create" href="{{ config.create.url }}"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{ config.create.label }}</a>
+    {% endif %}
   </header>
 
   <form class="gp-filters" action="{{ f.action }}" method="get" role="search">

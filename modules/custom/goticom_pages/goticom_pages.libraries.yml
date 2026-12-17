@@ -1,5 +1,5 @@
 pages:
-  version: 2.7
+  version: 2.8
   css:
     theme:
       css/pages.css: {}
@@ -22,7 +22,7 @@ messages:
     - core/once
 
 chrome:
-  version: 1.6
+  version: 1.7
   css:
     theme:
       css/chrome.css: {}

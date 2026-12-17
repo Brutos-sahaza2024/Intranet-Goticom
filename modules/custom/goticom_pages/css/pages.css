@@ -1268,6 +1268,33 @@ a.gp-row__title:hover { color: var(--gp-primary) !important; }
   .gp-head .gp-head__back { margin-left: 0; }
 }
 
+/* Raccourci de création (ex. « Créer un sondage ») dans l'en-tête. */
+.gp-head .gp-head__create {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  align-self: center;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: #395f8c;
+  box-shadow: 0 6px 16px rgba(57, 95, 140, .22);
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: background .15s, box-shadow .15s, transform .15s;
+}
+.gp-head .gp-head__create i { font-size: 13px; }
+.gp-head .gp-head__create:hover { background: #0c0d25; box-shadow: 0 8px 20px rgba(12, 13, 37, .25); transform: translateY(-1px); }
+.gp-head .gp-head__create:focus-visible { outline: 2px solid #395f8c; outline-offset: 3px; }
+@media (max-width: 640px) {
+  .gp-head:has(.gp-head__create) { flex-wrap: wrap; }
+  .gp-head:has(.gp-head__create) > div { flex: 1 1 0; min-width: 0; }
+  .gp-head .gp-head__create { justify-content: center; width: 100%; margin-left: 0; }
+}
+
 /* ---------- Secteurs d'activité ---------- */
 .gp-sectors { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 .gp-sector {

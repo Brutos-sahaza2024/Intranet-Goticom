@@ -4,6 +4,7 @@ use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\node\Entity\Node;
 use Drupal\webform\Entity\Webform;
+use Drupal\webform\WebformInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Symfony\Component\Validator\Constraints\Length;
 use Drupal\Core\Link;
@@ -47,6 +48,12 @@ function webform_survey_sync_entity_update(EntityInterface $entity)
   /** @var \Drupal\webform\Entity\Webform $webform */
   $webform = $entity;
 
+  // Mise à jour lancée depuis le contenu (voir
+  // _webform_survey_sync_node_to_webform()) : le contenu est déjà à jour.
+  if (!empty(drupal_static('webform_survey_sync_from_node'))) {
+    return;
+  }
+
   static $processing = [];
   $webform_id = $webform->id();
 
@@ -67,8 +74,9 @@ function webform_survey_sync_entity_update(EntityInterface $entity)
     $end_date_value = $webform->get('close');
 
     // Convertit en DrupalDateTime si possible
-    $start_date = $start_date_value ? new DrupalDateTime($start_date_value) : new DrupalDateTime();
-    $end_date   = $end_date_value   ? new DrupalDateTime($end_date_value)   : (new DrupalDateTime())->modify('+30 days');
+    $site_tz = _webform_survey_sync_site_timezone();
+    $start_date = $start_date_value ? new DrupalDateTime($start_date_value, $site_tz) : new DrupalDateTime('now', $site_tz);
+    $end_date   = $end_date_value   ? new DrupalDateTime($end_date_value, $site_tz)   : (new DrupalDateTime('now', $site_tz))->modify('+30 days');
 
     // On cherche le node lié
     $node = _webform_survey_sync_get_linked_node($webform_id);
@@ -232,7 +240,9 @@ function _webform_survey_sync_update_date_field(Node $node, string $field_name, 
     return;
   }
 
-  $formatted_date = $date ? $date->format('Y-m-d\TH:i:s') : NULL;
+  // Les champs date Drupal sont stockés en UTC (sans fuseau). Avant, l'heure
+  // locale du formulaire était copiée telle quelle (décalage de 3 h).
+  $formatted_date = $date ? (clone $date)->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s') : NULL;
 
   $node->set($field_name, $formatted_date);
 }
@@ -329,5 +339,89 @@ function webform_survey_sync_views_pre_render(ViewExecutable $view)
         $url
       )->toRenderable();
     }
+  }
+}
+
+
+/**
+ * Fuseau horaire du site (les dates d'ouverture Webform y sont exprimées).
+ */
+function _webform_survey_sync_site_timezone(): string {
+  return \Drupal::config('system.date')->get('timezone.default') ?: date_default_timezone_get();
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for node.
+ */
+function webform_survey_sync_node_insert(NodeInterface $node) {
+  _webform_survey_sync_node_to_webform($node, TRUE);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for node.
+ */
+function webform_survey_sync_node_update(NodeInterface $node) {
+  _webform_survey_sync_node_to_webform($node, FALSE);
+}
+
+/**
+ * Contenu → formulaire : la période saisie sur le sondage (node/{id}/edit)
+ * devient la programmation du formulaire Webform lié.
+ *
+ * Le statut affiché (Ouvert / À venir / Clôturé) est lu sur le formulaire.
+ * Auparavant, seules les modifications du formulaire étaient recopiées sur
+ * le contenu : changer les dates du contenu laissait le sondage clôturé.
+ */
+function _webform_survey_sync_node_to_webform(NodeInterface $node, bool $is_new) {
+  if ($node->bundle() !== 'webform' || !$node->hasField('webform')
+    || !$node->hasField('field_start_date') || !$node->hasField('field_end_date')) {
+    return;
+  }
+  $webform = $node->get('webform')->entity;
+  if (!$webform instanceof Webform) {
+    return;
+  }
+  $start = $node->get('field_start_date')->value ?: NULL;
+  $end = $node->get('field_end_date')->value ?: NULL;
+  if (!$is_new) {
+    $original = $node->original ?? NULL;
+    if ($original instanceof NodeInterface
+      && ($original->get('field_start_date')->value ?: NULL) === $start
+      && ($original->get('field_end_date')->value ?: NULL) === $end) {
+      return;
+    }
+  }
+  if (!$start && !$end) {
+    return;
+  }
+
+  $site_tz = new \DateTimeZone(_webform_survey_sync_site_timezone());
+  $to_site = static function (?string $utc) use ($site_tz): ?string {
+    return $utc ? (new \DateTime($utc, new \DateTimeZone('UTC')))->setTimezone($site_tz)->format('Y-m-d\TH:i:s') : NULL;
+  };
+  $open = $to_site($start);
+  $close = $to_site($end);
+  if ($webform->get('open') === $open && $webform->get('close') === $close
+    && $webform->get('status') === WebformInterface::STATUS_SCHEDULED) {
+    return;
+  }
+
+  $flag = &drupal_static('webform_survey_sync_from_node', FALSE);
+  $flag = TRUE;
+  try {
+    $webform->set('open', $open);
+    $webform->set('close', $close);
+    $webform->setStatus(WebformInterface::STATUS_SCHEDULED);
+    $webform->save();
+  }
+  catch (\Exception $e) {
+    \Drupal::logger('webform_survey_sync')->error('Période du sondage @nid non appliquée au formulaire %id : @message', [
+      '@nid' => $node->id(),
+      '%id' => $webform->id(),
+      '@message' => $e->getMessage(),
+    ]);
+  }
+  finally {
+    $flag = FALSE;
   }
 }
